@@ -8,6 +8,7 @@ namespace Arch.Bean;
 
 public class Beans {
     public delegate void BeanPoolOverflowDelegate(BeanPool pool);
+    public delegate void BeanImplAmbiguityDelegate(BeanPool pool, Signature signature, int interfaceId);
 
     public Beans(World world, IEnumerable<BeanImplMetadata>? beanImpls = null,
         int bufferSize = 8) {
@@ -23,9 +24,14 @@ public class Beans {
     public int BufferSize { get; }
 
     public event BeanPoolOverflowDelegate? OnPoolOverflow;
+    public event BeanImplAmbiguityDelegate? OnImplAmbiguity;
 
     internal void InvokeOnPoolOverflow(BeanPool pool) {
         OnPoolOverflow?.Invoke(pool);
+    }
+
+    internal void InvokeOnImplAmbiguity(BeanPool pool, Signature signature, int interfaceId) {
+        OnImplAmbiguity?.Invoke(pool, signature, interfaceId);
     }
 
     public BeanPool GetPool(Archetype archetype) {

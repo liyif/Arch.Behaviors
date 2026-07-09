@@ -27,7 +27,7 @@ public class BeanGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool HasUniqueBeanImpl(int beanId) {
-        return Pool.Sparse.Length > beanId && Pool.Sparse[beanId] != -1;
+        return Pool.Sparse.Length > beanId && Pool.SparseUnique[beanId] ;
     }
 
     // Aligned with Arch's design: no security checks are performed here.
