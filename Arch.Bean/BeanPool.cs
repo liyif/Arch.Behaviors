@@ -39,14 +39,23 @@ public class BeanPool {
         var allImpls = Beans.BeanImpls;
         var dropped = new bool[allImpls.Count];
 
-        var componentTypeComparer = EqualityComparer<ComponentType>.Create((l, r) => l.Id.Equals(r.Id));
+        // Everything Require/Except and ComponentDependencies test against is fixed:
+        // the set of component ids in this archetype's signature.
+        var presentComponents = new HashSet<int>();
+        foreach (var component in Signature.Components) presentComponents.Add(component.Id);
+
+        // Initial pass: component dependencies must be present, every Require component
+        // must be present, and every Except component must be absent. All static, so a
+        // single pass suffices — nothing here can change during the cascade below.
         for (var i = 0; i < allImpls.Count; i++) {
             var impl = allImpls[i];
-            if (!impl.ComponentDependencies.All(dep => Signature.Components.Contains(
-                    new ComponentType(dep.ComponentType.Id, 0 // dummy byteSize
-                    ), componentTypeComparer
-                )))
-                dropped[i] = true;
+
+            var componentsSatisfied =
+                impl.ComponentDependencies.All(dep => presentComponents.Contains(dep.ComponentType.Id)) &&
+                impl.Require.All(t => presentComponents.Contains(t.Id)) &&
+                impl.Except.All(t => !presentComponents.Contains(t.Id));
+
+            if (!componentsSatisfied) dropped[i] = true;
         }
 
         var dict = new Dictionary<int, List<int>>();
@@ -66,34 +75,18 @@ public class BeanPool {
             return;
         }
 
-        var presentComponents = new HashSet<int>();
-        foreach (var component in Signature.Components) presentComponents.Add(component.Id);
-
-        bool InterfaceAvailable(int id) =>
-            dict.TryGetValue(id, out var list) && list.Any(j => !dropped[j]);
-
-        bool IsPresent(TypeId type) =>
-            typeof(IBean).IsAssignableFrom(type.Type)
-                ? InterfaceAvailable(type.Id)
-                : presentComponents.Contains(type.Id);
-
+        // Fixed-point pass: drop impls whose mandatory (One) bean dependencies can no
+        // longer be satisfied. Bean availability is the only thing that changes here.
         var changed = true;
         while (changed) {
             changed = false;
             for (var i = 0; i < allImpls.Count; i++) {
                 if (dropped[i]) continue;
                 var impl = allImpls[i];
-
-                // Require/Except must both hold, evaluated against the current survivor set.
-                var conditionsMet =
-                    impl.Require.All(IsPresent) &&
-                    impl.Except.All(t => !IsPresent(t));
-
                 var depsAvailable = impl.Dependencies.All(dep =>
                     dep.Cardinality != BeanDependency.CardinalityEnum.One ||
-                    InterfaceAvailable(dep.InterfaceType.Id));
-
-                if (!conditionsMet || !depsAvailable) {
+                    (dict.TryGetValue(dep.InterfaceType.Id, out var list) && list.Any(j => !dropped[j])));
+                if (!depsAvailable) {
                     dropped[i] = true;
                     changed = true;
                 }
@@ -162,10 +155,6 @@ public class BeanPool {
         return tieCount > 1;
     }
 
-    private bool HasAmbiguityOn(int interfaceId, IEnumerable<int> acceptableImplIds, out int bestId) {
-        //var ids = acceptableImplIds.ToArray();
-        throw new NotImplementedException();
-    }
 
 
     public BeanCursor Rent() {

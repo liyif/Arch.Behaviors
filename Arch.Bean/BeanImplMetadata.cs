@@ -70,24 +70,24 @@ public sealed record BeanImplMetadata {
     public required int Priority;
 
     /// <summary>
-    /// Conditions that must all be present for this implementation to be considered.
+    /// ECS components that must all be present on the entity's archetype for this implementation to
+    /// be considered.
     /// <para>
-    /// Each entry names either an ECS component (matched against the archetype signature) or a bean
-    /// interface (matched against the implementations still available in the pool). Every listed
-    /// condition must hold; otherwise the implementation is dropped. Together with <see cref="Except"/>,
-    /// the number of declared conditions also defines the implementation's specificity — a more
-    /// heavily constrained implementation is preferred over a less constrained one for the same
-    /// interface.
+    /// Evaluated against the pool's signature in the initial drop pass; if any listed component is
+    /// missing, the implementation is dropped. Together with <see cref="Except"/>, the number of
+    /// declared conditions defines the implementation's specificity — a more heavily constrained
+    /// implementation is preferred over a less constrained one for the same interface.
     /// </para>
     /// </summary>
     public required IReadOnlyList<TypeId> Require;
 
     /// <summary>
-    /// Conditions that must all be absent for this implementation to be considered.
+    /// ECS components that must all be absent from the entity's archetype for this implementation to
+    /// be considered.
     /// <para>
-    /// The mirror of <see cref="Require"/>: each entry names a component or bean interface that must
-    /// <em>not</em> be present. If any listed type is present, the implementation is dropped. These
-    /// entries also count toward the implementation's specificity when selecting a winner.
+    /// The mirror of <see cref="Require"/>: if any listed component is present, the implementation is
+    /// dropped. These entries also count toward the implementation's specificity when selecting a
+    /// winner.
     /// </para>
     /// </summary>
     public required IReadOnlyList<TypeId> Except;
