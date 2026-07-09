@@ -1,0 +1,13 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+
+## IDE
+.idea/
+*.sln.DotSettings.user
+*.suo
+*.user
+
+## OS
+.DS_Store
+Thumbs.db

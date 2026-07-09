@@ -1,0 +1,61 @@
+#region
+
+using Arch.Core;
+
+#endregion
+
+namespace Arch.Bean;
+
+public class Beans {
+    public delegate void BeanPoolOverflowDelegate(BeanPool pool);
+
+    public Beans(World world, IEnumerable<BeanImplMetadata>? beanImpls = null,
+        int bufferSize = 8) {
+        World = world;
+        BeanImpls = beanImpls?.ToArray() ?? BeanRegistry.ImplMetadata;
+        Pools = new Dictionary<Archetype, BeanPool>();
+        BufferSize = bufferSize;
+    }
+
+    public World World { get; internal set; }
+    private Dictionary<Archetype, BeanPool> Pools { get; }
+    public IReadOnlyList<BeanImplMetadata> BeanImpls { get; }
+    public int BufferSize { get; }
+
+    public event BeanPoolOverflowDelegate? OnPoolOverflow;
+
+    internal void InvokeOnPoolOverflow(BeanPool pool) {
+        OnPoolOverflow?.Invoke(pool);
+    }
+
+    public BeanPool GetPool(Archetype archetype) {
+        if (!Pools.TryGetValue(archetype, out var pool))
+            Pools[archetype] = pool = new BeanPool(this, archetype, BufferSize);
+        return pool;
+    }
+
+    public BeanCursor GetCursor(Archetype archetype) {
+        return GetPool(archetype).Rent();
+    }
+
+    public BeanCursor Peek(Entity entity) {
+        var data = World.GetEntityData(entity);
+        return GetCursor(data.Archetype).Locate(entity);
+    }
+
+    public void ForEach<TI>(Action<TI> action) where TI : IBean {
+        foreach (var archetype in World.Archetypes.AsSpan()) {
+            var pool = GetPool(archetype);
+            if (!pool.HasUniqueBeanImpl(BeanRegistry<TI>.Id)) continue;
+            using var cursor = pool.Rent();
+            for (var i = 0; i < archetype.ChunkCount; i++) {
+                cursor.Bind(i);
+                ref var chunk = ref archetype.Chunks[i];
+                for (var j = 0; j < chunk.Count; j++) {
+                    cursor.Relocate(j);
+                    action(cursor.GetBean<TI>());
+                }
+            }
+        }
+    }
+}
