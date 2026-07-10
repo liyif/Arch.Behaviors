@@ -8,15 +8,13 @@ namespace Arch.Bean.SourceGenerators.Arch.Bean.Generator;
 /// (wrapped in Enumerable.ToArray when the field is an array).
 /// </summary>
 internal static class WireEmitter {
-    private const string BeanGraph = "global::Arch.Bean.BeanGraph";
-    private const string EnumerableToArray = "global::System.Linq.Enumerable.ToArray";
 
     public static void Append(StringBuilder sb, BeanModel model, int indent) {
         var pad = new string(' ', indent * 4);
         var pad1 = new string(' ', (indent + 1) * 4);
 
         sb.Append(pad).Append("protected internal override void Wire(")
-            .Append(BeanGraph).AppendLine(" graph) {");
+            .Append(TypeNames.BeanGraph).AppendLine(" graph) {");
 
         if (model.Autowired.Count == 0) {
             sb.Append(pad1).AppendLine("// No [Autowired] fields on this impl.");
@@ -35,7 +33,7 @@ internal static class WireEmitter {
         Cardinality.One      => $"graph.GetBean<{dep.InterfaceFq}>()",
         Cardinality.Optional => $"graph.TryGetBean<{dep.InterfaceFq}>()",
         Cardinality.Many => dep.IsArray
-            ? $"{EnumerableToArray}(graph.GetBeanList<{dep.InterfaceFq}>())"
+            ? $"{TypeNames.EnumerableToArray}(graph.GetBeanList<{dep.InterfaceFq}>())"
             : $"graph.GetBeanList<{dep.InterfaceFq}>()",
         _                    => $"graph.GetBean<{dep.InterfaceFq}>()"
     };

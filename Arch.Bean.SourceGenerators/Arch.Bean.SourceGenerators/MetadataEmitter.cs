@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Arch.Bean.SourceGenerators.Arch.Bean.Generator;
+namespace Arch.Bean.SourceGenerators;
 
 /// <summary>
 /// Emits the <c>public static BeanImplMetadata Metadata => new() { ... }</c> property for a bean impl.
@@ -8,11 +8,6 @@ namespace Arch.Bean.SourceGenerators.Arch.Bean.Generator;
 /// value-equatable <see cref="BeanModel"/>, with no further semantic queries.
 /// </summary>
 internal static class MetadataEmitter {
-    private const string TypeId = "global::Arch.Bean.TypeId";
-    private const string BeanImplMetadata = "global::Arch.Bean.BeanImplMetadata";
-    private const string BeanDependency = "global::Arch.Bean.BeanDependency";
-    private const string BeanComponentDependency = "global::Arch.Bean.BeanComponentDependency";
-    private const string CardinalityEnum = "global::Arch.Bean.BeanDependency.CardinalityEnum";
 
     /// <summary>Appends the Metadata property, indented by <paramref name="indent"/> (in units of 4 spaces).</summary>
     public static void Append(StringBuilder sb, BeanModel model, int indent) {
@@ -26,7 +21,7 @@ internal static class MetadataEmitter {
             ? $"global::{model.ClassName}"
             : $"global::{model.Namespace}.{model.ClassName}";
 
-        sb.Append(pad).Append("public static ").Append(BeanImplMetadata).AppendLine(" Metadata => new() {");
+        sb.Append(pad).Append("public static ").Append(TypeNames.BeanImplMetadata).AppendLine(" Metadata => new() {");
 
         sb.Append(pad1).Append("Type = typeof(").Append(selfFq).AppendLine("),");
         sb.Append(pad1).Append("Factory = ctx => new ").Append(selfFq).AppendLine("(ctx),");
@@ -49,11 +44,11 @@ internal static class MetadataEmitter {
             for (var i = 0; i < model.Autowired.Count; i++) {
                 var dep = model.Autowired[i];
                 var trailing = i == model.Autowired.Count - 1 ? "" : ",";
-                sb.Append(pad2).Append("new ").Append(BeanDependency).AppendLine(" {");
+                sb.Append(pad2).Append("new ").Append(TypeNames.BeanDependency).AppendLine(" {");
                 sb.Append(pad3).Append("Key = nameof(").Append(dep.FieldName).AppendLine("),");
-                sb.Append(pad3).Append("InterfaceType = ").Append(TypeId)
+                sb.Append(pad3).Append("InterfaceType = ").Append(TypeNames.TypeId)
                     .Append(".FromBean<").Append(dep.InterfaceFq).AppendLine(">(),");
-                sb.Append(pad3).Append("Cardinality = ").Append(CardinalityEnum).Append('.')
+                sb.Append(pad3).Append("Cardinality = ").Append(TypeNames.CardinalityEnum).Append('.')
                     .Append(CardinalityName(dep.Cardinality)).AppendLine();
                 sb.Append(pad2).Append('}').AppendLine(trailing);
             }
@@ -69,9 +64,9 @@ internal static class MetadataEmitter {
             for (var i = 0; i < model.Components.Count; i++) {
                 var comp = model.Components[i];
                 var trailing = i == model.Components.Count - 1 ? "" : ",";
-                sb.Append(pad2).Append("new ").Append(BeanComponentDependency).AppendLine(" {");
+                sb.Append(pad2).Append("new ").Append(TypeNames.BeanComponentDependency).AppendLine(" {");
                 sb.Append(pad3).Append("Key = nameof(").Append(comp.FieldName).AppendLine("),");
-                sb.Append(pad3).Append("ComponentType = ").Append(TypeId)
+                sb.Append(pad3).Append("ComponentType = ").Append(TypeNames.TypeId)
                     .Append(".FromComponent<").Append(comp.ComponentTypeFq).AppendLine(">()");
                 sb.Append(pad2).Append('}').AppendLine(trailing);
             }
@@ -101,7 +96,7 @@ internal static class MetadataEmitter {
         sb.Append(pad1).Append(propertyName).AppendLine(" = [");
         for (var i = 0; i < typeFqs.Count; i++) {
             var trailing = i == typeFqs.Count - 1 ? "" : ",";
-            sb.Append(pad2).Append(TypeId).Append('.').Append(factory)
+            sb.Append(pad2).Append(TypeNames.TypeId).Append('.').Append(factory)
                 .Append('<').Append(typeFqs[i]).Append(">()").AppendLine(trailing);
         }
         sb.Append(pad1).AppendLine("],");

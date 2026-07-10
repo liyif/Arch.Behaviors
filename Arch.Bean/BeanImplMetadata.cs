@@ -1,5 +1,6 @@
-using Arch.Bean;
 using Arch.Core;
+
+namespace Arch.Bean;
 
 /// <summary>
 /// Immutable descriptor for a single concrete bean implementation.

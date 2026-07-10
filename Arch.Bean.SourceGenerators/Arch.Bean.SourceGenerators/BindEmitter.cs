@@ -10,8 +10,6 @@ namespace Arch.Bean.SourceGenerators;
 /// </list>
 /// </summary>
 internal static class BindEmitter {
-    private const string Chunk = "global::Arch.Core.Chunk";
-    private const string Ref = "global::Arch.Bean.Ref";
 
     /// <summary>Appends both overrides, indented by <paramref name="indent"/> (in units of 4 spaces).</summary>
     public static void Append(StringBuilder sb, BeanModel model, int indent) {
@@ -23,7 +21,7 @@ internal static class BindEmitter {
         var pad1 = new string(' ', (indent + 1) * 4);
 
         sb.Append(pad).Append("protected internal override void Bind(ref ")
-            .Append(Chunk).AppendLine(" chunk) {");
+            .Append(TypeNames.Chunk).AppendLine(" chunk) {");
 
         if (model.Components.Count == 0) {
             sb.Append(pad1).AppendLine("// No [Component] fields on this impl.");
@@ -31,7 +29,7 @@ internal static class BindEmitter {
         else {
             foreach (var comp in model.Components) {
                 // _field = new Ref<T>(chunk.GetArray<T>(), Context);
-                sb.Append(pad1).Append(comp.FieldName).Append(" = new ").Append(Ref)
+                sb.Append(pad1).Append(comp.FieldName).Append(" = new ").Append(TypeNames.Ref)
                     .Append('<').Append(comp.ComponentTypeFq).Append(">(chunk.GetArray<")
                     .Append(comp.ComponentTypeFq).AppendLine(">(), Context);");
             }

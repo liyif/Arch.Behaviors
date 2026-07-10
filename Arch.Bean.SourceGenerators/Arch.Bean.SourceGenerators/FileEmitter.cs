@@ -8,7 +8,6 @@ namespace Arch.Bean.SourceGenerators.Arch.Bean.Generator;
 /// and a partial-class shell.
 /// </summary>
 internal static class FileEmitter {
-    private const string BeanContext = "global::Arch.Bean.BeanContext";
 
     public static string Emit(BeanModel model) {
         var sb = new StringBuilder();
@@ -36,7 +35,7 @@ internal static class FileEmitter {
         // as accessible as any external caller would need; the Factory calls it from within the class
         // regardless.
         sb.Append(memberPad).Append(model.Accessibility).Append(' ').Append(model.ClassName)
-            .Append('(').Append(BeanContext).AppendLine(" ctx) : base(ctx) { }");
+            .Append('(').Append(TypeNames.BeanContext).AppendLine(" ctx) : base(ctx) { }");
         sb.AppendLine();
 
         BindEmitter.Append(sb, model, memberIndent);
