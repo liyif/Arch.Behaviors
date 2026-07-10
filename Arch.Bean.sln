@@ -2,6 +2,10 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arch.Bean", "Arch.Bean\Arch.Bean.csproj", "{EBB24028-4A4E-4FF5-B233-F9226BBBB35B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arch.Bean.SourceGenerators", "Arch.Bean.SourceGenerators\Arch.Bean.SourceGenerators\Arch.Bean.SourceGenerators.csproj", "{069F8F45-A46E-4BD1-9078-351BE9C6650F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arch.Bean.SourceGenerators.Tests", "Arch.Bean.SourceGenerators.Tests\Arch.Bean.SourceGenerators.Tests.csproj", "{C5F0E1A2-3B4C-4D5E-9F60-7A8B9C0D1E2F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +16,13 @@ Global
 		{EBB24028-4A4E-4FF5-B233-F9226BBBB35B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EBB24028-4A4E-4FF5-B233-F9226BBBB35B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EBB24028-4A4E-4FF5-B233-F9226BBBB35B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{069F8F45-A46E-4BD1-9078-351BE9C6650F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{069F8F45-A46E-4BD1-9078-351BE9C6650F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{069F8F45-A46E-4BD1-9078-351BE9C6650F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{069F8F45-A46E-4BD1-9078-351BE9C6650F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C5F0E1A2-3B4C-4D5E-9F60-7A8B9C0D1E2F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C5F0E1A2-3B4C-4D5E-9F60-7A8B9C0D1E2F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C5F0E1A2-3B4C-4D5E-9F60-7A8B9C0D1E2F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C5F0E1A2-3B4C-4D5E-9F60-7A8B9C0D1E2F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

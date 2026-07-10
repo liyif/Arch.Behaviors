@@ -37,6 +37,17 @@ public class BeanGraph {
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public IBean? TryGetBean(int beanId) {
+        if (Pool.Sparse.Length > beanId && Pool.Sparse[beanId] != -1) return Beans[Pool.Sparse[beanId]];
+        return null;
+    }
+
+    public TBean? TryGetBean<TBean>() where TBean : IBean {
+        var bean = TryGetBean(BeanRegistry<TBean>.Id);
+        return bean is TBean bean1 ? bean1 : default;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TBean GetBean<TBean>() where TBean : IBean {
         return (TBean)GetBean(BeanRegistry<TBean>.Id);
     }
