@@ -2,16 +2,12 @@ namespace Arch.Bean;
 
 public struct Ref<T> {
     private T[] _array;
-    private int _index;
+    private BeanContext _ctx;
 
-    public Ref(T[] array, int index) {
+    public Ref(T[] array, BeanContext ctx) {
         _array = array;
-        _index = index;
+        _ctx = ctx;
     }
 
-    public void Relocate(int index) {
-        _index = index;
-    }
-
-    public ref T Value => ref _array[_index];
+    public ref T Value => ref _array[_ctx.EntityIndex];
 }

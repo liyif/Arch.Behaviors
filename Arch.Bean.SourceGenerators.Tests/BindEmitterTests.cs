@@ -5,11 +5,11 @@ using Xunit;
 namespace Arch.Bean.SourceGenerators.Tests;
 
 /// <summary>
-/// Unit tests for <see cref="BindRelocateEmitter"/>. Each test constructs a <see cref="BeanModel"/>
-/// and asserts on the emitted Bind/Relocate text directly. The emitter is a pure function over
+/// Unit tests for <see cref="BindEmitter"/>. Each test constructs a <see cref="BeanModel"/>
+/// and asserts on the emitted Bind text directly. The emitter is a pure function over
 /// the <see cref="EquatableArray{ComponentField}"/> list, so these tests need no Roslyn.
 /// </summary>
-public class BindRelocateEmitterTests {
+public class BindEmitterTests {
     private static BeanModel NewModel(params ComponentField[] components) =>
         new() {
             Namespace = "Demo",
@@ -28,30 +28,26 @@ public class BindRelocateEmitterTests {
     public void Append_no_components_emits_empty_body_comments() {
         var sb = new StringBuilder();
         var model = NewModel();
-        BindRelocateEmitter.Append(sb, model, indent: 1);
+        BindEmitter.Append(sb, model, indent: 1);
 
         var text = sb.ToString();
         Assert.Contains("protected internal override void Bind(ref global::Arch.Core.Chunk chunk) {", text);
-        Assert.Contains("protected internal override void Relocate(int slot) {", text);
-        Assert.Contains("// No [Component] fields on this impl.", text);
         Assert.DoesNotContain("new global::Arch.Bean.Ref<", text);
         Assert.DoesNotContain(".Relocate(slot);", text);
     }
 
     [Fact]
-    public void Append_single_component_emits_bind_and_relocate_for_field() {
+    public void Append_single_component_emits_bind_for_field() {
         var sb = new StringBuilder();
         var model = NewModel(new ComponentField("_position", "global::Demo.Position"));
-        BindRelocateEmitter.Append(sb, model, indent: 1);
+        BindEmitter.Append(sb, model, indent: 1);
 
         var text = sb.ToString();
 
-        // Bind: _position = new Ref<global::Demo.Position>(chunk.GetArray<global::Demo.Position>(), 0);
+        // Bind: _position = new Ref<global::Demo.Position>(chunk.GetArray<global::Demo.Position>(), Context);
         Assert.Contains("_position = new global::Arch.Bean.Ref<global::Demo.Position>" +
-                        "(chunk.GetArray<global::Demo.Position>(), 0);", text);
+                        "(chunk.GetArray<global::Demo.Position>(), Context);", text);
 
-        // Relocate: _position.Relocate(slot);
-        Assert.Contains("_position.Relocate(slot);", text);
     }
 
     [Fact]
@@ -60,23 +56,22 @@ public class BindRelocateEmitterTests {
         var model = NewModel(
             new ComponentField("_pos", "global::Demo.Position"),
             new ComponentField("_vel", "global::Demo.Velocity"));
-        BindRelocateEmitter.Append(sb, model, indent: 0);
+        BindEmitter.Append(sb, model, indent: 0);
 
         var text = sb.ToString();
-        Assert.Contains("_pos = new global::Arch.Bean.Ref<global::Demo.Position>(chunk.GetArray<global::Demo.Position>(), 0);", text);
-        Assert.Contains("_vel = new global::Arch.Bean.Ref<global::Demo.Velocity>(chunk.GetArray<global::Demo.Velocity>(), 0);", text);
-        Assert.Contains("_pos.Relocate(slot);", text);
-        Assert.Contains("_vel.Relocate(slot);", text);
+        Assert.Contains("_pos = new global::Arch.Bean.Ref<global::Demo.Position>(chunk.GetArray<global::Demo.Position>(), Context);", text);
+        Assert.Contains("_vel = new global::Arch.Bean.Ref<global::Demo.Velocity>(chunk.GetArray<global::Demo.Velocity>(), Context);", text);
+
     }
 
     [Fact]
     public void Append_indents_deeper_when_indent_is_two() {
         var sb = new StringBuilder();
         var model = NewModel(new ComponentField("_x", "global::Demo.Position"));
-        BindRelocateEmitter.Append(sb, model, indent: 2);
+        BindEmitter.Append(sb, model, indent: 2);
         var text = sb.ToString();
         Assert.Contains("        protected internal override void Bind(ref global::Arch.Core.Chunk chunk) {", text);
         Assert.Contains("            _x = new global::Arch.Bean.Ref<global::Demo.Position>" +
-                        "(chunk.GetArray<global::Demo.Position>(), 0);", text);
+                        "(chunk.GetArray<global::Demo.Position>(), Context);", text);
     }
 }

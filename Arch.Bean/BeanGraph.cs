@@ -76,8 +76,6 @@ public class BeanGraph {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Relocate(int entityIndex) {
         Context.EntityIndex = entityIndex;
-        //TODO try not to enumerate all beans 
-        foreach (var bean in Beans) bean.Relocate(entityIndex);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

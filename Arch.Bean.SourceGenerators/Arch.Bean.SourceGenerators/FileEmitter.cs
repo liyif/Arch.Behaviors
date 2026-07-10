@@ -39,7 +39,7 @@ internal static class FileEmitter {
             .Append('(').Append(BeanContext).AppendLine(" ctx) : base(ctx) { }");
         sb.AppendLine();
 
-        BindRelocateEmitter.Append(sb, model, memberIndent);
+        BindEmitter.Append(sb, model, memberIndent);
         sb.AppendLine();
 
         WireEmitter.Append(sb, model, memberIndent);

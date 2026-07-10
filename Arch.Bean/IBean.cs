@@ -22,6 +22,5 @@ public abstract class BeanBase : IBean {
     public BeanContext Context { get; }
 
     protected internal abstract void Bind(ref Chunk chunk);
-    protected internal abstract void Relocate(int slot);
     protected internal abstract void Wire(BeanGraph beanGraph);
 }

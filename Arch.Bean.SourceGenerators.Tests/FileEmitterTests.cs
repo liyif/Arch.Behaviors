@@ -66,10 +66,9 @@ public class FileEmitterTests {
     }
 
     [Fact]
-    public void Emit_includes_bind_relocate_wire_and_metadata_overrides() {
+    public void Emit_includes_bind_wire_and_metadata_overrides() {
         var text = FileEmitter.Emit(NewModel());
         Assert.Contains("protected internal override void Bind(ref global::Arch.Core.Chunk chunk) {", text);
-        Assert.Contains("protected internal override void Relocate(int slot) {", text);
         Assert.Contains("protected internal override void Wire(global::Arch.Bean.BeanGraph graph) {", text);
         Assert.Contains("public static global::Arch.Bean.BeanImplMetadata Metadata => new() {", text);
     }

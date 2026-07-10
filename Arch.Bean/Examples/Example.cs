@@ -51,12 +51,9 @@ internal sealed class GridPositionBeanTilePositionImplemented : BeanBase, IGridP
     internal GridPositionBeanTilePositionImplemented(BeanContext ctx) : base(ctx) { }
 
     protected internal override void Bind(ref Chunk chunk) {
-        _position = new Ref<TilePosition>(chunk.GetArray<TilePosition>(), 0);
+        _position = new Ref<TilePosition>(chunk.GetArray<TilePosition>(), Context);
     }
 
-    protected internal override void Relocate(int slot) {
-        _position.Relocate(slot);
-    }
 
     protected internal override void Wire(BeanGraph graph) {
         // No [Autowired] fields on this impl.
@@ -101,12 +98,9 @@ internal sealed class GridPositionBeanEntityPositionImplemented : BeanBase, IGri
     internal GridPositionBeanEntityPositionImplemented(BeanContext ctx) : base(ctx) { }
 
     protected internal override void Bind(ref Chunk chunk) {
-        _position = new Ref<EntityPosition>(chunk.GetArray<EntityPosition>(), 0);
+        _position = new Ref<EntityPosition>(chunk.GetArray<EntityPosition>(), Context);
     }
 
-    protected internal override void Relocate(int slot) {
-        _position.Relocate(slot);
-    }
 
     protected internal override void Wire(BeanGraph graph) {
         // No [Autowired] fields on this impl.
@@ -151,9 +145,6 @@ internal sealed class PositionPrinterBean : BeanBase, IPositionPrinterBean {
         // No [Component] fields on this impl.
     }
 
-    protected internal override void Relocate(int slot) {
-        // No [Component] fields on this impl.
-    }
 
     protected internal override void Wire(BeanGraph graph) {
         var id = BeanRegistry<IGridPositionBean>.Id;
