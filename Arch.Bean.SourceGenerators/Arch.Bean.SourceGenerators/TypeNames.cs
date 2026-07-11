@@ -1,8 +1,5 @@
 using System;
 using System.Linq;
-using Arch.Bean;
-using Arch.Bean.Attributes;
-using Arch.Core;
 
 namespace Arch.Bean.SourceGenerators;
 
@@ -15,20 +12,19 @@ namespace Arch.Bean.SourceGenerators;
 internal static class TypeNames {
     public const string Prefix = "global::";
 
-    public static readonly string Chunk = Global(typeof(Chunk));
-    public static readonly string Ref = Global(typeof(Ref<>));
-    public static readonly string BeanContext = Global(typeof(BeanContext));
-    public static readonly string BeanGraph = Global(typeof(BeanGraph));
-    public static readonly string BeanAttribute = Global(typeof(BeanAttribute));
-    public static readonly string TypeId = Global(typeof(TypeId));
-    public static readonly string BeanImplMetadata = Global(typeof(BeanImplMetadata));
-    public static readonly string BeanDependency = Global(typeof(BeanDependency));
-    public static readonly string BeanComponentDependency = Global(typeof(BeanComponentDependency));
-    public static readonly string CardinalityEnum = Global(typeof(BeanDependency.CardinalityEnum));
-    public static readonly string EnumerableToArray = Global(typeof(Enumerable)) + ".ToArray";
+    public static readonly string Chunk = Global("Arch.Core.Chunk");
+    public static readonly string Ref = Global("Arch.Bean.Ref`1");
+    public static readonly string BeanContext = Global("Arch.Bean.BeanContext");
+    public static readonly string BeanGraph = Global("Arch.Bean.BeanGraph");
+    public static readonly string BeanAttribute = Global("Arch.Bean.Attributes.BeanAttribute");
+    public static readonly string TypeId = Global("Arch.Bean.TypeId");
+    public static readonly string BeanImplMetadata = Global("Arch.Bean.BeanImplMetadata");
+    public static readonly string BeanDependency = Global("Arch.Bean.BeanDependency");
+    public static readonly string BeanComponentDependency = Global("Arch.Bean.BeanComponentDependency");
+    public static readonly string CardinalityEnum = Global("Arch.Bean.BeanDependency.CardinalityEnum");
+    public static readonly string EnumerableToArray = Global("System.Linq.Enumerable") + ".ToArray";
 
-    private static string Global(Type t) {
-        var name = t.FullName!;
+    private static string Global(string name) {
         var tick = name.IndexOf('`');
         if (tick >= 0) name = name[..tick];
         return Prefix + name.Replace('+', '.');

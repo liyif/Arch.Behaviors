@@ -1,8 +1,4 @@
 // KnownTypes.cs
-using System.Collections.Generic;
-using Arch.Bean;
-using Arch.Bean.Attributes;
-using Arch.Core;
 using Microsoft.CodeAnalysis;
 
 namespace Arch.Bean.SourceGenerators;
@@ -24,16 +20,16 @@ internal sealed class KnownTypes {
     public required INamedTypeSymbol? IReadOnlyListT;
 
     public static KnownTypes From(Compilation c) => new() {
-        IBean = c.GetTypeByMetadataName(typeof(IBean).FullName!),
-        BeanBase = c.GetTypeByMetadataName(typeof(BeanBase).FullName!),
-        RefT = c.GetTypeByMetadataName(typeof(Ref<>).FullName!),
-        BeanAttribute = c.GetTypeByMetadataName(typeof(BeanAttribute).FullName!),
-        RequireAttribute = c.GetTypeByMetadataName(typeof(RequireAttribute).FullName!),
-        ExceptAttribute = c.GetTypeByMetadataName(typeof(ExceptAttribute).FullName!),
-        PriorityAttribute = c.GetTypeByMetadataName(typeof(PriorityAttribute).FullName!),
-        ComponentAttribute = c.GetTypeByMetadataName(typeof(ComponentAttribute).FullName!),
-        AutowiredAttribute = c.GetTypeByMetadataName(typeof(AutowiredAttribute).FullName!),
-        IEnumerableT = c.GetTypeByMetadataName(typeof(IEnumerable<>).FullName!),
-        IReadOnlyListT = c.GetTypeByMetadataName(typeof(IReadOnlyList<>).FullName!),
+        IBean = c.GetTypeByMetadataName("Arch.Bean.IBean"),
+        BeanBase = c.GetTypeByMetadataName("Arch.Bean.BeanBase"),
+        RefT = c.GetTypeByMetadataName("Arch.Bean.Ref`1"),
+        BeanAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.BeanAttribute"),
+        RequireAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.RequireAttribute"),
+        ExceptAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.ExceptAttribute"),
+        PriorityAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.PriorityAttribute"),
+        ComponentAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.ComponentAttribute"),
+        AutowiredAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.AutowiredAttribute"),
+        IEnumerableT = c.GetTypeByMetadataName("System.Collections.Generic.IEnumerable`1"),
+        IReadOnlyListT = c.GetTypeByMetadataName("System.Collections.Generic.IReadOnlyList`1"),
     };
 }

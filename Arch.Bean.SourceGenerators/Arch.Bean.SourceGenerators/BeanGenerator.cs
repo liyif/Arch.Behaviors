@@ -1,6 +1,5 @@
 // BeanGenerator.cs
 
-using Arch.Bean.Attributes;
 using Arch.Bean.SourceGenerators.Arch.Bean.Generator;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -12,7 +11,7 @@ public sealed class BeanGenerator : IIncrementalGenerator {
 
     public void Initialize(IncrementalGeneratorInitializationContext context) {
         var extractions = context.SyntaxProvider.ForAttributeWithMetadataName(
-            typeof(BeanAttribute).FullName!,
+            "Arch.Bean.Attributes.BeanAttribute",
             predicate: static (node, _) => node is ClassDeclarationSyntax,
             transform: static (ctx, ct) => ModelExtractor.Extract(ctx, ct));
 
