@@ -44,6 +44,7 @@ internal static class ModelExtractor {
         // --- fields: [Component] and [Autowired] ---
         var components = ImmutableArray.CreateBuilder<ComponentField>();
         var autowired = ImmutableArray.CreateBuilder<AutowiredField>();
+        var resources = ImmutableArray.CreateBuilder<ResourceField>();
 
         foreach (var member in type.GetMembers()) {
             ct.ThrowIfCancellationRequested();
@@ -62,6 +63,12 @@ internal static class ModelExtractor {
                     autowired.Add(new AutowiredField(field.Name, interfaceFq, cardinality, isArray));
                 else
                     diagnostics.Add(new DiagnosticInfo(Diagnostics.AutowiredNotBean.Id, loc, field.Name));
+            }else if (HasAttribute(field, known.ResourceAttribute)) {
+                var typeFq = field.Type
+                    .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
+                    .ToDisplayString(FullyQualified);
+                var isNullable = field.Type.NullableAnnotation == NullableAnnotation.Annotated;
+                resources.Add(new ResourceField(field.Name, typeFq, isNullable));
             }
         }
 
@@ -89,6 +96,7 @@ internal static class ModelExtractor {
             ImplementedInterfaces = beanInterfaces.ToEquatableArray(),
             Components = components.ToImmutable().ToEquatableArray(),
             Autowired = autowired.ToImmutable().ToEquatableArray(),
+            Resources = resources.ToImmutable().ToEquatableArray(),
             RequireComponents = require,
             ExceptComponents = except,
             Priority = priority,

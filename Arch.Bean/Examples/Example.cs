@@ -174,7 +174,7 @@ internal sealed class PositionPrinterBean : BeanBase, IPositionPrinterBean {
 internal class Example {
     public static void Main() {
         var world = World.Create();
-        var beans = new Beans(world);
+        var beans = new Beans(world, new Dictionary<Type, object>());
         world.Create(new TilePosition { X = 1, Y = 1 });
         world.Create(new TilePosition { X = 2, Y = 1 });
         world.Create(new EntityPosition { X = 3.1, Y = 1.2 });

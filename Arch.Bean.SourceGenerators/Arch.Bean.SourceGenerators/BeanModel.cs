@@ -23,6 +23,8 @@ internal sealed record BeanModel {
 
     /// <summary>Fully-qualified component type names from [Except] (components only).</summary>
     public required EquatableArray<string> ExceptComponents;
+    
+    public required EquatableArray<ResourceField> Resources;
 
     public required int Priority;
 }
@@ -36,6 +38,12 @@ internal readonly record struct AutowiredField(
     string InterfaceFq,
     Cardinality Cardinality,
     bool IsArray);   // Many + array target → needs .ToArray() at the assignment site
+
+/// <summary>A <c>[Resource]</c> field pulling a world-scoped object from the Beans resource store.</summary>
+internal readonly record struct ResourceField(
+    string FieldName,
+    string ResourceTypeFq,
+    bool IsNullable);   // drives whether a null-forgiving '!' is emitted
 
 /// <summary>An equatable source location, kept out of the model's hot path but usable for diagnostics.</summary>
 internal readonly record struct LocationInfo(string FilePath, int StartLine, int StartChar, int Length) {

@@ -10,9 +10,12 @@ public class Beans {
     public delegate void BeanPoolOverflowDelegate(BeanPool pool);
     public delegate void BeanImplAmbiguityDelegate(BeanPool pool, Signature signature, int interfaceId);
 
-    public Beans(World world, IEnumerable<BeanImplMetadata>? beanImpls = null,
+    public Beans(World world,
+        IReadOnlyDictionary<Type, object>? resources = null,
+        IEnumerable<BeanImplMetadata>? beanImpls = null,
         int bufferSize = 8) {
         World = world;
+        Resources = resources?? new Dictionary<Type, object>();
         BeanImpls = beanImpls?.ToArray() ?? BeanRegistry.ImplMetadata;
         Pools = new Dictionary<Archetype, BeanPool>();
         BufferSize = bufferSize;
@@ -22,6 +25,7 @@ public class Beans {
     private Dictionary<Archetype, BeanPool> Pools { get; }
     public IReadOnlyList<BeanImplMetadata> BeanImpls { get; }
     public int BufferSize { get; }
+    public IReadOnlyDictionary<Type, object> Resources { get; }
 
     public event BeanPoolOverflowDelegate? OnPoolOverflow;
     public event BeanImplAmbiguityDelegate? OnImplAmbiguity;

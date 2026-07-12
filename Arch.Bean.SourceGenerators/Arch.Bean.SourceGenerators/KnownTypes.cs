@@ -14,6 +14,7 @@ internal sealed class KnownTypes {
     public required INamedTypeSymbol? PriorityAttribute;
     public required INamedTypeSymbol? ComponentAttribute;
     public required INamedTypeSymbol? AutowiredAttribute;
+    public required INamedTypeSymbol? ResourceAttribute;
 
     // Collection interfaces used to detect Many-cardinality autowiring.
     public required INamedTypeSymbol? IEnumerableT;
@@ -29,6 +30,7 @@ internal sealed class KnownTypes {
         PriorityAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.PriorityAttribute"),
         ComponentAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.ComponentAttribute"),
         AutowiredAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.AutowiredAttribute"),
+        ResourceAttribute = c.GetTypeByMetadataName("Arch.Bean.Attributes.ResourceAttribute"),
         IEnumerableT = c.GetTypeByMetadataName("System.Collections.Generic.IEnumerable`1"),
         IReadOnlyListT = c.GetTypeByMetadataName("System.Collections.Generic.IReadOnlyList`1"),
     };

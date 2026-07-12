@@ -16,13 +16,20 @@ internal static class WireEmitter {
         sb.Append(pad).Append("protected override void Wire(")
             .Append(TypeNames.BeanGraph).AppendLine(" graph) {");
 
-        if (model.Autowired.Count == 0) {
-            sb.Append(pad1).AppendLine("// No [Autowired] fields on this impl.");
+        var empty = model.Autowired.Count == 0 && model.Resources.Count == 0;
+        if (empty) {
+            sb.Append(pad1).AppendLine("// No [Autowired] or [Resource] fields on this impl.");
         }
         else {
-            foreach (var dep in model.Autowired) {
+            foreach (var dep in model.Autowired)
                 sb.Append(pad1).Append(dep.FieldName).Append(" = ")
                     .Append(Accessor(dep)).AppendLine(";");
+
+            foreach (var res in model.Resources) {
+                // Context.GetResource<T>() returns T?; add ! for non-nullable fields.
+                var bang = res.IsNullable ? "" : "!";
+                sb.Append(pad1).Append(res.FieldName).Append(" = Context.GetResource<")
+                    .Append(res.ResourceTypeFq).Append(">()").Append(bang).AppendLine(";");
             }
         }
 

@@ -12,6 +12,7 @@ public class BeanGraph {
         Pool = pool;
         Context = new BeanContext {
             World = pool.World,
+            Beans =  pool.Beans,
             Archetype = pool.Archetype,
             ChunkIndex = 0,
             EntityIndex = 0

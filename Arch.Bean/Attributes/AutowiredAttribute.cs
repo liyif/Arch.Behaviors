@@ -1,4 +1,4 @@
 namespace Arch.Bean.Attributes;
 
-[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
+[AttributeUsage(AttributeTargets.Field)]
 public class AutowiredAttribute : Attribute { }
