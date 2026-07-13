@@ -20,7 +20,8 @@ internal static class BindEmitter {
         var pad = new string(' ', indent * 4);
         var pad1 = new string(' ', (indent + 1) * 4);
 
-        sb.Append(pad).Append("protected internal override void Bind(ref ")
+        var bindAccess = model.SameAssemblyAsBeanBase ? "protected internal override" : "protected override";
+        sb.Append(pad).Append(bindAccess).Append(" void Bind(ref ")
             .Append(TypeNames.Chunk).AppendLine(" chunk) {");
 
         if (model.Components.Count == 0) {

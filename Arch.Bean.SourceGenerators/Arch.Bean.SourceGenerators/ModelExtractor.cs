@@ -81,6 +81,13 @@ internal static class ModelExtractor {
         // --- [Priority(n)] independent attribute ---
         var priority = ReadPriority(type, known.PriorityAttribute);
 
+        // BeanBase.Bind/Wire are 'protected internal abstract'. An impl in the same assembly as
+        // BeanBase must override with 'protected internal' to match; an impl in a foreign assembly
+        // cannot reach 'internal' and must use 'protected' alone. The generator picks based on the
+        // containing-assembly comparison so the emitted source compiles in both scenarios.
+        var sameAssemblyAsBeanBase = known.BeanBase is not null
+            && SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, known.BeanBase.ContainingAssembly);
+
         var ns = type.ContainingNamespace is { IsGlobalNamespace: false } n
             ? n.ToDisplayString()
             : "";
@@ -100,6 +107,7 @@ internal static class ModelExtractor {
             RequireComponents = require,
             ExceptComponents = except,
             Priority = priority,
+            SameAssemblyAsBeanBase = sameAssemblyAsBeanBase,
         };
 
         return new BeanExtraction(model, diagnostics.ToImmutable().ToEquatableArray());

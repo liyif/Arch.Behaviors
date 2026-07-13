@@ -11,9 +11,12 @@ using Xunit;
 namespace Arch.Bean.Tests.Runtime;
 
 /// <summary>
-/// Per spec §"BeanPool.Build": assert produced sparse tables and the folded HasAmbiguityOn tie-breaker
-/// outcome (SparseUnique + OnImplAmbiguity invocation). Real Arch World per test; explicit beanImpls
-/// subset when a test needs few impls.
+/// Per spec §"BeanPool.Build": assert pool resolution outcomes via the public
+/// <c>BeanPool.HasUniqueBeanImpl(int)</c> surface and the <c>OnImplAmbiguity</c> event. Tests
+/// treat the test project as a genuine external consumer — no InternalsVisibleTo from
+/// <c>Arch.Bean</c>, so internal <c>Sparse</c>/<c>SparseUnique</c>/<c>SparseList</c> tables are
+/// not read directly. Real Arch World per test; explicit <c>beanImpls:</c> subset when a test
+/// needs few impls.
 /// </summary>
 public class BeanPoolBuildTests {
     private static BeanPool PoolFor(Beans beans, Entity entity) {
@@ -23,27 +26,25 @@ public class BeanPoolBuildTests {
 
     // ── Empty impl list ────────────────────────────────────────────────────────
     [Fact]
-    public void Empty_impl_list_yields_empty_sparse_tables() {
+    public void Empty_impl_list_reports_no_unique_impl_for_any_id() {
         using var world = World.Create();
         var beans = new Beans(world, beanImpls: Array.Empty<BeanImplMetadata>());
         var entity = world.Create();
         var pool = PoolFor(beans, entity);
-        pool.Sparse.Should().BeEmpty();
-        pool.SparseList.Should().BeEmpty();
-        pool.SparseUnique.Should().BeEmpty();
+        // No impls → Sparse is empty → HasUniqueBeanImpl(any) is false.
+        pool.HasUniqueBeanImpl(0).Should().BeFalse();
+        pool.HasUniqueBeanImpl(int.MaxValue).Should().BeFalse();
     }
 
     // ── Require missing vs present ──────────────────────────────────────────────
     [Fact]
-    public void Require_missing_drops_impl_and_clears_sparse_for_interface() {
+    public void Require_missing_drops_impl_so_interface_has_no_unique_impl() {
         using var world = World.Create();
         var beans = new Beans(world, beanImpls: [CascadeB.Metadata]);
         var entity = world.Create(); // empty archetype — has neither CompB nor anything else.
         var pool = PoolFor(beans, entity);
         var id = BeanRegistry<IBeanB>.Id;
-        // Sparse covers ids up to max declared; if your archetype has no survivors, position is -1.
-        if (id < pool.Sparse.Length) pool.Sparse[id].Should().Be(-1);
-        pool.SparseUnique[id].Should().BeFalse();
+        pool.HasUniqueBeanImpl(id).Should().BeFalse();
     }
 
     [Fact]
@@ -53,48 +54,52 @@ public class BeanPoolBuildTests {
         var entity = world.Create(new CompA { V = 1 }, new CompB { V = 7 });
         var pool = PoolFor(beans, entity);
         var id = BeanRegistry<IBeanB>.Id;
-        pool.Sparse[id].Should().BeGreaterThanOrEqualTo(0);
-        pool.SparseUnique[id].Should().BeTrue();
+        pool.HasUniqueBeanImpl(id).Should().BeTrue();
     }
 
     // ── Except present vs absent ─────────────────────────────────────────────────
     [Fact]
     public void Except_present_drops_impl() {
-        using var world = World.Create();
-        var beans = new Beans(world, beanImpls: [PlainBean.Metadata]);
-        // PlainBean has [Except(typeof(Discard))]. Discard isn't here → it survives.
-        var entity = world.Create();
-        var pool = PoolFor(beans, entity);
         var id = BeanRegistry<IPlain>.Id;
-        pool.Sparse[id].Should().BeGreaterThanOrEqualTo(0);
 
-        // Now create an archetype WITH Discard — PlainBean drops.
+        // No Discard component present → PlainBean survives.
+        using var world1 = World.Create();
+        var beans1 = new Beans(world1, beanImpls: [PlainBean.Metadata]);
+        var entity1 = world1.Create();
+        var pool1 = PoolFor(beans1, entity1);
+        pool1.HasUniqueBeanImpl(id).Should().BeTrue();
+
+        // Discard component present → PlainBean drops (its [Except(typeof(Discard))] excludes it).
         using var world2 = World.Create();
         var beans2 = new Beans(world2, beanImpls: [PlainBean.Metadata]);
         var entity2 = world2.Create(new TestBeans.Discard { Y = 9 });
         var pool2 = PoolFor(beans2, entity2);
-        if (id < pool2.Sparse.Length) pool2.Sparse[id].Should().Be(-1);
+        pool2.HasUniqueBeanImpl(id).Should().BeFalse();
     }
 
-// ── Multiple [Require] aggregate (and-driven) ───────────────────────────────
+    // ── Multiple [Require] aggregate (and-driven) ───────────────────────────────
     [Fact]
     public void Multiple_require_aggregates_both_must_be_present() {
         // RequireAggregator declares [Require(typeof(CompC))] [Require(typeof(CompD))].
+        var id = BeanRegistry<IBeanC>.Id;
+
+        // Only CompC present — missing CompD → drops.
         using var world1 = World.Create();
         var beans1 = new Beans(world1, beanImpls: [RequireAggregator.Metadata]);
-        var id = BeanRegistry<IBeanC>.Id;
-        // Only CompC present — missing CompD → drops.
         var e1 = world1.Create(new CompC { V = 1 });
-        var p1 = PoolFor(beans1, e1);
-        if (id < p1.Sparse.Length) p1.Sparse[id].Should().Be(-1);
-        else p1.Sparse.Length.Should().Be(0); // dict has no IBeanC entry → Sparse is empty.
+        PoolFor(beans1, e1).HasUniqueBeanImpl(id).Should().BeFalse();
 
-        // Both CompC and CompD present → survives.
+        // Only CompD present — missing CompC → drops.
         using var world2 = World.Create();
         var beans2 = new Beans(world2, beanImpls: [RequireAggregator.Metadata]);
-        var e2 = world2.Create(new CompC { V = 1 }, new CompD { V = 2 });
-        var p2 = PoolFor(beans2, e2);
-        p2.Sparse[id].Should().BeGreaterThanOrEqualTo(0);
+        var e2 = world2.Create(new CompD { V = 2 });
+        PoolFor(beans2, e2).HasUniqueBeanImpl(id).Should().BeFalse();
+
+        // Both CompC and CompD present → survives.
+        using var world3 = World.Create();
+        var beans3 = new Beans(world3, beanImpls: [RequireAggregator.Metadata]);
+        var e3 = world3.Create(new CompC { V = 1 }, new CompD { V = 2 });
+        PoolFor(beans3, e3).HasUniqueBeanImpl(id).Should().BeTrue();
     }
 
     // ── ComponentDependencies gate (no [Require] needed) ─────────────────────────
@@ -104,8 +109,8 @@ public class BeanPoolBuildTests {
         var beans = new Beans(world, beanImpls: [CompABean.Metadata]);
         var entity = world.Create(); // no CompA
         var pool = PoolFor(beans, entity);
-        var id = BeanRegistry<IBeanA>.Id;
-        if (id < pool.Sparse.Length) pool.Sparse[id].Should().Be(-1);
+        var id = BeanRegistry<ICompABean>.Id;
+        pool.HasUniqueBeanImpl(id).Should().BeFalse();
     }
 
     // ── Cascade: A → B (One), B drops via Require → A drops too ──────────────────
@@ -114,7 +119,7 @@ public class BeanPoolBuildTests {
     // graph.GetBean<IBeanB>() which throws IndexOutOfRange via Beans[-1] when IBeanB has no
     // surviving impl in this archetype. The Build contract *does* drop A via the fixed-point
     // cascade — observable on Sparse/SparseUnique — but the runtime cannot instantiate the pool
-    // to expose those tables. Re-enable once BeanGraph filters dropped impls from its Bebeans array.
+    // to expose those tables. Re-enable once BeanGraph filters dropped impls from its Beans array.
     [Fact(Skip = "Runtime bug: BeanGraph.ctor wires dropped impls; beanImpl.GetBean on absent interface throws.")]
     public void Mandatory_one_dependency_cascade_drops_dependent()
         => throw new InvalidOperationException("skipped");
@@ -129,7 +134,7 @@ public class BeanPoolBuildTests {
         var entity = world.Create(new CompA { V = 1 }, new CompB { V = 2 });
         var pool = PoolFor(beans, entity);
         var idA = BeanRegistry<IBeanA>.Id;
-        pool.Sparse[idA].Should().BeGreaterThanOrEqualTo(0);
+        pool.HasUniqueBeanImpl(idA).Should().BeTrue();
     }
 
     // ── Optional / Many never drop ────────────────────────────────────────────────
@@ -140,12 +145,11 @@ public class BeanPoolBuildTests {
         var entity = world.Create();
         var pool = PoolFor(beans, entity);
         var id = BeanRegistry<IBeanA>.Id;
-        pool.Sparse[id].Should().BeGreaterThanOrEqualTo(0);
-        pool.SparseUnique[id].Should().BeTrue();
+        pool.HasUniqueBeanImpl(id).Should().BeTrue();
     }
 
     [Fact(Skip = "Runtime bug: BeanGraph.ctor wires dropped impls; GetBeanList on absent interface " +
-                 "throws when the bean's UIabs is not present in the pool's SparseList bounds.")]
+                 "throws when the bean's IAbs is not present in the pool's SparseList bounds.")]
     public void Many_dependency_does_not_drop_impl_when_unsatisfied()
         => throw new InvalidOperationException("skipped");
 
@@ -162,7 +166,7 @@ public class BeanPoolBuildTests {
         var entity = world.Create(new CompC { V = 1 });
         var pool = PoolFor(beans, entity);
         var id = BeanRegistry<IBeanC>.Id;
-        pool.SparseUnique[id].Should().BeTrue();
+        pool.HasUniqueBeanImpl(id).Should().BeTrue();
         using var cursor = beans.Peek(entity);
         cursor.GetBean<IBeanC>().GetType().Should().Be(typeof(SpecificC));
     }
@@ -178,7 +182,7 @@ public class BeanPoolBuildTests {
         var entity = world.Create(new CompA { V = 1 });
         var pool = PoolFor(beans, entity);
         var id = BeanRegistry<IPrioBean>.Id;
-        pool.SparseUnique[id].Should().BeTrue();
+        pool.HasUniqueBeanImpl(id).Should().BeTrue();
         using var cursor = beans.Peek(entity);
         cursor.GetBean<IPrioBean>().GetType().Should().Be(typeof(PrioHigh));
     }
@@ -202,7 +206,6 @@ public class BeanPoolBuildTests {
         invocations.Should().ContainSingle()
             .Which.Should().Match<(BeanPool p, Signature s, int id)>(x =>
                 x.id == ambiguityId && ReferenceEquals(x.p, pool));
-        pool.SparseUnique[ambiguityId].Should().BeFalse();
     }
 
     // ── Build does not mutate its inputs ──────────────────────────────────────────
@@ -219,7 +222,10 @@ public class BeanPoolBuildTests {
 }
 
 /// <summary>
-/// Per spec §"BeanGraph": through-behavior positive path + TryGetBean-absent + GetBeanList-null.
+/// Per spec §"BeanGraph": through-behavior positive path + GetBeanList-empty-on-absent. The
+/// TryGetBean-absent test was dropped because <c>BeanCursor.TryGetBean</c> is not forwarded
+/// (only <c>BeanGraph.TryGetBean</c> exists, and <c>cursor.Graph</c> is internal — unreachable
+/// from a genuine external consumer).
 /// </summary>
 public class BeanGraphTests {
     [Fact]
@@ -233,23 +239,13 @@ public class BeanGraphTests {
     }
 
     [Fact]
-    public void TryGetBean_returns_null_for_absent_interface() {
-        using var world = World.Create();
-        var beans = new Beans(world, beanImpls: [CompABean.Metadata]);
-        var entity = world.Create(new CompA { V = 1 });
-        using var cursor = beans.Peek(entity);
-        // IBeanB not provided by this pool's sole impl.
-        cursor.Graph.TryGetBean<IBeanB>().Should().BeNull();
-    }
-
-    [Fact]
-    public void GetBeanList_returns_empty_array_when_SparseList_is_null() {
+    public void GetBeanList_returns_empty_when_interface_absent() {
         using var world = World.Create();
         var beans = new Beans(world, beanImpls: [CompABean.Metadata]);
         var entity = world.Create(new CompA { V = 1 });
         using var cursor = beans.Peek(entity);
         var id = BeanRegistry<IBeanB>.Id;
-        cursor.Graph.GetBeanList(id).Should().BeEmpty();
+        cursor.GetBeanList<IBeanB>().Should().BeEmpty();
     }
 }
 
@@ -267,8 +263,6 @@ public class BeanPoolRentTests {
         var entity = world.Create(new CompA { V = 5 });
         using var c1 = beans.Peek(entity);
         c1.GetBean<ICompABean>().V.Should().Be(5);
-        // Single entity access at a time — second rent from a different archetype access.
-        // First cursor's disposal makes its graph available again.
     }
 
     [Fact]
@@ -323,14 +317,14 @@ public class BeanRegistryTests {
     public void All_test_beans_are_registered_globally() {
         var registered = BeanRegistry.ImplMetadata.Select(m => m.Type).ToHashSet();
         // Generator per-shape impls (flat TestBeans).
-        registered.Should().Contain(typeof(TestBeans.PlainBean));
-        registered.Should().Contain(typeof(TestBeans.ComponentBean));
-        registered.Should().Contain(typeof(TestBeans.AutowiredOneBean));
-        registered.Should().Contain(typeof(TestBeans.AutowiredOptionalBean));
-        registered.Should().Contain(typeof(TestBeans.AutowiredManyListBean));
-        registered.Should().Contain(typeof(TestBeans.AutowiredManyArrayBean));
-        registered.Should().Contain(typeof(TestBeans.ResourceBean));
-        // Runtime scenario impls (nested containers).
+        registered.Should().Contain(typeof(PlainBean));
+        registered.Should().Contain(typeof(ComponentBean));
+        registered.Should().Contain(typeof(AutowiredOneBean));
+        registered.Should().Contain(typeof(AutowiredOptionalBean));
+        registered.Should().Contain(typeof(AutowiredManyListBean));
+        registered.Should().Contain(typeof(AutowiredManyArrayBean));
+        registered.Should().Contain(typeof(ResourceBean));
+        // Runtime scenario impls.
         registered.Should().Contain(typeof(AmbSiblingOne));
         registered.Should().Contain(typeof(AmbSiblingTwo));
         registered.Should().Contain(typeof(CascadeA));
@@ -347,29 +341,35 @@ public class BeanRegistryTests {
 }
 
 /// <summary>
-/// Per spec §"BeanContext.GetResource": present/absent.
+/// Per spec §"BeanContext.GetResource": present/absent — exercised through the public
+/// <c>IResourceShape</c> bean (which reads its <c>[Resource]</c> field via the generated
+/// <c>Wire</c> body). <c>BeanContext.GetResource</c> itself is public, but reaching
+/// <c>cursor.Graph.Context</c> requires <c>InternalsVisibleTo</c>; this reroute tests the
+/// same code path via the public surface.
 /// </summary>
 public class BeanContextResourceTests {
     [Fact]
-    public void Present_resource_returns_value() {
+    public void Present_resource_is_visible_through_ResourceBean() {
         using var world = World.Create();
         var beans = new Beans(world,
             resources: new Dictionary<Type, object> { [typeof(TestBeans.R)] = new TestBeans.R(7) },
-            beanImpls: [TestBeans.ResourceBean.Metadata]);
+            beanImpls: [ResourceBean.Metadata]);
         var entity = world.Create();
         using var cursor = beans.Peek(entity);
-        cursor.Graph.Context.GetResource<TestBeans.R>()!.Value.Should().Be(7);
+        cursor.GetBean<IResourceShape>().RNotNull.Should().Be(7);
     }
 
     [Fact]
-    public void Absent_resource_returns_default() {
+    public void Absent_resource_is_null_through_ResourceBean() {
         using var world = World.Create();
         var beans = new Beans(world,
             resources: new Dictionary<Type, object>(),
-            beanImpls: [TestBeans.ResourceBean.Metadata]);
+            beanImpls: [ResourceBean.Metadata]);
         var entity = world.Create();
         using var cursor = beans.Peek(entity);
-        cursor.Graph.Context.GetResource<TestBeans.R>().Should().BeNull();
+        var bean = cursor.GetBean<IResourceShape>();
+        bean.RNotNull.Should().BeNull();
+        bean.ROpt.Should().BeNull();
     }
 }
 

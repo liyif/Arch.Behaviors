@@ -10,8 +10,4 @@
         <PackageReference Include="Arch" Version="2.1.0"/>
     </ItemGroup>
 
-    <ItemGroup>
-        <InternalsVisibleTo Include="Arch.Bean.Tests" />
-    </ItemGroup>
-
 </Project>

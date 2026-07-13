@@ -27,6 +27,14 @@ internal sealed record BeanModel {
     public required EquatableArray<ResourceField> Resources;
 
     public required int Priority;
+
+    /// <summary>
+    /// True if this impl resides in the same assembly as <c>BeanBase</c>. When true, the emitted
+    /// <c>Bind</c>/<c>Wire</c> overrides are <c>protected internal override</c> (matching
+    /// <c>BeanBase.Bind</c>'s <c>protected internal abstract</c> accessibility); otherwise
+    /// <c>protected override</c>, since <c>internal</c> would be unreachable from a foreign assembly.
+    /// </summary>
+    public required bool SameAssemblyAsBeanBase;
 }
 
 /// <summary>A <c>[Component] Ref&lt;T&gt; _field</c> declaration.</summary>

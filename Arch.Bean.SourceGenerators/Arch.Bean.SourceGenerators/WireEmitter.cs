@@ -13,7 +13,8 @@ internal static class WireEmitter {
         var pad = new string(' ', indent * 4);
         var pad1 = new string(' ', (indent + 1) * 4);
 
-        sb.Append(pad).Append("protected internal override void Wire(")
+        var wireAccess = model.SameAssemblyAsBeanBase ? "protected internal override" : "protected override";
+        sb.Append(pad).Append(wireAccess).Append(" void Wire(")
             .Append(TypeNames.BeanGraph).AppendLine(" graph) {");
 
         var empty = model.Autowired.Count == 0 && model.Resources.Count == 0;

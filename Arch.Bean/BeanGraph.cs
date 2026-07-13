@@ -63,7 +63,10 @@ public class BeanGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<TBean> GetBeanList<TBean>() where TBean : IBean {
-        return (IReadOnlyList<TBean>)GetBeanList(BeanRegistry<TBean>.Id);
+        var list = Pool.SparseList[BeanRegistry<TBean>.Id];
+        if (list is null) return Array.Empty<TBean>();
+        //TODO use caches. 
+        return list.Select(i => Beans[i]).Cast<TBean>().ToArray();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
