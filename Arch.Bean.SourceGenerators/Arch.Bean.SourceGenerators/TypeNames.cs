@@ -23,6 +23,8 @@ internal static class TypeNames {
     public static readonly string BeanComponentDependency = Global("Arch.Bean.BeanComponentDependency");
     public static readonly string CardinalityEnum = Global("Arch.Bean.BeanDependency.CardinalityEnum");
     public static readonly string EnumerableToArray = Global("System.Linq.Enumerable") + ".ToArray";
+    public static readonly string BeanRegistry = Global("Arch.Bean.BeanRegistry");
+    public static readonly string ModuleInitializerAttribute = Global("System.Runtime.CompilerServices.ModuleInitializerAttribute");
 
     private static string Global(string name) {
         var tick = name.IndexOf('`');

@@ -24,7 +24,7 @@
 
 
     <ItemGroup>
-      <InternalsVisibleTo Include="Arch.Bean.SourceGenerators.Tests" />
+      <InternalsVisibleTo Include="Arch.Bean.Tests" />
     </ItemGroup>
 
     <ItemGroup>

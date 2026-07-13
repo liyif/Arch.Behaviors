@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Arch.Bean.SourceGenerators.Arch.Bean.Generator;
+namespace Arch.Bean.SourceGenerators;
 
 /// <summary>
 /// Emits the <c>Wire(BeanGraph)</c> override. One assignment per [Autowired] field, dispatched by
@@ -13,7 +13,7 @@ internal static class WireEmitter {
         var pad = new string(' ', indent * 4);
         var pad1 = new string(' ', (indent + 1) * 4);
 
-        sb.Append(pad).Append("protected override void Wire(")
+        sb.Append(pad).Append("protected internal override void Wire(")
             .Append(TypeNames.BeanGraph).AppendLine(" graph) {");
 
         var empty = model.Autowired.Count == 0 && model.Resources.Count == 0;

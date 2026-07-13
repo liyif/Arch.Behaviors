@@ -2,6 +2,7 @@
 
 using Arch.Bean.Attributes;
 using Arch.Core;
+using System.Runtime.CompilerServices;
 
 #endregion
 
@@ -75,6 +76,11 @@ internal sealed class GridPositionBeanTilePositionImplemented : BeanBase, IGridP
         ]
     };
 
+    [ModuleInitializer]
+    internal static void InitializeArchBeanMetadata() {
+        BeanRegistry.RegisterBeanImpl(Metadata);
+    }
+
     #endregion
 }
 
@@ -122,6 +128,11 @@ internal sealed class GridPositionBeanEntityPositionImplemented : BeanBase, IGri
         ]
     };
 
+    [ModuleInitializer]
+    internal static void InitializeArchBeanMetadata() {
+        BeanRegistry.RegisterBeanImpl(Metadata);
+    }
+
     #endregion
 }
 
@@ -167,6 +178,11 @@ internal sealed class PositionPrinterBean : BeanBase, IPositionPrinterBean {
         ],
         ComponentDependencies = []
     };
+
+    [ModuleInitializer]
+    internal static void InitializeArchBeanMetadata() {
+        BeanRegistry.RegisterBeanImpl(Metadata);
+    }
 
     #endregion
 }

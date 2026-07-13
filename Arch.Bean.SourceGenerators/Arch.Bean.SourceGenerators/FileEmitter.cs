@@ -45,6 +45,9 @@ internal static class FileEmitter {
         sb.AppendLine();
 
         MetadataEmitter.Append(sb, model, memberIndent);
+        sb.AppendLine();
+
+        ModuleInitializerEmitter.Append(sb, model, memberIndent);
 
         sb.Append(classPad).AppendLine("}");
 
