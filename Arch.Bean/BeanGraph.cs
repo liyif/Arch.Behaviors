@@ -10,13 +10,7 @@ namespace Arch.Bean;
 public class BeanGraph {
     public BeanGraph(BeanPool pool) {
         Pool = pool;
-        Context = new BeanContext {
-            World = pool.World,
-            Beans =  pool.Beans,
-            Archetype = pool.Archetype,
-            ChunkIndex = 0,
-            EntityIndex = 0
-        };
+        Context = new BeanContext(this);
 
         Beans = pool.ImplMetadata.Select(metadata => metadata.Factory(Context)).ToArray();
         foreach (var bean in Beans) bean.Wire(this);

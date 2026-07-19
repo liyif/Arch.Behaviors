@@ -48,6 +48,7 @@ internal sealed class GridPositionBeanTilePositionImplemented : BeanBase, IGridP
     }
 
     #region Generated Boilerplate
+    
 
     internal GridPositionBeanTilePositionImplemented(BeanContext ctx) : base(ctx) { }
 
@@ -150,7 +151,9 @@ internal sealed class PositionPrinterBean : BeanBase, IPositionPrinterBean {
 
     #region Generated Boilerplate
 
+#pragma warning disable CS8618 // 在退出构造函数时，不可为 null 的字段必须包含非 null 值。请考虑添加 'required' 修饰符或声明为可以为 null。
     internal PositionPrinterBean(BeanContext ctx) : base(ctx) { }
+#pragma warning restore CS8618 // 在退出构造函数时，不可为 null 的字段必须包含非 null 值。请考虑添加 'required' 修饰符或声明为可以为 null。
 
     protected internal override void Bind(ref Chunk chunk) {
         // No [Component] fields on this impl.

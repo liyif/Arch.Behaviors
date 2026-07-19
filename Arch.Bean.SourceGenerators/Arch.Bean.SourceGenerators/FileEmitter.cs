@@ -34,8 +34,12 @@ internal static class FileEmitter {
         // ctor: forwards the BeanContext to BeanBase. Accessibility mirrors the class so it is at least
         // as accessible as any external caller would need; the Factory calls it from within the class
         // regardless.
+        sb.AppendLine("#pragma warning disable CS8618");
+        
         sb.Append(memberPad).Append(model.Accessibility).Append(' ').Append(model.ClassName)
             .Append('(').Append(TypeNames.BeanContext).AppendLine(" ctx) : base(ctx) { }");
+        
+        sb.AppendLine("#pragma warning restore CS8618");
         sb.AppendLine();
 
         BindEmitter.Append(sb, model, memberIndent);

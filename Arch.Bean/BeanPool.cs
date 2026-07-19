@@ -17,6 +17,10 @@ public class BeanPool {
         Signature = archetype.Signature;
         Buffer = new Queue<BeanGraph>(bufferSize);
         ImplMetadata = beans.BeanImpls;
+        
+        Sparse = [];
+        SparseList = [];
+        SparseUnique = [];
 
         Build();
 
@@ -69,9 +73,6 @@ public class BeanPool {
         }
 
         if (dict.Count == 0) {
-            Sparse = [];
-            SparseList = [];
-            SparseUnique = [];
             return;
         }
 
