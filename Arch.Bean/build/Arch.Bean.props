@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Imported at the top of every consumer project that references the Arch.Bean NuGet package.
+    Wires the bundled source-generator DLL into the consumer's @(Analyzer) collection so Roslyn
+    loads it as an incremental source generator over the consumer's compilation.
+
+    `build/Arch.Bean.props` (not `.targets`) is used because NuGet imports package .props files
+    near the very top of a project's evaluation, before the consumer's Compile/Analyzer items are
+    frozen — the analyzer DLL path must be on @(Analyzer) before the compiler task runs. There is
+    no Arch.Bean.csproj equivalent of this import: Arch.Bean's own build does not restore its own
+    packaged analyzer, so the generator never runs over Arch.Bean's compilation (preserving the
+    AGENTS.md contract on Examples/Example.cs).
+-->
+<Project>
+
+    <PropertyGroup>
+        <!--
+            Opt-out: set ArchBeanSkipGenerator=true in a consuming project to disable the source
+            generator entirely (e.g. for diagnostics-only builds). The runtime library remains
+            usable; only the per-[Bean] boilerplate emission is suppressed.
+        -->
+        <ArchBeanSkipGenerator Condition="'$(ArchBeanSkipGenerator)' == ''">false</ArchBeanSkipGenerator>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(ArchBeanSkipGenerator)' != 'true' AND '$(Language)' == 'C#'">
+        <Analyzer Include="$(MSBuildThisFileDirectory)..\analyzers\dotnet\cs\Arch.Bean.SourceGenerators.dll" />
+    </ItemGroup>
+
+</Project>

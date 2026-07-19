@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <IsPackable>false</IsPackable>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <IsPackable>true</IsPackable>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
 
@@ -11,7 +11,39 @@
 
         <RootNamespace>Arch.Bean.SourceGenerators</RootNamespace>
         <PackageId>Arch.Bean.SourceGenerators</PackageId>
+
+        <!-- NuGet metadata — analyzer-only development dependency. -->
+        <Version>0.1.0-alpha1</Version>
+        <Authors>liyif</Authors>
+        <Description>Arch.Bean source generator. Emits the per-`[Bean]` partial class boilerplate (ctor forwarding, `Bind`, `Wire`, `Metadata`, `[ModuleInitializer]` registration) and auto-registers bean impls into the global `BeanRegistry` at assembly-load time. Consumed transitively by the `Arch.Bean` runtime package; usually not referenced directly.</Description>
+        <PackageTags>arch;ecs;bean;di;source-generator;roslyn;analyzer</PackageTags>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Pack the repo-root README as the package README. -->
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <!--
+            The analyzer DLL target lives under analyzers/dotnet/cs/ in the runtime package's own
+            layout (see Arch.Bean/Arch.Bean.csproj). For the standalone generator package, place
+            the assembly in the same Roslyn-conventional analyzer path.
+        -->
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackAnalyzerAssemblies</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+
+    <Target Name="PackAnalyzerAssemblies" BeforeTargets="_GetTfmSpecificContentForPackage">
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="$(TargetDir)$(AssemblyName).dll"
+                                    PackagePath="analyzers/dotnet/cs/" />
+        </ItemGroup>
+    </Target>
 
     <ItemGroup>
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4">
@@ -20,6 +52,11 @@
         </PackageReference>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0"/>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.3.0"/>
+        <!-- Polyfills for C# 11 record/required used by generator source on netstandard2.0. -->
+        <PackageReference Include="PolySharp" Version="1.15.0">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
 
 
