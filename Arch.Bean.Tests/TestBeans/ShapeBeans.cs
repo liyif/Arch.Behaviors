@@ -60,6 +60,24 @@ internal sealed partial class AutowiredManyArrayBean : BeanBase, IManyShape {
     [Autowired] private IComponentShape[] _depsArr;
 }
 
+// [Autowired] Many / IReadOnlyList<T>? — pins the spec-gap behavior: the ? on a collection
+// is silently ignored and the field is classified as Cardinality.Many exactly like its
+// non-nullable counterpart. Generator emits `graph.GetBeanList<TI>()` (Array.Empty<TI>() when
+// no provider), so the field is never assigned null operationally.
+[Bean]
+internal sealed partial class AutowiredManyNullableListBean : BeanBase, IManyShape {
+    [Autowired] private IReadOnlyList<IComponentShape>? _depsNullable;
+}
+
+// [Autowired] Many / T[]? — same Many pinning as the nullable-list variant; fields are
+// classified Cardinality.Many and the ? is operationally meaningless. Kept as a separate
+// impl from the list variant because the generated Wire body (Enumerable.ToArray wrap)
+// is a distinct code path.
+[Bean]
+internal sealed partial class AutowiredManyNullableArrayBean : BeanBase, IManyShape {
+    [Autowired] private IComponentShape[]? _depsArrNullable;
+}
+
 // [Resource] non-nullable + nullable variant on a single bean.
 [Bean]
 internal sealed partial class ResourceBean : BeanBase, IResourceShape {

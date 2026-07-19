@@ -114,15 +114,28 @@ public class BeanPoolBuildTests {
     }
 
     // ── Cascade: A → B (One), B drops via Require → A drops too ──────────────────
-    // SKIPPED: BeanGraph.ctor (BeanPool.cs:23) wires every impl in pool.ImplMetadata without
-    // consulting Build's dropped[] array, so CascadeA.Wire unconditionally calls
-    // graph.GetBean<IBeanB>() which throws IndexOutOfRange via Beans[-1] when IBeanB has no
-    // surviving impl in this archetype. The Build contract *does* drop A via the fixed-point
-    // cascade — observable on Sparse/SparseUnique — but the runtime cannot instantiate the pool
-    // to expose those tables. Re-enable once BeanGraph filters dropped impls from its Beans array.
-    [Fact(Skip = "Runtime bug: BeanGraph.ctor wires dropped impls; beanImpl.GetBean on absent interface throws.")]
-    public void Mandatory_one_dependency_cascade_drops_dependent()
-        => throw new InvalidOperationException("skipped");
+    // Build's fixed-point cascade drops A when its mandatory `One IBeanB` dep has no surviving
+    // provider. BeanPool.ctor then enqueues `bufferSize` BeanGraphs, each of which instantiates
+    // only surviving impls (`BeanPool.DenseImplMetadata`), so CascadeA is never constructed and
+    // never Wires — its generated `graph.GetBean<IBeanB>()` body never runs. Verifies both the
+    // build-time cascade AND the P0 fix that filters dropped impls out of BeanGraph.Beans.
+    [Fact]
+    public void Mandatory_one_dependency_cascade_drops_dependent() {
+        using var world = World.Create();
+        var beans = new Beans(world, beanImpls: [
+            CascadeA.Metadata,
+            CascadeB.Metadata
+        ]);
+        // Empty archetype: CompB absent → CascadeB drops via [Require]; CascadeA then drops via
+        // the fixed-point cascade because IBeanB has no surviving provider.
+        var entity = world.Create();
+        var pool = PoolFor(beans, entity);
+
+        var idA = BeanRegistry<IBeanA>.Id;
+        var idB = BeanRegistry<IBeanB>.Id;
+        pool.HasUniqueBeanImpl(idA).Should().BeFalse();
+        pool.HasUniqueBeanImpl(idB).Should().BeFalse();
+    }
 
     [Fact]
     public void Cascade_recovers_when_dependency_satisfied() {
@@ -148,10 +161,28 @@ public class BeanPoolBuildTests {
         pool.HasUniqueBeanImpl(id).Should().BeTrue();
     }
 
-    [Fact(Skip = "Runtime bug: BeanGraph.ctor wires dropped impls; GetBeanList on absent interface " +
-                 "throws when the bean's IAbs is not present in the pool's SparseList bounds.")]
-    public void Many_dependency_does_not_drop_impl_when_unsatisfied()
-        => throw new InvalidOperationException("skipped");
+    [Fact]
+    public void Many_dependency_does_not_drop_impl_when_unsatisfied() {
+        using var world = World.Create();
+        var beans = new Beans(world, beanImpls: [HasMany.Metadata]);
+        // Empty archetype: IAbs has no registered impl at all (HasMany consumes IReadOnlyList<IAbs>,
+        // no bean produces it). Build must NOT drop HasMany — Many never drops — and BeanGraph.Wire
+        // must resolve IAbs to Array.Empty<IAbs>() via the `SparseList[IAbs.Id] is null` path. This
+        // exercises the second half of the P0 fix: extending SparseList to cover BeanRegistry.MaxId
+        // keeps `IAbs.Id` in-bounds, so the null check in GetBeanList returns empty instead of going
+        // out-of-bounds and throwing.
+        var entity = world.Create();
+        var pool = PoolFor(beans, entity);
+
+        var idB = BeanRegistry<IBeanB>.Id;
+        pool.HasUniqueBeanImpl(idB).Should().BeTrue();
+
+        // PoolFor above constructed `bufferSize` BeanGraphs, each running Wire on HasMany. If Wire
+        // had thrown, GetPool would have surfaced the exception here. Re-rent and read the bean to
+        // prove the runtime path is safe end-to-end.
+        using var cursor = beans.Peek(entity);
+        cursor.GetBean<IBeanB>().GetType().Should().Be(typeof(HasMany));
+    }
 
     // ── Most-specific wins ────────────────────────────────────────────────────────
     [Fact]
@@ -323,6 +354,9 @@ public class BeanRegistryTests {
         registered.Should().Contain(typeof(AutowiredOptionalBean));
         registered.Should().Contain(typeof(AutowiredManyListBean));
         registered.Should().Contain(typeof(AutowiredManyArrayBean));
+        // Nullable-collection variants — pinned as Cardinality.Many per AGENTS.md.
+        registered.Should().Contain(typeof(AutowiredManyNullableListBean));
+        registered.Should().Contain(typeof(AutowiredManyNullableArrayBean));
         registered.Should().Contain(typeof(ResourceBean));
         // Runtime scenario impls.
         registered.Should().Contain(typeof(AmbSiblingOne));

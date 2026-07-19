@@ -38,6 +38,14 @@ public class BeanPool {
     internal int[]?[] SparseList { get; private set; }
     internal IReadOnlyList<BeanImplMetadata> ImplMetadata { get; }
 
+    /// <summary>
+    /// Surviving (non-dropped) impls in dense order. <see cref="BeanGraph"/> instantiates exactly
+    /// these — never dropped impls — so the generated <c>Wire</c> bodies of dropped impls never
+    /// run. Indices stored in <see cref="Sparse"/>/<see cref="SparseList"/> refer to slots in this
+    /// array, not in <see cref="ImplMetadata"/>.
+    /// </summary>
+    internal BeanImplMetadata[] DenseImplMetadata { get; private set; } = Array.Empty<BeanImplMetadata>();
+
 
     internal void Build() {
         var allImpls = Beans.BeanImpls;
@@ -73,6 +81,7 @@ public class BeanPool {
         }
 
         if (dict.Count == 0) {
+            DenseImplMetadata = BuildDenseImpls(allImpls, dropped, null);
             return;
         }
 
@@ -94,20 +103,16 @@ public class BeanPool {
             }
         }
 
+
+        var implIdToDense = new int[allImpls.Count];
+        DenseImplMetadata = BuildDenseImpls(allImpls, dropped, implIdToDense);
+
+
         var maxInterfaceId = dict.Keys.Max();
         Sparse = new int[maxInterfaceId + 1];
         Array.Fill(Sparse, -1);
         SparseList = new int[]?[maxInterfaceId + 1];
         SparseUnique = new bool[maxInterfaceId + 1];
-
-        List<BeanImplMetadata> denseImpl = new();
-        var implIdToDense = new int[allImpls.Count];
-        for (var i = 0; i < allImpls.Count; i++) {
-            if (dropped[i]) continue;
-            var impl = allImpls[i];
-            implIdToDense[i] = denseImpl.Count;
-            denseImpl.Add(impl);
-        }
 
         foreach (var interfId in dict.Keys) {
             var acceptableImplIds = dict[interfId].Where(j => !dropped[j]).ToArray();
@@ -154,6 +159,24 @@ public class BeanPool {
 
         // Ambiguous only when the top candidates tie on both specificity and priority.
         return tieCount > 1;
+    }
+
+    /// <summary>
+    /// Builds the dense array of surviving (non-dropped) impls, in declaration order. When
+    /// <paramref name="implIdToDense"/> is non-null, also fills it with each survivor's dense
+    /// index so the sparse-table construction can remap original-list indices to dense slots.
+    /// </summary>
+    private static BeanImplMetadata[] BuildDenseImpls(
+        IReadOnlyList<BeanImplMetadata> allImpls,
+        bool[] dropped,
+        int[]? implIdToDense) {
+        var dense = new List<BeanImplMetadata>(allImpls.Count);
+        for (var i = 0; i < allImpls.Count; i++) {
+            if (dropped[i]) continue;
+            if (implIdToDense != null) implIdToDense[i] = dense.Count;
+            dense.Add(allImpls[i]);
+        }
+        return dense.ToArray();
     }
 
 

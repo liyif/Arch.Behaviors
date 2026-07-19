@@ -117,10 +117,26 @@ public class GeneratorShapeTests {
         bean.ROpt.Should().BeNull();
     }
 
-    // ── Skip row: IReadOnlyList<TI>? ─────────────────────────────────────────────
-    [Theory(Skip = "Spec gap: IReadOnlyList<TI>? is not in the authoring contract. " +
-                    "Pin current behavior in AGENTS.md before writing this test.")]
-    [InlineData(typeof(object))]
-    public void Autowired_nullable_collection_shape(Type _)
-        => throw new InvalidOperationException("skip row");
+    // ── [Autowired] Many / IReadOnlyList<T>? — spec-gap pin (the ? on a collection is silently
+    // ignored; the field is classified as Cardinality.Many exactly like IReadOnlyList<TI>).
+    // See AGENTS.md §"Authoring contract".
+    [Fact]
+    public void Autowired_Many_nullable_IReadOnlyList_dependency_emits_cardinality_many() {
+        var m = MetadataFor<AutowiredManyNullableListBean>();
+        var dep = m.Dependencies.Should().ContainSingle().Which;
+        dep.Cardinality.Should().Be(BeanDependency.CardinalityEnum.Many);
+        dep.InterfaceType.Id.Should().Be(BeanRegistry<IComponentShape>.Id);
+        dep.Key.Should().Be("_depsNullable");
+    }
+
+    // ── [Autowired] Many / T[]? — same Many pinning as the nullable-list variant; kept separate
+    // because the generated Wire body (Enumerable.ToArray wrap) is a distinct code path.
+    [Fact]
+    public void Autowired_Many_nullable_array_dependency_emits_cardinality_many() {
+        var m = MetadataFor<AutowiredManyNullableArrayBean>();
+        var dep = m.Dependencies.Should().ContainSingle().Which;
+        dep.Cardinality.Should().Be(BeanDependency.CardinalityEnum.Many);
+        dep.InterfaceType.Id.Should().Be(BeanRegistry<IComponentShape>.Id);
+        dep.Key.Should().Be("_depsArrNullable");
+    }
 }

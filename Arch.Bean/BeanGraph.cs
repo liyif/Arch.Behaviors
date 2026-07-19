@@ -12,7 +12,11 @@ public class BeanGraph {
         Pool = pool;
         Context = new BeanContext(this);
 
-        Beans = pool.ImplMetadata.Select(metadata => metadata.Factory(Context)).ToArray();
+        // Instantiate only surviving (non-dropped) impls; dropped impls' generated `Wire` bodies
+        // would otherwise call GetBean / GetBeanList on interfaces with no surviving provider and
+        // throw IndexOutOfRangeException. Sparse / SparseList indices are dense and line up with
+        // the order of `DenseImplMetadata`.
+        Beans = pool.DenseImplMetadata.Select(metadata => metadata.Factory(Context)).ToArray();
         foreach (var bean in Beans) bean.Wire(this);
     }
 
@@ -49,7 +53,7 @@ public class BeanGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<IBean> GetBeanList(int beanId) {
-        var list = Pool.SparseList[beanId];
+        var list = Pool.SparseList.Length > beanId ? Pool.SparseList[beanId] : null;
         if (list is null) return Array.Empty<IBean>();
         //TODO use caches. 
         return list.Select(i => Beans[i]).ToArray();
@@ -57,7 +61,8 @@ public class BeanGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<TBean> GetBeanList<TBean>() where TBean : IBean {
-        var list = Pool.SparseList[BeanRegistry<TBean>.Id];
+        var beanId = BeanRegistry<TBean>.Id;
+        var list = Pool.SparseList.Length > beanId ? Pool.SparseList[beanId] : null;
         if (list is null) return Array.Empty<TBean>();
         //TODO use caches. 
         return list.Select(i => Beans[i]).Cast<TBean>().ToArray();
