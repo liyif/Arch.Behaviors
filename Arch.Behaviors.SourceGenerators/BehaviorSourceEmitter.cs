@@ -4,7 +4,7 @@ namespace Arch.Behaviors.SourceGenerators;
 
 /// <summary>
 /// Assembles the complete generated partial-class file for one behavior impl: the BehaviorBindingContext ctor,
-/// the BindChunk/MoveToIndex/InjectDependencies overrides, and the Descriptor property, wrapped in the namespace (if any)
+/// the BindComponents/InjectDependencies overrides, and the Descriptor property, wrapped in the namespace (if any)
 /// and a partial-class shell.
 /// </summary>
 internal static class BehaviorSourceEmitter {

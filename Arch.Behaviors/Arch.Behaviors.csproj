@@ -11,7 +11,7 @@
         <PackageId>Arch.Behaviors</PackageId>
         <Version>0.2.0-alpha1</Version>
         <Authors>liyif</Authors>
-        <Description>Dependency-injection layer for the Arch ECS: declare behavior implementations with [Behavior], autowire collaborators with [FromBehavior], expose components with [FromComponent], gate by archetype with [RequiredComponents]/[ExcludedComponents]. The source generator emits the per-impl ctor/BindChunk/InjectDependencies/Descriptor boilerplate and auto-registers impls into the global BehaviorCatalog at assembly-load time via [ModuleInitializer].</Description>
+        <Description>Dependency-injection layer for the Arch ECS: declare behavior implementations with [Behavior], inject collaborators with [FromBehavior], expose components with [FromComponent], gate by archetype with [RequiresComponent]/[ExcludesComponent]. The source generator emits the per-impl ctor/BindComponents/InjectDependencies/Descriptor boilerplate and auto-registers impls into the global BehaviorCatalog at assembly-load time via [ModuleInitializer].</Description>
         <PackageTags>arch;ecs;behavior;di;dependency-injection;source-generator</PackageTags>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>

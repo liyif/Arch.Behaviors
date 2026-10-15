@@ -5,7 +5,7 @@
 namespace Arch.Behaviors;
 
 /// <summary>
-/// How many implementations of <see cref="InterfaceType"/> a dependency expects.
+/// How many implementations of <see cref="BehaviorDependency.InterfaceType"/> a dependency expects.
 /// </summary>
 public enum DependencyCardinality {
     /// <summary>

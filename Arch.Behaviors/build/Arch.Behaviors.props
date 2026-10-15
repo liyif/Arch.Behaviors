@@ -5,6 +5,11 @@
         <ArchBehaviorsSkipGenerator Condition="'$(ArchBehaviorsSkipGenerator)' == ''">false</ArchBehaviorsSkipGenerator>
     </PropertyGroup>
 
+    <!-- Make changes to the opt-out property invalidate incremental compiler inputs. -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="ArchBehaviorsSkipGenerator" />
+    </ItemGroup>
+
     <!--
         ResolvePackageAssets adds the analyzer independently of this .props import. Remove it
         after package resolution and before compilation so properties set in the consumer's

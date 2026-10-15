@@ -3,15 +3,15 @@ using System.Text;
 namespace Arch.Behaviors.SourceGenerators;
 
 /// <summary>
-/// Emits the <c>BindChunk(ref Chunk)</c> overrides for a behavior impl.
-/// Both are mechanical over the impl's [FromComponent] fields:
+/// Emits the <c>BindComponents(ref Chunk)</c> overrides for a behavior impl.
+/// Binding is mechanical over the impl's [FromComponent] fields:
 /// <list type="bullet">
-/// <item>BindChunk re-seats each ComponentRef&lt;T&gt;</item>
+/// <item>BindComponents re-seats each ComponentRef&lt;T&gt;</item>
 /// </list>
 /// </summary>
 internal static class ComponentBindingEmitter {
 
-    /// <summary>Appends both overrides, indented by <paramref name="indent"/> (in units of 4 spaces).</summary>
+    /// <summary>Appends the binding override, indented by <paramref name="indent"/> (in units of 4 spaces).</summary>
     public static void Append(StringBuilder sb, BehaviorDeclarationModel model, int indent) {
         AppendBind(sb, model, indent);
     }

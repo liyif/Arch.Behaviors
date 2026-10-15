@@ -12,10 +12,8 @@ namespace Arch.Behaviors.Tests.Runtime;
 
 /// <summary>
 /// Per spec §"ArchetypeBehaviorPool.Build": assert pool resolution outcomes via the public
-/// <c>ArchetypeBehaviorPool.HasUniqueBehavior(int)</c> surface and the <c>ResolutionAmbiguity</c> event. Tests
-/// treat the test project as a genuine external consumer — no InternalsVisibleTo from
-/// <c>Arch.Behaviors</c>, so internal <c>Sparse</c>/<c>SparseUnique</c>/<c>SparseList</c> tables are
-/// not read directly. Real Arch World per test; explicit <c>descriptors:</c> subset when a test
+/// <c>ArchetypeBehaviorPool.HasUniqueBehavior(int)</c> surface and the <c>ResolutionAmbiguity</c> event. Tests assert public consumer behavior rather than reading the internal
+/// <c>Sparse</c>/<c>SparseUnique</c>/<c>SparseList</c> tables directly. Real Arch World per test; explicit <c>descriptors:</c> subset when a test
 /// needs few impls.
 /// </summary>
 public class BehaviorResolutionTests {

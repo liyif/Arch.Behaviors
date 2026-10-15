@@ -33,12 +33,12 @@ internal static class BehaviorDiagnostics {
         Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor InjectionTargetNotBehavior = new(
-        "ARCHBEHAVIOR006", "BehaviorInjections field must target a behavior interface",
+        "ARCHBEHAVIOR006", "FromBehavior field must target a behavior interface",
         "[FromBehavior] field '{0}' must target an IBehavior-derived interface (optionally nullable or a collection of one)",
         Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor ConditionTargetNotComponent = new(
-        "ARCHBEHAVIOR007", "RequiredComponents/ExcludedComponents must reference a component",
+        "ARCHBEHAVIOR007", "RequiresComponent/ExcludesComponent must reference a component",
         "'{0}' is not a component type; [RequiresComponent] and [ExcludesComponent] accept component types only",
         Category, DiagnosticSeverity.Error, true);
 

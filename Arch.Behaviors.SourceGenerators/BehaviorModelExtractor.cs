@@ -81,7 +81,7 @@ internal static class BehaviorModelExtractor {
         // --- [BehaviorPriority(n)] independent attribute ---
         var priority = ReadPriority(type, known.BehaviorPriorityAttribute);
 
-        // BehaviorBase.BindChunk/InjectDependencies are 'protected internal abstract'. An impl in the same assembly as
+        // BehaviorBase.BindComponents/InjectDependencies are 'protected internal abstract'. An impl in the same assembly as
         // BehaviorBase must override with 'protected internal' to match; an impl in a foreign assembly
         // cannot reach 'internal' and must use 'protected' alone. The generator picks based on the
         // containing-assembly comparison so the emitted source compiles in both scenarios.

@@ -4,7 +4,7 @@ namespace Arch.Behaviors.SourceGenerators;
 
 /// <summary>
 /// Emits a [ModuleInitializer] method that registers this impl's <c>Descriptor</c> with the runtime
-/// <c>BehaviorContract</c> at assembly-load time, so consumers do not have to wire
+/// <c>BehaviorCatalog</c> at assembly-load time, so consumers do not have to wire
 /// <c>BehaviorCatalog.Register</c> calls by hand.
 /// </summary>
 internal static class BehaviorRegistrationEmitter {
