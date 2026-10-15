@@ -1,0 +1,48 @@
+using System.Text;
+
+namespace Arch.Behaviors.SourceGenerators;
+
+/// <summary>
+/// Emits the <c>InjectDependencies(BehaviorGraph)</c> override. One assignment per [FromBehavior] field, dispatched by
+/// cardinality: One → GetBehavior&lt;T&gt;, Optional → TryGetBehavior&lt;T&gt;, Many → GetBehaviors&lt;T&gt;
+/// (wrapped in Enumerable.ToArray when the field is an array).
+/// </summary>
+internal static class DependencyInjectionEmitter {
+
+    public static void Append(StringBuilder sb, BehaviorDeclarationModel model, int indent) {
+        var pad = new string(' ', indent * 4);
+        var pad1 = new string(' ', (indent + 1) * 4);
+
+        var wireAccess = model.SameAssemblyAsBehaviorBase ? "protected internal override" : "protected override";
+        sb.Append(pad).Append(wireAccess).Append(" void InjectDependencies(")
+            .Append(GeneratedTypeNames.BehaviorGraph).AppendLine(" graph) {");
+
+        var empty = model.BehaviorInjections.Count == 0 && model.ResourceInjections.Count == 0;
+        if (empty) {
+            sb.Append(pad1).AppendLine("// No [FromBehavior] or [FromResource] fields on this impl.");
+        }
+        else {
+            foreach (var dep in model.BehaviorInjections)
+                sb.Append(pad1).Append(dep.FieldName).Append(" = ")
+                    .Append(Accessor(dep)).AppendLine(";");
+
+            foreach (var res in model.ResourceInjections) {
+                // Binding.GetResource<T>() returns T?; add ! for non-nullable fields.
+                var bang = res.IsNullable ? "" : "!";
+                sb.Append(pad1).Append(res.FieldName).Append(" = Binding.GetResource<")
+                    .Append(res.ResourceTypeName).Append(">()").Append(bang).AppendLine(";");
+            }
+        }
+
+        sb.Append(pad).AppendLine("}");
+    }
+
+    private static string Accessor(BehaviorInjectionFieldModel dep) => dep.Cardinality switch {
+        DependencyCardinalityModel.One      => $"graph.GetBehavior<{dep.ContractTypeName}>()",
+        DependencyCardinalityModel.Optional => $"graph.TryGetBehavior<{dep.ContractTypeName}>()",
+        DependencyCardinalityModel.Many => dep.IsArray
+            ? $"{GeneratedTypeNames.EnumerableToArray}(graph.GetBehaviors<{dep.ContractTypeName}>())"
+            : $"graph.GetBehaviors<{dep.ContractTypeName}>()",
+        _                    => $"graph.GetBehavior<{dep.ContractTypeName}>()"
+    };
+}

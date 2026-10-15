@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+
+        <!-- NuGet packaging — runtime library bundling the source generator as an analyzer DLL. -->
+        <IsPackable>true</IsPackable>
+        <PackageId>Arch.Behaviors</PackageId>
+        <Version>0.2.0-alpha1</Version>
+        <Authors>liyif</Authors>
+        <Description>Dependency-injection layer for the Arch ECS: declare behavior implementations with [Behavior], autowire collaborators with [FromBehavior], expose components with [FromComponent], gate by archetype with [RequiredComponents]/[ExcludedComponents]. The source generator emits the per-impl ctor/BindChunk/InjectDependencies/Descriptor boilerplate and auto-registers impls into the global BehaviorCatalog at assembly-load time via [ModuleInitializer].</Description>
+        <PackageTags>arch;ecs;behavior;di;dependency-injection;source-generator</PackageTags>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackGeneratorAssemblies</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Arch" Version="2.1.0"/>
+        <!--
+            Polyfills C# 11 `required` members (used on every field of the BehaviorDescriptor /
+            RegisteredType / BehaviorDependency / ComponentDependency records in BehaviorDescriptor.cs) for
+            net6.0 reference assemblies. Native on net8.0/net10.0; the package is a no-op there
+            because the polyfilled types already exist.
+        -->
+        <PackageReference Include="PolySharp" Version="1.15.0">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <!--
+        Build-order-only reference to the source generator. ReferenceOutputAssembly="false" means
+        the generator's output is NOT added as an analyzer or library dependency for Arch.Behaviors's
+        own build, so the generator does NOT run over Arch.Behaviors's compilation — keeping runtime and generated consumer code separate. The same generator DLL is bundled into this package's
+        `analyzers/dotnet/cs/` folder via PackGeneratorAssemblies below and wired into consumers'
+        @(Analyzer) collection via the included build/Arch.Behaviors.props.
+    -->
+    <ItemGroup>
+        <ProjectReference Include="..\Arch.Behaviors.SourceGenerators\Arch.Behaviors.SourceGenerators.csproj"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
+        <None Include="build\Arch.Behaviors.props" Pack="true" PackagePath="build\" />
+        <!-- Pack the repo-root README as the package README. -->
+        <None Include="..\README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+    <!--
+        Resolves the source generator's compiled DLL and bundles it into this package under
+        analyzers/dotnet/cs/, the Roslyn-conventional path. Runs after Build (so the generator's
+        DLL is present courtesy of the above ProjectReference) and just before NuGet computes
+        per-TFM package contents.
+    -->
+    <Target Name="PackGeneratorAssemblies" Condition="'$(TargetFramework)' == 'net6.0'">
+        <MSBuild Projects="..\Arch.Behaviors.SourceGenerators\Arch.Behaviors.SourceGenerators.csproj"
+                 Targets="GetTargetPath"
+                 Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0"
+                 SkipNonexistentTargets="true">
+            <Output TaskParameter="TargetOutputs" ItemName="GeneratorOutput" />
+        </MSBuild>
+        <ItemGroup>
+            <!--
+                Dedupe: the outer target runs once per outer-TFM iteration (net6/net8/net10), all
+                three resolving to the same single netstandard2.0 generator DLL. Keep only the
+                first occurrence so NU5118 doesn't warn about a duplicate package path.
+            -->
+            <TfmSpecificPackageFile Include="@(GeneratorOutput->Distinct())"
+                                    PackagePath="analyzers/dotnet/cs/" />
+        </ItemGroup>
+    </Target>
+
+</Project>

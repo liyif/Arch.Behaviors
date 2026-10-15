@@ -1,0 +1,36 @@
+#region
+
+#endregion
+
+namespace Arch.Behaviors;
+
+/// <summary>
+/// Declares that a behavior implementation depends on another behavior, referenced by its interface.
+/// <para>
+/// Resolved during <see cref="ArchetypeBehaviorPool.Build"/> against the interfaces still provided by surviving
+/// implementations in the pool. The <see cref="Cardinality"/> governs whether the dependency is
+/// mandatory and how it participates in the drop cascade.
+/// </para>
+/// </summary>
+public sealed record BehaviorDependency {
+
+
+    /// <summary>
+    /// Whether this dependency requires exactly one implementation, tolerates its absence, or accepts
+    /// a collection. Only <see cref="DependencyCardinality.One"/> can force the dependent implementation to
+    /// be dropped when unsatisfied.
+    /// </summary>
+    public required DependencyCardinality Cardinality;
+
+    /// <summary>
+    /// The behavior interface being depended upon. Its <see cref="RegisteredType.Id"/> is looked up against the
+    /// pool's available implementations to determine whether the dependency can be satisfied.
+    /// </summary>
+    public required RegisteredType InterfaceType;
+
+    /// <summary>
+    /// The source field name used for diagnostics and generated assignment identity.
+    /// It does not select a named provider.
+    /// </summary>
+    public required string FieldName;
+}

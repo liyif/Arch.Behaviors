@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <!--
+            Materialize the per-[Behavior] .g.cs files under obj/.../generated/ so you can read what
+            the generator emits. Useful when learning the authoring → generated-code mapping.
+        -->
+        <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    </PropertyGroup>
+
+    <!--
+        Mirrors how a NuGet consumer is wired: a normal ProjectReference to Arch.Behaviors for the
+        runtime types, plus an analyzer-style ProjectReference to Arch.Behaviors.SourceGenerators
+        (OutputItemType="Analyzer" ReferenceOutputAssembly="false") so the generator runs over
+        this project's own compilation. When consuming via the NuGet package instead, the
+        Arch.Behaviors package alone wires both — see build/Arch.Behaviors.props in the runtime package.
+    -->
+    <ItemGroup>
+        <ProjectReference Include="..\Arch.Behaviors\Arch.Behaviors.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Arch.Behaviors.SourceGenerators\Arch.Behaviors.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+</Project>

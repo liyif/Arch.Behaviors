@@ -1,0 +1,37 @@
+// WellKnownSymbols.cs
+using Microsoft.CodeAnalysis;
+
+namespace Arch.Behaviors.SourceGenerators;
+
+/// <summary>Symbols the extractor needs, resolved once per compilation.</summary>
+internal sealed class WellKnownSymbols {
+    public required INamedTypeSymbol? IBehavior;
+    public required INamedTypeSymbol? BehaviorBase;
+    public required INamedTypeSymbol? ComponentRefT;
+    public required INamedTypeSymbol? BehaviorAttribute;
+    public required INamedTypeSymbol? RequiresComponentAttribute;
+    public required INamedTypeSymbol? ExcludesComponentAttribute;
+    public required INamedTypeSymbol? BehaviorPriorityAttribute;
+    public required INamedTypeSymbol? FromComponentAttribute;
+    public required INamedTypeSymbol? FromBehaviorAttribute;
+    public required INamedTypeSymbol? FromResourceAttribute;
+
+    // Collection interfaces used to detect Many-cardinality autowiring.
+    public required INamedTypeSymbol? IEnumerableT;
+    public required INamedTypeSymbol? IReadOnlyListT;
+
+    public static WellKnownSymbols From(Compilation c) => new() {
+        IBehavior = c.GetTypeByMetadataName("Arch.Behaviors.IBehavior"),
+        BehaviorBase = c.GetTypeByMetadataName("Arch.Behaviors.BehaviorBase"),
+        ComponentRefT = c.GetTypeByMetadataName("Arch.Behaviors.ComponentRef`1"),
+        BehaviorAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.BehaviorAttribute"),
+        RequiresComponentAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.RequiresComponentAttribute"),
+        ExcludesComponentAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.ExcludesComponentAttribute"),
+        BehaviorPriorityAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.BehaviorPriorityAttribute"),
+        FromComponentAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.FromComponentAttribute"),
+        FromBehaviorAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.FromBehaviorAttribute"),
+        FromResourceAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.FromResourceAttribute"),
+        IEnumerableT = c.GetTypeByMetadataName("System.Collections.Generic.IEnumerable`1"),
+        IReadOnlyListT = c.GetTypeByMetadataName("System.Collections.Generic.IReadOnlyList`1"),
+    };
+}

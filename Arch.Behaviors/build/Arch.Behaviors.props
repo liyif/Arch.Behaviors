@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Imported at the top of every consumer project that references the Arch.Behaviors NuGet package.
+    Wires the bundled source-generator DLL into the consumer's @(Analyzer) collection so Roslyn
+    loads it as an incremental source generator over the consumer's compilation.
+
+    `build/Arch.Behaviors.props` (not `.targets`) is used because NuGet imports package .props files
+    near the very top of a project's evaluation, before the consumer's Compile/Analyzer items are
+    frozen — the analyzer DLL path must be on @(Analyzer) before the compiler task runs. There is
+    no Arch.Behaviors.csproj equivalent of this import: Arch.Behaviors's own build does not restore its own
+    packaged analyzer, so the generator never runs over Arch.Behaviors's compilation.
+-->
+<Project>
+
+    <PropertyGroup>
+        <!--
+            Opt-out: set ArchBehaviorsSkipGenerator=true in a consuming project to disable the source
+            generator entirely (e.g. for diagnostics-only builds). The runtime library remains
+            usable; only the per-[Behavior] boilerplate emission is suppressed.
+        -->
+        <ArchBehaviorsSkipGenerator Condition="'$(ArchBehaviorsSkipGenerator)' == ''">false</ArchBehaviorsSkipGenerator>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(ArchBehaviorsSkipGenerator)' != 'true' AND '$(Language)' == 'C#'">
+        <Analyzer Include="$(MSBuildThisFileDirectory)..\analyzers\dotnet\cs\Arch.Behaviors.SourceGenerators.dll" />
+    </ItemGroup>
+
+</Project>

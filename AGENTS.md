@@ -1,76 +1,49 @@
 # AGENTS.md
 
-## Build
+## Build and verification
 
-- Target framework is **net10.0** for the test project and the source-generator-target SDK for building the solution. A .NET 10 SDK (`10.0.x`) is required to restore/build. `Arch.Bean` itself is multi-targeted (`net6.0;net8.0;net10.0`) so consumers on any current Arch-supported TFM can consume the package; the `net6.0`/`net8.0` builds rely on `PolySharp` to polyfill the C# 11 `required` modifier on the `BeanImplMetadata`/`TypeId`/`BeanDependency`/`BeanComponentDependency` records (native only on net7+ reference assemblies). `Arch.Bean.SourceGenerators` targets `netstandard2.0` (Roslyn analyzer convention — independent of consumer TFM).
-- Build whole solution: `dotnet build` (from repo root).
-- Build one project: `dotnet build Arch.Bean/Arch.Bean.csproj` or `dotnet build Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators.csproj`.
-- Test suite: `Arch.Bean.Tests` (xUnit + FluentAssertions), targeting `net10.0`. Run with `dotnet test` from repo root. **The test project wires the source generator in as an analyzer `ProjectReference`** (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`) so the generator runs over the test project's own compilation; the generated module initializers register every `[Bean]` test impl into the global `BeanRegistry` at assembly-load time.
-- `Arch.Bean` itself has no analyzer reference to the generator — the generator never runs over its own compilation. The generator is exercised through `Arch.Bean.Tests` (test `ProjectReference` analyzer wiring) and through `Arch.Bean.Sample` (a runnable end-to-end demo of the same NuGet-consumer wiring shape).
-- Two `InternalsVisibleTo` relationships are wired: `Arch.Bean` → `Arch.Bean.Tests` (so tests can read `BeanPool.Sparse`/`SparseUnique`/`SparseList`), and `Arch.Bean.SourceGenerators` → `Arch.Bean.Tests` (so tests can reach generator internals if ever needed). The generator csproj's IVT was retargeted from the placeholder `Arch.Bean.SourceGenerators.Tests` name to the live `Arch.Bean.Tests`.
-- `Arch.Bean.Tests/Arch.Bean.Tests.csproj` sets `<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>`. The generator's per-impl `.g.cs` files are materialized under `obj/Debug/net10.0/generated/Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators.BeanGenerator/` — useful for debugging emitted source; they are gitignored (no commit needed).
-- No lint/format/typecheck config. The only verification is `dotnet build` and `dotnet test`. Builds currently emit CS8618 (non-nullable unset) warnings — these are known and not failures. Generated `.g.cs` files emit the same CS8618 pattern on `[Autowired]`/`[Resource]`/`[Component] Ref<T>` fields.
+- Use a .NET 10 SDK. Run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj` from this repository root.
+- Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
+- The existing xUnit + FluentAssertions suite contains 33 tests. TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
+- Tests and sample reference the generator as an analyzer (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
+- Runtime and generator each declare InternalsVisibleTo Arch.Behaviors.Tests. Generated consumer overrides use protected; same-assembly overrides use protected internal. The emitter bases this choice on the containing assembly.
+- Tests/sample materialize generated files under obj/Debug/net10.0/generated/Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.BehaviorGenerator/. Never edit generated or ignored build output.
+- Verify both packages with `dotnet pack` in Release. Runtime bundles the generator under analyzers/dotnet/cs/. Check a separate PackageReference consumer, not only the in-tree ProjectReferences.
 
-## Project layout — the two projects are NOT wired
+## Layout and naming
 
-`Arch.Bean.sln` contains two projects with no `ProjectReference` between them:
+- Arch.Behaviors/: runtime; Arch.Behaviors.SourceGenerators/: generator; Arch.Behaviors.Tests/: tests; Arch.Behaviors.Sample/: runnable demo. There is no duplicate nested generator project directory.
+- Behavior means a composable behavior object backed by the current ECS binding. Contracts are IBehavior-derived business interfaces; implementation classes typically end in Behavior.
+- BehaviorRuntime owns access and pools for a World. BehaviorLease borrows a movable BehaviorGraph. BehaviorBindingContext holds its current location. BehaviorDescriptor describes one concrete implementation. BehaviorCatalog registers descriptors; BehaviorContract<TContract> holds the contract ID.
+- docs/naming-strategy.zh-CN.md is the complete old-to-new migration reference. Old names occur there and in historical analyzer releases intentionally. Current code, generator strings, package identities and examples use Arch.Behaviors.
+- Use full names rather than new Bean, Autowired, Impl or CardinalityEnum vocabulary. Preserve accurate generic utilities such as EquatableArray<T>.
 
-- `Arch.Bean/` — the runtime library (class library). References only the `Arch` 2.1.0 NuGet ECS package. **Does not reference the source generator.**
-- `Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators/` — a Roslyn incremental generator (`IIncrementalGenerator`, `EnforceExtendedAnalyzerRules=true`, `IsRoslynComponent=true`). Targets `netstandard2.0` (Roslyn analyzer convention) and uses `Microsoft.CodeAnalysis.CSharp` 4.3.0; `PolySharp` polyfills the C# 11 `record`/`required` used by the generator's model types.
+## Generator authoring contract
 
-Because there is no analyzer-style `ProjectReference` from `Arch.Bean` to the generator, **the generator does not currently run over `Arch.Bean`'s own compilation**. Treat them as two independent assemblies sharing a contract (`Arch.Bean.Attributes.BeanAttribute`). If you wire the generator into a consumer, use the standard `OutputItemType="Analyzer" ReferenceOutputAssembly="false"` `ProjectReference` shape — do not add a normal reference.
+- Declare a top-level, non-generic partial class deriving BehaviorBase and declaring at least one IBehavior-derived interface. Existing implementations are sealed partial. Sealing is a convention, not a diagnostic currently enforced by the extractor.
+- Attributes: Behavior; FromComponent on ComponentRef<TComponent> fields; FromBehavior on collaborator fields; FromResource on external resource fields; RequiresComponent and ExcludesComponent (both allow multiple); BehaviorPriority for tiebreaks.
+- FromBehavior shapes: TI -> One, TI? -> Optional, IReadOnlyList<TI>/IEnumerable<TI>/TI[] -> Many. A nullable collection is still Many and is assigned a non-null empty/result collection. Preserve this pinned behavior unless a paired runtime change is explicitly requested.
+- Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Other diagnostics ARCHBEHAVIOR001–006 validate partial/base/concrete/contracts/component field/injection target.
+- BehaviorModelExtractor produces value-equatable models. BehaviorSourceEmitter emits a constructor, BindComponents, InjectDependencies, static Descriptor and a module initializer named RegisterBehaviorDescriptor, which calls BehaviorCatalog.Register.
+- Keep WellKnownSymbols and GeneratedTypeNames hardcoded metadata names aligned with runtime types, including generic arities and the top-level DependencyCardinality enum. The generator has no runtime assembly reference.
+- Interface extraction currently records directly declared interfaces only. Inherited contract discovery, implementation inheritance and inherited fields are incomplete. Do not claim they work or silently add inheritance rules during a naming-only change.
 
-`Arch.Bean.SourceGenerators/.../Readme.md` is leftover Roslyn-sample boilerplate (mentions `SampleSourceGenerator`, `SampleIncrementalSourceGenerator`, a `.Sample` project). It is not authoritative — ignore it. The real entry point is `BeanGenerator.cs`.
+## Runtime invariants and known behavior
 
-## `Arch.Bean.Sample/` — runnable end-to-end demo
+- Pools are per archetype, memoized by BehaviorRuntime.GetPool. Build applies component conditions, then fixed-point mandatory dependency availability, then specificity (RequiredComponents.Count + ExcludedComponents.Count) and priority selection.
+- SurvivingDescriptors contains all survivors, not just single-value winners. Sparse/SparseList indices refer to this dense survivor order. BehaviorGraph must construct only these descriptors; dropped implementations must never run InjectDependencies.
+- Construct every behavior first, then inject dependencies. InitialPoolSize is a prewarm count (default 8), not a maximum. Empty queues raise PoolExhausted and allocate another graph; Dispose returns it to the queue.
+- GetBehavior(int) and the generic single-value path intentionally omit absence/bounds checks. Mandatory dependencies of survivors have a provider. TryGetBehavior and GetBehaviors are checked paths; Optional/Many must tolerate missing providers and out-of-range contract IDs.
+- Keep the lookup asymmetry unless a runtime semantic change is explicitly requested. Non-empty GetBehaviors currently allocates arrays; caches are a separate change.
+- The existing ambiguity bug is unchanged: ArchetypeBehaviorPool.HasUniqueBehavior checks presence instead of SparseUnique, so ForEach can visit ambiguous contracts. Lease/graph uniqueness uses SparseUnique. An ambiguity event alone does not reject a One dependency.
+- BehaviorLease is a copyable ref struct; ownership checks are not implemented. Do not retain behavior references after moving/returning a lease, return it twice, or assume structural world changes are safe during a binding. Ordinary instance fields are reused across entities.
+- Resource fields are injected once per graph construction, through Binding.GetResource<T>(). Exact dictionary type lookup, no assignability search, default on absence. Non-nullable fields do not enforce presence. The caller owns resource lifetime. The supplied dictionary is retained, not copied.
+- Registration is process-global and mutable; the default Runtime references the catalog list. Immutable snapshots, concurrency and disposal policies are separate work. Descriptors are mutable records with required fields, not immutable values.
 
-`Arch.Bean.Sample` is a console app that mirrors how a NuGet consumer is wired: a normal `ProjectReference` to `Arch.Bean` for the runtime types, plus an analyzer-style `ProjectReference` to `Arch.Bean.SourceGenerators` (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`) so the generator runs over the sample's own compilation. The sample declares `Position`/`FloatingPosition`/`Health`/`Shield`/`Poisoned`/`Frozen` components and `[Bean]` impls for `IPositionBean`/`IDamageableBean`/`IStatusBean`/`IDamageSystemBean`/`IRenderBean` with **no hand-written boilerplate** — the generator emits ctor / `Bind` / `Wire` / `Metadata` / `[ModuleInitializer]` for each. The `Main` method creates three entities (player / wraith / cursed) with different component sets to demonstrate polymorphic bean resolution:
+## Style and scope
 
-- **Archetype-driven `One`**: `IPositionBean` has two impls (`GridPositionBean` for `Position`, `FloatingPositionBean` for `FloatingPosition`); each archetype gets the one whose `[Require]` component is present.
-- **Polymorphic `Many`**: `DamageSystemBean` autowires `IReadOnlyList<IDamageableBean>` — on the player archetype (Health + Shield) both `HealthDamageableBean` and `ShieldDamageableBean` survive and the list dispatches into every layer; on the wraith only Shield survives; on the cursed only Health.
-- **`[Priority]` tiebreak**: `AmbientRenderBean` [Priority(0)] and `DetailedRenderBean` [Priority(10)] both survive on {Position} archetypes; the higher priority wins the `IRenderBean` slot.
-- **`[Except]` gate + no surviving impl**: `FloatingRenderBean` [Require(typeof(FloatingPosition))] [Except(typeof(Frozen))] drops on the wraith archetype (which has `Frozen`); the grid-based render beans require `Position` (absent); `HasUniqueBeanImpl<IRenderBean>` returns false.
-- **`OnImplAmbiguity`**: fires for `IDamageableBean` on the player archetype (two equally-specific impls, no `[Priority]`) — harmless for `Many` consumers (`GetBeanList` returns both); logged so the reader can see where the pipeline detects it.
-- **`ForEach<T>`**: iterates `IStatusBean` and `IRenderBean` across every archetype with a unique surviving impl.
-
-Run with `dotnet run --project Arch.Bean.Sample/Arch.Bean.Sample.csproj`.
-
-When changing the generator's emitted shape, surface the change in the sample's observable behavior and/or the test suite — neither project carries hand-written boilerplate to keep in sync anymore.
-
-## Authoring contract (what the generator validates)
-
-A `[Bean]` Implementation is: a `sealed partial class` deriving `BeanBase` and implementing one or more `IBean`-derived interfaces. Diagnostic IDs `ARCHBEAN001`–`ARCHBEAN007` (see `Diagnostics.cs`):
-
-- Must be `partial` (001), derive from `BeanBase` (002), be concrete/non-static (003), implement at least one `IBean` interface (004).
-- `[Component]` fields must be `Arch.Bean.Ref<T>` (005). Any other type errors.
-- `[Autowired]` fields must target an `IBean`-derived interface (006). Accepted shapes: single `TI`, nullable `TI?`, `IReadOnlyList<TI>`, `IEnumerable<TI>`, `TI[]` → cardinality `One`/`Optional`/`Many`. The `?` on a collection — `IReadOnlyList<TI>?`, `IEnumerable<TI>?`, `TI[]?` — is **silently ignored**: the generator classifies the field as `Cardinality.Many` exactly like its non-nullable counterpart (the collection branch of `TryResolveAutowired` does not consult the field's `NullableAnnotation`). The generated `Wire` body assigns the result of `graph.GetBeanList<T>()` / `Enumerable.ToArray(graph.GetBeanList<T>())`, which is never null (`Array.Empty<T>()` when there is no surviving provider), so the nullable-collection field's `?` is operationally meaningless and exists only on the C# declaration side. This is the pinned behavior; do not "fix" it by introducing an `Optional-Many` cardinality without a paired runtime change.
-- `[Require]`/`[Except]` accept **component types only**; passing a bean interface is an error (007). Both are `AllowMultiple=true`; multiple `[Require]` aggregate.
-
-Other attributes in `Arch.Bean.Attributes`: `[Priority(int)]` (manual tie-breaker, default 0), `[Resource]` (typed resource field resolved via `BeanContext.GetResource<T>()`).
-
-## What the generator emits (and what it does not)
-
-`FileEmitter` emits a `partial class` matching the author's declaration, containing: a ctor forwarding `BeanContext` to `BeanBase`, a `protected internal override Bind(ref Chunk)` (binds `[Component]` `Ref<T>` fields to chunk arrays — must match `BeanBase.Bind`'s `protected internal abstract` accessibility; the emitters were retargeted from `protected override` to `protected internal override` once the test project's `InternalsVisibleTo` made the mismatch visible), a `protected internal override Wire(BeanGraph)` (resolves `[Autowired]` fields via `BeanGraph.GetBean` / `GetBeanList`), a `public static BeanImplMetadata Metadata` property, and a `[ModuleInitializer]` method named `InitializeArchBeanMetadata` that calls `BeanRegistry.RegisterBeanImpl(Metadata)` at assembly-load time.
-
-The generator **does** auto-register impls via that module initializer. `Beans` defaults its `beanImpls` to `BeanRegistry.ImplMetadata`, so any assembly containing `[Bean]` classes populates the registry automatically when it loads. Note: a module-initializer method must live in a non-generic, non-nested type — the contract already requires beans to be `sealed partial class` (and the example impls are top-level), so this holds. Do not add a `[ModuleInitializer]` for nested/generic bean shapes without that constraint.
-
-## Runtime architecture (non-obvious from filenames)
-
-- `Beans` is the top-level API: holds a `Dictionary<Archetype, BeanPool>`, exposes `Peek(Entity)` (returns a disposable `BeanCursor`) and `ForEach<TI>(Action<TI>)`.
-- `BeanPool` is per-archetype: runs `Build()` once (component-gate pass + fixed-point bean-dependency cascade), produces `Sparse` / `SparseUnique` / `SparseList` index tables keyed by `BeanRegistry<TI>.Id`, and rents `BeanGraph`s from a fixed-size `Queue` buffer (default `bufferSize=8`; overflow raises `OnPoolOverflow`).
-- `BeanGraph` is per-rent: owns one shared `BeanContext` + `BeanBase[]` constructed from each impl's `Factory`, then calls `Wire` on each. Movement: `Bind(chunkIndex)` then `Relocate(entityIndex)`.
-- `BeanCursor` is a disposable `ref struct` (must be used via `using`); `GetBean<TI>()` resolves through `BeanGraph` → `BeanPool.Sparse`.
-- Ambiguity resolution at build time: most specific (`Require.Count + Except.Count`) wins, ties broken by highest `[Priority]`; remaining ties raise `OnImplAmbiguity` and mark the interface non-unique (`HasUniqueBeanImpl` false).
-- Hot paths (`BeanGraph`, `BeanCursor`) use `[MethodImpl(AggressiveInlining)]`. By convention, the dependent-lookup hot path (`GetBean(int)` and its generic front-end) omits bounds/null checks ("Aligned with Arch's design") and relies on two build-time invariants rather than runtime checks: (1) `BeanPool.Build` stores its `dropped[]` decision as the `DenseImplMetadata` array (survivors only), and `BeanGraph.ctor` instantiates only `pool.DenseImplMetadata` — never dropped impls — so the generated `Wire` body of a dropped impl never runs and never calls `GetBean`/`GetBeanList` against an absent provider. (2) The fixed-point cascade guarantees that when a surviving impl has an `[Autowired] One` dependency, the dependency's slot in `Sparse` is non-`-1`. `GetBean(int)` therefore indexes `Beans[Sparse[beanId]]` unchecked and is only ever called from a surviving impl's `Wire` body. `Sparse`/`SparseList`/`SparseUnique` are sized to `dict.Keys.Max() + 1`.
-
-  The safe paths — `TryGetBean` and `GetBeanList` — *are* bounds-checked: an out-of-range `beanId` (e.g. an `[Autowired] Many` against an interface that has no surviving impl in the archetype and whose id exceeds `dict.Keys.Max()`) falls through `Pool.SparseList.Length > beanId ? Pool.SparseList[beanId] : null` to the `null → Array.Empty<IBean>()` branch, and `TryGetBean` already bounds- and `-1`-checks `Sparse[beanId]`. So `[Autowired] Optional`/`Many` tolerate absent providers; `[Autowired] One` is cascade-guaranteed. The two `BeanPoolBuildTests` cascade/many-drop rows exercise exactly this split and must stay passing. Do not propagate the bounds checks to `GetBean(int)` without reconsidering the cascade invariant — that's the convention, not an oversight.
-
-## Style conventions that differ from defaults
-
-- In `Arch.Bean/`, `using` directives are wrapped in `#region ... #endregion` blocks at the top of each file. This is a repo convention, not a generator artifact — do not strip the `#region`s.
-- `#nullable enable` is on in both projects; `ImplicitUsings` enabled on `Arch.Bean`. The generator emits `#nullable enable` itself and uses `global::`-qualified type names.
-- New runtime files should follow the existing `#region`-wrapped-usings + `namespace Arch.Bean;` file-scoped namespace pattern.
-
-## Git / process
-
-- Recent history shows a "Remove AI junk" commit that deleted earlier `CLAUDE.md` / `CONTEXT.md` agent-instruction files and `docs/agents/` tracker scaffolding. Don't reintroduce those scaffolds or assume an issue tracker under `.scratch/` — none of it exists in the tree now.
+- Runtime usings are wrapped in #region / #endregion, followed by file-scoped namespace Arch.Behaviors;. Preserve this style in renamed/new runtime files.
+- Nullable annotations are enabled; generated source uses #nullable enable and global-qualified names.
+- Preserve existing behavior during the naming migration. Fixes to ambiguity, inherited contracts, lease ownership, snapshots, resource semantics or threading require separate changes and appropriate verification.
+- The old runtime hand-written example was removed in favor of the generated sample. Do not restore it.
+- Do not reintroduce deleted CLAUDE.md, CONTEXT.md, docs/agents tracker scaffolding or assume a .scratch issue tracker. The user's naming strategy and this repository's direct documentation are the spec sources for this migration.
