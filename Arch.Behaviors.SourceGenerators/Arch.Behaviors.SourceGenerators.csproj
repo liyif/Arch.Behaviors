@@ -19,6 +19,8 @@
         <PackageTags>arch;ecs;behavior;di;source-generator;roslyn;analyzer</PackageTags>
         <DevelopmentDependency>true</DevelopmentDependency>
         <IncludeBuildOutput>false</IncludeBuildOutput>
+        <!-- Roslyn supplies analyzer host dependencies; this package has no runtime library. -->
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -41,6 +43,9 @@
     <Target Name="PackAnalyzerAssemblies" BeforeTargets="_GetTfmSpecificContentForPackage">
         <ItemGroup>
             <TfmSpecificPackageFile Include="$(TargetDir)$(AssemblyName).dll"
+                                    PackagePath="analyzers/dotnet/cs/" />
+            <!-- Include the portable PDB so the analyzer's symbol package has real content. -->
+            <TfmSpecificPackageFile Include="$(TargetDir)$(AssemblyName).pdb"
                                     PackagePath="analyzers/dotnet/cs/" />
         </ItemGroup>
     </Target>
