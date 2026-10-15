@@ -188,6 +188,6 @@ public class ArchetypeBehaviorPool {
     }
 
     public bool HasUniqueBehavior(int contractId) {
-        return Sparse.Length > contractId && Sparse[contractId] != -1;
+        return (uint)contractId < (uint)SparseUnique.Length && SparseUnique[contractId];
     }
 }

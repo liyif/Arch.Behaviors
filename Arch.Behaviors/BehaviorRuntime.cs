@@ -16,7 +16,7 @@ public class BehaviorRuntime {
         int initialPoolSize = 8) {
         World = world;
         Resources = resources?? new Dictionary<Type, object>();
-        Descriptors = descriptors?.ToArray() ?? BehaviorCatalog.Descriptors;
+        Descriptors = (descriptors ?? BehaviorCatalog.Descriptors).ToArray();
         Pools = new Dictionary<Archetype, ArchetypeBehaviorPool>();
         InitialPoolSize = initialPoolSize;
     }
@@ -49,8 +49,23 @@ public class BehaviorRuntime {
     }
 
     public BehaviorLease Borrow(Entity entity) {
+        ValidateEntity(World, entity);
         var data = World.GetEntityData(entity);
-        return Borrow(data.Archetype).MoveTo(entity);
+        var lease = Borrow(data.Archetype);
+        try {
+            return lease.MoveTo(entity);
+        }
+        catch {
+            lease.Dispose();
+            throw;
+        }
+    }
+
+    internal static void ValidateEntity(World world, Entity entity) {
+        if (entity.WorldId != world.Id)
+            throw new ArgumentException("Entity belongs to a different world.", nameof(entity));
+        if (!world.IsAlive(entity))
+            throw new ArgumentException("Entity is no longer alive in this world.", nameof(entity));
     }
 
     public void ForEach<TContract>(Action<TContract> action) where TContract : IBehavior {

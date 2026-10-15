@@ -1,6 +1,6 @@
 # Arch.Behaviors migration validation
 
-Validated on 2026-10-16 with .NET SDK 10.0.111. Scope: the complete Behavior naming strategy and migration into a real directory under SomeConcepts. Validation covers the final source tree; only documentation/commit bookkeeping follows these checks.
+Validated on 2026-10-16 with .NET SDK 10.0.111. This is the naming-migration record at 292e3fd; later correctness changes are documented in runtime-correctness.md. Scope: the complete Behavior naming strategy and migration into a real directory under SomeConcepts. Validation covers the final source tree; only documentation/commit bookkeeping follows these checks.
 
 ## Location and history
 

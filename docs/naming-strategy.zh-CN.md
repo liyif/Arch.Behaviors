@@ -8,7 +8,7 @@
 
 Behavior 的数据访问依赖当前实体绑定，对象实例会复用。命名重点是行为契约、多态和组合；借用生命周期由 BehaviorLease、BehaviorGraph 和 BehaviorBindingContext 表达。实体自身的持久状态存放在 ECS 组件中。
 
-本方案覆盖当前源码中的 **113 个类型与委托声明**：运行库 24、生成器 20、测试 47、示例 22。计划重命名 105 个，保留 8 个。覆盖项目、程序集、命名空间、文件、包、生成代码身份和必要的配套成员命名。外部 Arch/.NET/Roslyn 类型和生成依赖的 PolySharp 类型不在重命名范围内。
+本方案覆盖命名迁移基线源码中的 **113 个类型与委托声明**：运行库 24、生成器 20、测试 47、示例 22。计划重命名 105 个，保留 8 个。覆盖项目、程序集、命名空间、文件、包、生成代码身份和必要的配套成员命名。外部 Arch/.NET/Roslyn 类型和生成依赖的 PolySharp 类型不在重命名范围内。
 
 实施位置为 SomeConcepts 下的真实 Arch.Behaviors 目录；该目录独立保留原仓库历史。原 Arch.Bean 软链接及其指向的项目保持不变。遵循仓库不恢复旧代理脚手架的约定，将术语及决策集中在本文件，不新增 CONTEXT.md 或 tracker。
 
@@ -355,3 +355,5 @@ public static class Demo {
 独立消费验证复现了既有生成器开关失效，已用单独配置修复：NuGet 自动发现分析器，props 在 CoreCompile 前移除本生成器，并通过 CompilerVisibleProperty 让开关值变化触发增量重编译。已验证同一项目 true → false → true，无需清理，其他 SDK 分析器保留。独立生成器包已去除不应传递给消费者的 Roslyn 依赖，并实际包含 portable PDB 以生成有效符号包。
 
 规范轴与方案轴审查均已完成；文案残留已修复，剩余发现均为 0。运行时已知缺陷与继承支持不在本轮更改范围内。详细证据与命令见 `docs/migration-validation.md`。
+
+后续运行时正确性修复与当前约定见 `docs/runtime-correctness.md`；本文件的实施记录保留命名迁移时的历史状态。

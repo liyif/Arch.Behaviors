@@ -4,7 +4,7 @@
 
 - Use a .NET 10 SDK. Run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj` from this repository root.
 - Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
-- The existing xUnit + FluentAssertions suite contains 33 tests. TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
+- The existing xUnit + FluentAssertions suite contains 53 tests (33 original and 20 correctness regressions). TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
 - Tests and sample reference the generator as an analyzer (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
 - Runtime and generator each declare InternalsVisibleTo Arch.Behaviors.Tests. Generated consumer overrides use protected; same-assembly overrides use protected internal. The emitter bases this choice on the containing assembly.
 - Tests/sample materialize generated files under obj/Debug/net10.0/generated/Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.BehaviorGenerator/. Never edit generated or ignored build output.
@@ -26,7 +26,7 @@
 - Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Other diagnostics ARCHBEHAVIOR001–006 validate partial/base/concrete/contracts/component field/injection target.
 - BehaviorModelExtractor produces value-equatable models. BehaviorSourceEmitter emits a constructor, BindComponents, InjectDependencies, static Descriptor and a module initializer named RegisterBehaviorDescriptor, which calls BehaviorCatalog.Register.
 - Keep WellKnownSymbols and GeneratedTypeNames hardcoded metadata names aligned with runtime types, including generic arities and the top-level DependencyCardinality enum. The generator has no runtime assembly reference.
-- Interface extraction currently records directly declared interfaces only. Inherited contract discovery, implementation inheritance and inherited fields are incomplete. Do not claim they work or silently add inheritance rules during a naming-only change.
+- Interface extraction starts from directly declared contracts and includes their transitive parent interfaces, excluding IBehavior and deduplicating diamond paths. It does not import class-inherited interfaces/fields or add implementation inheritance rules.
 
 ## Runtime invariants and known behavior
 
@@ -35,15 +35,16 @@
 - Construct every behavior first, then inject dependencies. InitialPoolSize is a prewarm count (default 8), not a maximum. Empty queues raise PoolExhausted and allocate another graph; Dispose returns it to the queue.
 - GetBehavior(int) and the generic single-value path intentionally omit absence/bounds checks. Mandatory dependencies of survivors have a provider. TryGetBehavior and GetBehaviors are checked paths; Optional/Many must tolerate missing providers and out-of-range contract IDs.
 - Keep the lookup asymmetry unless a runtime semantic change is explicitly requested. Non-empty GetBehaviors currently allocates arrays; caches are a separate change.
-- The existing ambiguity bug is unchanged: ArchetypeBehaviorPool.HasUniqueBehavior checks presence instead of SparseUnique, so ForEach can visit ambiguous contracts. Lease/graph uniqueness uses SparseUnique. An ambiguity event alone does not reject a One dependency.
-- BehaviorLease is a copyable ref struct; ownership checks are not implemented. Do not retain behavior references after moving/returning a lease, return it twice, or assume structural world changes are safe during a binding. Ordinary instance fields are reused across entities.
+- Pool, graph and lease uniqueness queries all use SparseUnique; ForEach skips tied winners. Checked queries use unsigned bounds checks to handle negative/out-of-range IDs. An ambiguity event still does not reject a One dependency; its existing availability semantics are unchanged.
+- BehaviorLease is a copyable ref struct whose copies share a graph lease generation. Dispose ends that generation once; repeated/stale/default disposal is a no-op. Every lease access/move checks active generation and throws ObjectDisposedException otherwise. Escaped behavior/raw graph references are not protected. Ordinary instance fields are reused across entities.
+- Borrow(Entity) and graph MoveTo(Entity) validate world ownership and liveness. MoveTo requires the pool archetype and validates before changing bindings. A failed Borrow returns its rented graph, including when a callback changes the target entity before binding. BindChunk/MoveToIndex remain low-level operations whose valid indices and structural-change discipline are the caller’s responsibility.
 - Resource fields are injected once per graph construction, through Binding.GetResource<T>(). Exact dictionary type lookup, no assignability search, default on absence. Non-nullable fields do not enforce presence. The caller owns resource lifetime. The supplied dictionary is retained, not copied.
-- Registration is process-global and mutable; the default Runtime references the catalog list. Immutable snapshots, concurrency and disposal policies are separate work. Descriptors are mutable records with required fields, not immutable values.
+- Registration is process-global and mutable; each Runtime snapshots membership from either supplied descriptors or the catalog. Late registrations affect only new runtimes. Descriptor objects themselves remain mutable, and concurrent catalog mutation/runtime creation is not supported. Resource lifetime/disposal remains caller-owned.
 
 ## Style and scope
 
 - Runtime usings are wrapped in #region / #endregion, followed by file-scoped namespace Arch.Behaviors;. Preserve this style in renamed/new runtime files.
 - Nullable annotations are enabled; generated source uses #nullable enable and global-qualified names.
-- Preserve existing behavior during the naming migration. Fixes to ambiguity, inherited contracts, lease ownership, snapshots, resource semantics or threading require separate changes and appropriate verification.
+- The naming migration is complete. Correctness repairs are tracked in docs/runtime-correctness.md and have dedicated regression tests. Do not change resource semantics, tied One resolution policy, implementation inheritance, structural editing guarantees or threading as incidental cleanup.
 - The old runtime hand-written example was removed in favor of the generated sample. Do not restore it.
 - Do not reintroduce deleted CLAUDE.md, CONTEXT.md, docs/agents tracker scaffolding or assume a .scratch issue tracker. The user's naming strategy and this repository's direct documentation are the spec sources for this migration.

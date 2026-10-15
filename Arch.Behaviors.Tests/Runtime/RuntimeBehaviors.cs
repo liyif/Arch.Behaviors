@@ -88,3 +88,34 @@ internal sealed partial class ComponentValueBehavior : BehaviorBase, IComponentV
     [FromComponent] private ComponentRef<ComponentA> _a;
     public int V => _a.Value.V;
 }
+
+internal interface IRegistrationProbe : IBehavior;
+
+[Behavior]
+internal sealed partial class RegistrationProbeBehavior : BehaviorBase, IRegistrationProbe;
+
+internal interface IParentValue : IBehavior { int V { get; } }
+internal interface IChildValue : IParentValue;
+internal interface IParentValueReader : IBehavior { int Read(); }
+
+[Behavior]
+internal sealed partial class ChildValueBehavior : BehaviorBase, IChildValue {
+    [FromComponent] private ComponentRef<ComponentA> _value;
+    public int V => _value.Value.V;
+}
+
+[Behavior]
+internal sealed partial class ParentValueReaderBehavior : BehaviorBase, IParentValueReader {
+    [FromBehavior] private IParentValue _parent;
+    public int Read() => _parent.V;
+}
+
+internal interface ILeftValue : IParentValue;
+internal interface IRightValue : IParentValue;
+internal interface IDiamondValue : ILeftValue, IRightValue;
+
+[Behavior]
+internal sealed partial class DiamondValueBehavior : BehaviorBase, IDiamondValue, IParentValue {
+    [FromComponent] private ComponentRef<ComponentA> _value;
+    public int V => _value.Value.V;
+}

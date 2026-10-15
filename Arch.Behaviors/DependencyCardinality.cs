@@ -9,8 +9,8 @@ namespace Arch.Behaviors;
 /// </summary>
 public enum DependencyCardinality {
     /// <summary>
-    /// Exactly one implementation is required. If none is available in the pool, the dependent
-    /// implementation is dropped, which may cascade to further implementations.
+    /// A provider is required for single-value injection. If none is available in the pool, the dependent
+    /// implementation is dropped, which may cascade to further implementations. Tied winners are reported separately.
     /// </summary>
     One,
 

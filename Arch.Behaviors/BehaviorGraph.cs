@@ -8,6 +8,9 @@ using Arch.Core;
 namespace Arch.Behaviors;
 
 public class BehaviorGraph {
+    private ulong _leaseGeneration;
+    private bool _isLeased;
+
     public BehaviorGraph(ArchetypeBehaviorPool pool) {
         Pool = pool;
         Binding = new BehaviorBindingContext(this);
@@ -24,9 +27,25 @@ public class BehaviorGraph {
     public BehaviorBindingContext Binding { get; internal set; }
     public BehaviorBase[] Behaviors { get; internal set; }
 
+    internal ulong BeginLease() {
+        _isLeased = true;
+        return ++_leaseGeneration;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal bool IsLeaseActive(ulong generation) {
+        return _isLeased && _leaseGeneration == generation;
+    }
+
+    internal bool TryEndLease(ulong generation) {
+        if (!IsLeaseActive(generation)) return false;
+        _isLeased = false;
+        return true;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool HasUniqueBehavior(int contractId) {
-        return Pool.Sparse.Length > contractId && Pool.SparseUnique[contractId] ;
+        return Pool.HasUniqueBehavior(contractId);
     }
 
     // Aligned with Arch's design: no security checks are performed here.
@@ -37,7 +56,7 @@ public class BehaviorGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IBehavior? TryGetBehavior(int contractId) {
-        if (Pool.Sparse.Length > contractId && Pool.Sparse[contractId] != -1) return Behaviors[Pool.Sparse[contractId]];
+        if ((uint)contractId < (uint)Pool.Sparse.Length && Pool.Sparse[contractId] != -1) return Behaviors[Pool.Sparse[contractId]];
         return null;
     }
 
@@ -53,7 +72,7 @@ public class BehaviorGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<IBehavior> GetBehaviors(int contractId) {
-        var list = Pool.SparseList.Length > contractId ? Pool.SparseList[contractId] : null;
+        var list = (uint)contractId < (uint)Pool.SparseList.Length ? Pool.SparseList[contractId] : null;
         if (list is null) return Array.Empty<IBehavior>();
         //TODO use caches.
         return list.Select(i => Behaviors[i]).ToArray();
@@ -62,7 +81,7 @@ public class BehaviorGraph {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<TContract> GetBehaviors<TContract>() where TContract : IBehavior {
         var contractId = BehaviorContract<TContract>.Id;
-        var list = Pool.SparseList.Length > contractId ? Pool.SparseList[contractId] : null;
+        var list = (uint)contractId < (uint)Pool.SparseList.Length ? Pool.SparseList[contractId] : null;
         if (list is null) return Array.Empty<TContract>();
         //TODO use caches.
         return list.Select(i => Behaviors[i]).Cast<TContract>().ToArray();
@@ -83,7 +102,10 @@ public class BehaviorGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void MoveTo(Entity entity) {
+        BehaviorRuntime.ValidateEntity(Binding.World, entity);
         var data = Binding.World.GetEntityData(entity);
+        if (!ReferenceEquals(data.Archetype, Pool.Archetype))
+            throw new ArgumentException("Entity does not belong to this lease's archetype. Borrow a new lease for the entity.", nameof(entity));
         BindChunk(data.Slot.ChunkIndex);
         MoveToIndex(data.Slot.Index);
     }

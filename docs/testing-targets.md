@@ -1,4 +1,4 @@
-# Unit Testing Targets
+# Original Testing Targets and Correctness Regressions
 
 This document specifies *what* to test in the Arch.Behaviors solution and *what each test must assert*. It is a scope reference for the existing test project.
 
@@ -187,4 +187,8 @@ The generator chooses override accessibility from the containing assembly: `prot
 
 ## Naming migration and known gaps
 
-The 33 existing tests are preserved through the Behavior rename. Their passing status is not evidence that every supported-looking shape is correct. In particular, the ambiguity-event test does not assert that pool uniqueness or `ForEach` rejects a tied winner. The existing pool uniqueness bug is unchanged by this naming migration. Inherited-contract discovery, implementation inheritance, lease ownership checks and registration snapshots remain separate work.
+The 33 existing tests are preserved through the Behavior rename. Their passing status is not evidence that every supported-looking shape is correct. In particular, the ambiguity-event test does not assert that pool uniqueness or `ForEach` rejects a tied winner. Those statements describe the naming-migration baseline. Subsequent correctness repairs now cover pool uniqueness, transitive interface-contract registration, lease ownership generations and runtime membership snapshots; implementation class inheritance remains separate work.
+
+## Correctness regression coverage
+
+The current suite has 53 cases: 33 original cases and 20 additional cases in Runtime/BehaviorCorrectnessTests.cs. See docs/runtime-correctness.md for the behavioral acceptance criteria. The new tests use real Worlds, generated implementations and public APIs, not internal table assertions. The one global-catalog mutation test uses a non-parallel xUnit collection to avoid contaminating parallel catalog readers. All other tests supply explicit descriptor subsets.

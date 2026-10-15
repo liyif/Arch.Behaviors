@@ -31,9 +31,11 @@ internal static class BehaviorModelExtractor {
         if (!DerivesFrom(type, known.BehaviorBase))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.NotBehaviorBase.Id, declLocation, type.Name));
 
-        // --- implemented behavior interfaces (directly declared) ---
+        // Include parents of declared contracts, excluding the common marker itself.
         var contracts = type.Interfaces
-            .Where(i => ImplementsIBehavior(i, known.IBehavior))
+            .SelectMany(contract => contract.AllInterfaces.Concat(new[] { contract }))
+            .Where(contract => !SymbolEqualityComparer.Default.Equals(contract, known.IBehavior)
+                && ImplementsIBehavior(contract, known.IBehavior))
             .Select(i => i.ToDisplayString(FullyQualified))
             .Distinct()
             .ToImmutableArray();

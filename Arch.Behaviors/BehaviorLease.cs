@@ -8,59 +8,69 @@ using Arch.Core;
 namespace Arch.Behaviors;
 
 public ref struct BehaviorLease : IDisposable {
+    private readonly ulong _generation;
+
     internal ArchetypeBehaviorPool Pool { get; }
     internal BehaviorGraph Graph { get; }
 
     internal BehaviorLease(ArchetypeBehaviorPool pool, BehaviorGraph graph) {
         Pool = pool;
         Graph = graph;
+        _generation = graph.BeginLease();
     }
 
     public void Dispose() {
-        Pool.Buffer.Enqueue(Graph);
+        if (Graph is not null && Graph.TryEndLease(_generation)) Pool.Buffer.Enqueue(Graph);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private readonly BehaviorGraph GetActiveGraph() {
+        if (Graph is null || !Graph.IsLeaseActive(_generation))
+            throw new ObjectDisposedException(nameof(BehaviorLease));
+        return Graph;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool HasUniqueBehavior(int contractId) {
-        return Graph.HasUniqueBehavior(contractId);
+        return GetActiveGraph().HasUniqueBehavior(contractId);
     }
 
-    // Aligned with Arch's design: no security checks are performed here.
+    // Contract lookup remains unchecked; lease ownership is validated.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IBehavior GetBehavior(int contractId) {
-        return Graph.GetBehavior(contractId);
+        return GetActiveGraph().GetBehavior(contractId);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TContract GetBehavior<TContract>() where TContract : IBehavior {
-        return Graph.GetBehavior<TContract>();
+        return GetActiveGraph().GetBehavior<TContract>();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<IBehavior> GetBehaviors(int contractId) {
-        return Graph.GetBehaviors(contractId);
+        return GetActiveGraph().GetBehaviors(contractId);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<TContract> GetBehaviors<TContract>() where TContract : IBehavior {
-        return Graph.GetBehaviors<TContract>();
+        return GetActiveGraph().GetBehaviors<TContract>();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public BehaviorLease BindChunk(int chunkIndex) {
-        Graph.BindChunk(chunkIndex);
+        GetActiveGraph().BindChunk(chunkIndex);
         return this;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public BehaviorLease MoveToIndex(int entityIndex) {
-        Graph.MoveToIndex(entityIndex);
+        GetActiveGraph().MoveToIndex(entityIndex);
         return this;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public BehaviorLease MoveTo(Entity entity) {
-        Graph.MoveTo(entity);
+        GetActiveGraph().MoveTo(entity);
         return this;
     }
 }

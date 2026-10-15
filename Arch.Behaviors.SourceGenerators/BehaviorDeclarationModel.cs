@@ -12,7 +12,7 @@ internal sealed record BehaviorDeclarationModel {
     public required string Accessibility;          // e.g. "internal", "public"
     public required string HintName;               // dot-safe, collision-free file hint
 
-    /// <summary>Fully-qualified names of the IBehavior-derived interfaces the class declares.</summary>
+    /// <summary>Fully-qualified names of declared business contracts and their transitive parents, excluding IBehavior.</summary>
     public required EquatableArray<string> Contracts;
 
     public required EquatableArray<ComponentFieldModel> ComponentBindings;

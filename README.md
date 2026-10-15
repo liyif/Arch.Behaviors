@@ -60,7 +60,7 @@ using (var lease = runtime.Borrow(entity)) {
 runtime.ForEach<IPosition>(position => Console.WriteLine(position.X));
 ```
 
-A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the current entity through their shared `Binding`. Moving the lease changes which entity those same objects represent. Do not retain a behavior after moving or returning its lease, copy/dispose a lease more than once, or store per-entity state in ordinary behavior fields. Keep entity state in ECS components. Structural changes to entities or chunks while bindings are in use require separate care; this library does not validate their safety.
+A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the current entity through their shared `Binding`. Moving the lease changes which entity those same objects represent. Copies share one borrow: disposing any copy ends that borrow, repeated or stale disposal is harmless, and operations through a returned/default/stale lease throw ObjectDisposedException. Do not retain a behavior after moving or returning its lease, or store per-entity state in ordinary behavior fields. Keep entity state in ECS components. Borrow(Entity) and MoveTo(Entity) validate world ownership and entity liveness. MoveTo also requires the entity to remain in the lease’s archetype; borrow a new lease for another archetype. Structural changes while a binding is in use still require care. Lease checks cannot prevent calls through an already escaped behavior or raw graph reference.
 
 ## Field sources and conditions
 
@@ -99,7 +99,7 @@ On first access to an archetype, `ArchetypeBehaviorPool`:
 3. Chooses a winner per contract by `RequiredComponents.Count + ExcludedComponents.Count`, then by highest `Priority`.
 4. Builds `SurvivingDescriptors` and sparse lookup tables. Each graph constructs only surviving implementations, then injects dependencies.
 
-All survivors remain available through `GetBehaviors<T>()`, even when one wins single-value selection. Equally ranked top candidates raise `ResolutionAmbiguity`. `BehaviorGraph.HasUniqueBehavior` and the lease query report the ambiguity. **Known existing limitation:** `ArchetypeBehaviorPool.HasUniqueBehavior` checks presence rather than the uniqueness flag, so `ForEach` can visit an ambiguous contract. This naming migration preserves that behavior for a separate fix.
+All survivors remain available through `GetBehaviors<T>()`, even when one wins single-value selection. Equally ranked top candidates raise `ResolutionAmbiguity`. `BehaviorGraph.HasUniqueBehavior` and the lease query report the ambiguity. Pool, graph and lease uniqueness queries now use the same uniqueness flag, and `ForEach` skips tied winners. Checked queries reject negative/out-of-range contract IDs as absent; single-value `GetBehavior` remains unchecked for availability.
 
 `initialPoolSize` defaults to 8 prewarmed graphs per archetype. When the available queue is empty, `PoolExhausted` fires and a new graph is created; this is not a hard capacity limit. Returned graphs stay in the queue. Non-empty `GetBehaviors` results currently allocate an array per call.
 
@@ -142,6 +142,8 @@ dotnet pack Arch.Behaviors/Arch.Behaviors.csproj -c Release
 dotnet pack Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj -c Release
 ```
 
-The 33 existing tests cover resolution, binding, resources, pool usage and generation shapes. They do not establish complete correctness of all lifecycle or inheritance scenarios. Contract inheritance discovery and implementation inheritance are not complete; this rename does not add either feature. Registration remains process-global and mutable, and the runtime is not synchronized for concurrent use.
+The 53 tests include the original 33 cases and 20 correctness regressions covering ambiguity, checked IDs, copied/stale leases, entity binding, membership snapshots and interface inheritance. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Implementation class inheritance and inherited fields remain unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Descriptor objects are still mutable, and the runtime is not synchronized for concurrent use.
 
 The full type/member migration reference is in `docs/naming-strategy.zh-CN.md`; the retained test scope is in `docs/testing-targets.md`.
+
+The current correctness fixes and acceptance criteria are recorded in `docs/runtime-correctness.md`.
