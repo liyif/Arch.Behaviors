@@ -152,10 +152,11 @@ This means any assembly containing `[Bean]` classes self-populates `BeanRegistry
 
 ## Project layout
 
-This repo contains two projects (no analyzer `ProjectReference` between them in-tree):
+This repo contains three projects:
 
-- `Arch.Bean/` — the runtime library. Multi-targeted `net6.0;net8.0;net10.0`. References only `Arch` 2.1.0 and `PolySharp`. `Arch.Bean/Examples/Example.cs` carries hand-written boilerplate so the runtime project compiles without the generator running over its own compilation — see `AGENTS.md` for why.
+- `Arch.Bean/` — the runtime library. Multi-targeted `net6.0;net8.0;net10.0`. References only `Arch` 2.1.0 and `PolySharp`. Does not reference the source generator — the generator never runs over its own compilation.
 - `Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators/` — the Roslyn incremental generator. Targets `netstandard2.0`. Independent of consumer TFM.
+- `Arch.Bean.Sample/` — a runnable console-app demo. Wires the generator in as an analyzer `ProjectReference` (the same shape a NuGet consumer would get via `build/Arch.Bean.props`); declares `[Bean]` impls with **no hand-written boilerplate**. See `Arch.Bean.Sample/Program.cs`.
 
 ### Packaging
 
@@ -170,10 +171,13 @@ Requires a .NET 10 SDK (`10.0.x`) to restore/build — the test project targets 
 ```bash
 dotnet build
 dotnet test
+dotnet run --project Arch.Bean.Sample/Arch.Bean.Sample.csproj
 dotnet pack Arch.Bean/Arch.Bean.csproj -c Release
 ```
 
 The test project (`Arch.Bean.Tests`) wires the generator in as an analyzer `ProjectReference` so the generator runs over the test project's own compilation; the generated `[ModuleInitializer]`s register every `[Bean]` test impl at assembly-load time. 33 tests / 0 skips as of `0.1.0-alpha1`.
+
+The sample project (`Arch.Bean.Sample`) is wired the same way; running it prints the per-entity bean resolution for three archetypes and demonstrates the `[Require]` gate, the `One`-dependency cascade, and `ForEach<T>` iteration.
 
 ## Acknowledgements
 

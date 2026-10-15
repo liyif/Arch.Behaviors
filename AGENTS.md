@@ -6,7 +6,7 @@
 - Build whole solution: `dotnet build` (from repo root).
 - Build one project: `dotnet build Arch.Bean/Arch.Bean.csproj` or `dotnet build Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators.csproj`.
 - Test suite: `Arch.Bean.Tests` (xUnit + FluentAssertions), targeting `net10.0`. Run with `dotnet test` from repo root. **The test project wires the source generator in as an analyzer `ProjectReference`** (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`) so the generator runs over the test project's own compilation; the generated module initializers register every `[Bean]` test impl into the global `BeanRegistry` at assembly-load time.
-- `Arch.Bean` itself has no analyzer reference to the generator. The generator is exercised through `Arch.Bean.Tests` only — `Arch.Bean/Examples/Example.cs` keeps hand-written boilerplate blocks so it compiles without the generator.
+- `Arch.Bean` itself has no analyzer reference to the generator — the generator never runs over its own compilation. The generator is exercised through `Arch.Bean.Tests` (test `ProjectReference` analyzer wiring) and through `Arch.Bean.Sample` (a runnable end-to-end demo of the same NuGet-consumer wiring shape).
 - Two `InternalsVisibleTo` relationships are wired: `Arch.Bean` → `Arch.Bean.Tests` (so tests can read `BeanPool.Sparse`/`SparseUnique`/`SparseList`), and `Arch.Bean.SourceGenerators` → `Arch.Bean.Tests` (so tests can reach generator internals if ever needed). The generator csproj's IVT was retargeted from the placeholder `Arch.Bean.SourceGenerators.Tests` name to the live `Arch.Bean.Tests`.
 - `Arch.Bean.Tests/Arch.Bean.Tests.csproj` sets `<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>`. The generator's per-impl `.g.cs` files are materialized under `obj/Debug/net10.0/generated/Arch.Bean.SourceGenerators/Arch.Bean.SourceGenerators.BeanGenerator/` — useful for debugging emitted source; they are gitignored (no commit needed).
 - No lint/format/typecheck config. The only verification is `dotnet build` and `dotnet test`. Builds currently emit CS8618 (non-nullable unset) warnings — these are known and not failures. Generated `.g.cs` files emit the same CS8618 pattern on `[Autowired]`/`[Resource]`/`[Component] Ref<T>` fields.
@@ -22,9 +22,20 @@ Because there is no analyzer-style `ProjectReference` from `Arch.Bean` to the ge
 
 `Arch.Bean.SourceGenerators/.../Readme.md` is leftover Roslyn-sample boilerplate (mentions `SampleSourceGenerator`, `SampleIncrementalSourceGenerator`, a `.Sample` project). It is not authoritative — ignore it. The real entry point is `BeanGenerator.cs`.
 
-## `Arch.Bean/Examples/Example.cs` is hand-written, not generated
+## `Arch.Bean.Sample/` — runnable end-to-end demo
 
-The example defines `[Bean]` classes whose `#region Generated Boilerplate` blocks (ctor, `Bind`, `Wire`, `Metadata`) are **written by hand** so the file compiles without the generator. Do not "fix" them by deleting those blocks or by trying to make the generator emit them — the generator is intentionally not wired in here. When changing the generator's emitted shape, update Example.cs's hand-written blocks to match (it is the spec the generator is being written to satisfy).
+`Arch.Bean.Sample` is a console app that mirrors how a NuGet consumer is wired: a normal `ProjectReference` to `Arch.Bean` for the runtime types, plus an analyzer-style `ProjectReference` to `Arch.Bean.SourceGenerators` (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`) so the generator runs over the sample's own compilation. The sample declares `Position`/`FloatingPosition`/`Health`/`Shield`/`Poisoned`/`Frozen` components and `[Bean]` impls for `IPositionBean`/`IDamageableBean`/`IStatusBean`/`IDamageSystemBean`/`IRenderBean` with **no hand-written boilerplate** — the generator emits ctor / `Bind` / `Wire` / `Metadata` / `[ModuleInitializer]` for each. The `Main` method creates three entities (player / wraith / cursed) with different component sets to demonstrate polymorphic bean resolution:
+
+- **Archetype-driven `One`**: `IPositionBean` has two impls (`GridPositionBean` for `Position`, `FloatingPositionBean` for `FloatingPosition`); each archetype gets the one whose `[Require]` component is present.
+- **Polymorphic `Many`**: `DamageSystemBean` autowires `IReadOnlyList<IDamageableBean>` — on the player archetype (Health + Shield) both `HealthDamageableBean` and `ShieldDamageableBean` survive and the list dispatches into every layer; on the wraith only Shield survives; on the cursed only Health.
+- **`[Priority]` tiebreak**: `AmbientRenderBean` [Priority(0)] and `DetailedRenderBean` [Priority(10)] both survive on {Position} archetypes; the higher priority wins the `IRenderBean` slot.
+- **`[Except]` gate + no surviving impl**: `FloatingRenderBean` [Require(typeof(FloatingPosition))] [Except(typeof(Frozen))] drops on the wraith archetype (which has `Frozen`); the grid-based render beans require `Position` (absent); `HasUniqueBeanImpl<IRenderBean>` returns false.
+- **`OnImplAmbiguity`**: fires for `IDamageableBean` on the player archetype (two equally-specific impls, no `[Priority]`) — harmless for `Many` consumers (`GetBeanList` returns both); logged so the reader can see where the pipeline detects it.
+- **`ForEach<T>`**: iterates `IStatusBean` and `IRenderBean` across every archetype with a unique surviving impl.
+
+Run with `dotnet run --project Arch.Bean.Sample/Arch.Bean.Sample.csproj`.
+
+When changing the generator's emitted shape, surface the change in the sample's observable behavior and/or the test suite — neither project carries hand-written boilerplate to keep in sync anymore.
 
 ## Authoring contract (what the generator validates)
 

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <!--
+            Materialize the per-[Bean] .g.cs files under obj/.../generated/ so you can read what
+            the generator emits. Useful when learning the authoring → generated-code mapping.
+        -->
+        <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    </PropertyGroup>
+
+    <!--
+        Mirrors how a NuGet consumer is wired: a normal ProjectReference to Arch.Bean for the
+        runtime types, plus an analyzer-style ProjectReference to Arch.Bean.SourceGenerators
+        (OutputItemType="Analyzer" ReferenceOutputAssembly="false") so the generator runs over
+        this project's own compilation. When consuming via the NuGet package instead, the
+        Arch.Bean package alone wires both — see build/Arch.Bean.props in the runtime package.
+    -->
+    <ItemGroup>
+        <ProjectReference Include="..\Arch.Bean\Arch.Bean.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Arch.Bean.SourceGenerators\Arch.Bean.SourceGenerators\Arch.Bean.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+</Project>
