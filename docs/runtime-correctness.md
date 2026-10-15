@@ -49,4 +49,31 @@ Repairs are localized to uniqueness/range checks, graph lease generation, entity
 
 ## Verification status
 
-The 20 focused regression cases pass. Full-solution, full-suite, package-consumer and review checks are recorded below when completed.
+Verified against repair commit `6a89251` on `fix/behavior-correctness`. All acceptance criteria above have passing public-behavior regression cases in `Arch.Behaviors.Tests/Runtime/BehaviorCorrectnessTests.cs`.
+
+| Check | Evidence and result |
+|---|---|
+| Solution | `dotnet build Arch.Behaviors.sln --no-restore` succeeded, including runtime net6.0/net8.0/net10.0 and the netstandard2.0 generator. The existing TestTile.X CS0649 warning remains. |
+| Full suite | `dotnet test Arch.Behaviors.sln --no-restore --logger "trx;LogFileName=correctness.trx" --results-directory /tmp/arch-behaviors-bugfix/results` passed 53/53, zero failures and zero skipped: 33 original cases plus 20 correctness regression cases. The TRX counters and all 53 individual outcomes were inspected. |
+| Runnable sample | The built net10.0 sample executed successfully. Its business output is the baseline for the package-consumer comparisons below. |
+| Packages | Release pack succeeded for both Arch.Behaviors and Arch.Behaviors.SourceGenerators, including both symbol packages. Runtime contains all three lib TFMs, one analyzer DLL and build/Arch.Behaviors.props; standalone generator contains one analyzer DLL and no runtime lib DLL. Both symbol archives contain their PDBs. |
+| Runtime package consumer | An independent project references only Arch.Behaviors 0.2.0-alpha1. It builds for net6.0/net8.0/net10.0; net8.0 and net10.0 both execute successfully. |
+| Standalone generator consumer | A separate project references the runtime project plus the packaged Arch.Behaviors.SourceGenerators 0.2.0-alpha1. It builds for net6.0/net8.0/net10.0; net8.0 and net10.0 both execute successfully. |
+| Consumer behavior | All four executions assert exactly-once descriptor registration, mandatory parent-contract injection, parent/child identity, marker exclusion, and isolation of simultaneously borrowed entities after disposing a copied lease. Each retains the complete sample business output and the same ambiguity event. |
+| Artifact identity | Both consumers restore through an isolated cache. Cached nupkg SHA-256 values match the freshly packed files; packaged runtime/analyzer DLL bytes match the Release build outputs. |
+
+Only net8.0 and net10.0 runtimes are installed; net6.0 was compile-checked, not executed. net6.0 consumer builds produce the SDK's existing end-of-support warning.
+
+Consumer probes intentionally borrow the player before the sample's first heading, so the one-time ambiguity event appears earlier. Comparisons check the complete non-event output in order and separately compare the event, normalizing only process-local interface IDs and signature hash codes. No business values, implementation names, entity identities or component signatures are excluded.
+
+The local evidence directory is `/tmp/arch-behaviors-bugfix/`: `results/correctness.trx`, `results/verification.json`, all five stdout captures, the two consumer projects, isolated cache and four package archives. These are session artifacts; the permanent acceptance criteria and regression tests are committed in this repository.
+
+### Standards
+
+Reviewed the complete `292e3fd...6a89251` change against AGENTS.md. **0 explicit standard violations; 0 judgment-based smells.** Ownership validation is centralized, runtime style and hot-path lookup conventions are retained, and tests exercise generated implementations with real Worlds. The global-catalog mutation case is isolated from parallel tests.
+
+### Spec
+
+Reviewed the same change against every acceptance criterion in this document. **0 material findings.** All eight lease entry points validate ownership; failed binding returns the graph; entity/archetype checks precede rebinding; parent contracts are expanded and deduplicated. The deliberate limits above remain unchanged.
+
+**Total review findings: 0.** No required repairs or verification checks remain for this scoped correctness change.

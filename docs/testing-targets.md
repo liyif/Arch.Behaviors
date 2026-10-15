@@ -1,6 +1,6 @@
 # Original Testing Targets and Correctness Regressions
 
-This document specifies *what* to test in the Arch.Behaviors solution and *what each test must assert*. It is a scope reference for the existing test project.
+This document records the original 33-case testing scope and the subsequent 20 correctness regressions. The current behavioral acceptance criteria are in docs/runtime-correctness.md; they supersede historical scope cuts for lease safety, checked IDs, uniqueness and interface inheritance below.
 
 ## Test harness
 
@@ -31,7 +31,7 @@ Priority is driven by *cost-of-regression × ease-of-isolation*. The order below
 | P2       | `BehaviorCatalog` / `BehaviorContract<TContract>` process-global | One registration assertion that catches silent module-initializer regressions. |
 | P2       | `BehaviorBindingContext.GetResource<T>`               | One-line lookup; present + absent cases.                                     |
 | P2       | `BehaviorRuntime.GetPool` memoization                 | Only `BehaviorRuntime`-specific fact not reachable through any other test.             |
-| P3       | `BehaviorLease`                                | Pass-through to `BehaviorGraph`; covered by graph + pool tests.                   |
+| P3 (original scope) | `BehaviorLease` | Originally pass-through; ownership safety now has dedicated regression coverage below. |
 | Skip     | `BehaviorModelExtractor.Extract`, `BehaviorDiagnostics`, all emitters, `EquatableArray<T>`, `WellKnownSymbols`, `TryResolveBehaviorInjection` | Generator internals — out of scope; covered indirectly via end-to-end tests. |
 | Skip     | `HasAmbiguityOn` direct call                | Folded into `ArchetypeBehaviorPool.Build` ambiguity cases.                               |
 | Skip     | `RegisteredType.FromContract` / `RegisteredType.FromComponent` | Two-line delegations to the registries; covered via `BehaviorContract<TContract>` and `ArchetypeBehaviorPool.Build`. |
@@ -66,8 +66,8 @@ Cases:
 - **Specificity tie broken by `[BehaviorPriority]`** → two equally-specific impls, priorities 0 and 5; impl with priority 5 populates `Sparse`; `SparseUnique` true.
 - **Unresolvable tie raises `ResolutionAmbiguity`** → two equally-specific, equal-priority impls; `SparseUnique[interfId] == false`; `ResolutionAmbiguity` invoked exactly once with the right `(pool, signature, interfId)`. Do not assert which `bestId` was chosen on a tie — the contract leaves that unspecified.
 - **Dense remap consistency** → given dropped + non-dropped impls, `Sparse[interfId]` and every `SparseList[interfId]` entry index into the same dense `BehaviorBase[]` slot the `BehaviorGraph` will later build (cross-check against `BehaviorGraph.BehaviorRuntime` order, or against a second build with the same inputs).
-- **`HasUniqueBehavior` within range** → `contractId` within `Sparse.Length` pointing at a non-`-1` slot returns true; pointing at `-1` returns false. (Out-of-range `contractId` is not tested — see Skip, the contract deliberately omits bounds checks.)
-- **Invariant: `Build` does not mutate its inputs** → assert `ReferenceEquals(runtime.Descriptors, originalArray)` and `ReferenceEquals(archetype.Signature, originalSignature)` before and after `Build`. This is the only "invariant" test that survived the scope cut.
+- **`HasUniqueBehavior`** → returns the corresponding `SparseUnique` value for an in-range ID. Tied candidates return false even when a provider is present. Negative/out-of-range IDs return false; the subsequent correctness regressions cover these cases.
+- **Invariant: `Build` does not mutate its inputs** → retain the Runtime descriptor snapshot and archetype signature before `Build`, then verify that `Build` preserves those inputs. Runtime construction copies descriptor membership; identity with the caller's original array is not required.
 
 For tests that need a subset of impls in the pool (e.g. the cascade test needs only `A` and `B` and no other impl providing `B`'s interface): pass `descriptors: [A.Descriptor, B.Descriptor]` directly. Declaring `A` and `B` as `[Behavior]` classes still auto-registers them globally; that's safe because `Build` drops inapplicable impls regardless of how many are registered.
 
