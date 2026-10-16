@@ -31,6 +31,8 @@ public static class BehaviorCatalog {
     internal static bool MatchesCollectionFactory(int id, Func<IBehavior[], object>? factory) =>
         _collectionFactories.TryGetValue(id, out var canonical) && ReferenceEquals(canonical, factory);
 
+    internal static Type? GetContractType(int id) => _contractTypes.TryGetValue(id, out var type) ? type : null;
+
     public static void Register(BehaviorDescriptor descriptor) {
         _descriptors.Add(descriptor);
     }

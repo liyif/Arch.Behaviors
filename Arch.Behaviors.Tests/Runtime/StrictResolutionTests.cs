@@ -77,10 +77,10 @@ public class StrictResolutionTests {
         lease.HasUniqueBehavior<IComponentValue>().Should().BeTrue();
         Exception? error = null;
         try { lease.TryGetBehavior<IAmbiguousBehavior>(out _); } catch (Exception e1) { error = e1; }
-        error.Should().BeOfType<InvalidOperationException>().Which.Message.Should().Contain("ambiguous");
+        error.Should().BeOfType<BehaviorQueryException>().Which.Message.Should().Contain("ambiguous");
         error = null;
         try { lease.GetBehavior<IUnprovidedBehavior>(); } catch (Exception e1) { error = e1; }
-        error.Should().BeOfType<InvalidOperationException>().Which.Message.Should().Contain("No behavior");
+        error.Should().BeOfType<BehaviorQueryException>().Which.Message.Should().Contain("No behavior");
     }
 
     [Fact]
@@ -138,6 +138,47 @@ public class StrictResolutionTests {
         calls.Should().Be(1);
     }
 
+    [Fact]
+    public void Incomparable_candidates_use_frontier_priority_even_when_the_winner_has_fewer_conditions() {
+        using var world = World.Create();
+        using var runtime = new BehaviorRuntime(world, descriptors: [
+            ComponentSpecificBehavior.Descriptor with { Priority = 5 },
+            UnconstrainedBehavior.Descriptor with { RequiredComponents = [RegisteredType.FromComponent<ComponentA>(), RegisteredType.FromComponent<ComponentB>()] }
+        ]);
+        var e = world.Create(new ComponentA(), new ComponentB(), new ComponentC());
+        using var lease = runtime.Borrow(e);
+        lease.GetBehavior<ITestBehaviorC>().Should().BeOfType<ComponentSpecificBehavior>();
+    }
+
+    [Fact]
+    public void A_missing_component_in_a_cycle_cascades_to_all_dependents_independently_of_order() {
+        using var world = World.Create();
+        var e = world.Create();
+        BehaviorDescriptor[] descriptors = [StrictCycleABehavior.Descriptor,
+            StrictCycleBBehavior.Descriptor with { RequiredComponents = [RegisteredType.FromComponent<ComponentA>()] }, StrictCycleCBehavior.Descriptor];
+        foreach (var first in Enumerable.Range(0, 3))
+            foreach (var second in Enumerable.Range(0, 3).Where(i => i != first)) {
+                var third = 3 - first - second;
+                using var runtime = new BehaviorRuntime(world, descriptors: [descriptors[first], descriptors[second], descriptors[third]]);
+                var report = runtime.Explain(world.GetEntityData(e).Archetype);
+                report.Implementations.Should().OnlyContain(x => !x.IsApplicable);
+                report.Implementations.Single(x => x.ImplementationType == typeof(StrictCycleCBehavior)).Exclusions
+                    .Should().Contain(x => x.RegisteredProviders.Contains(typeof(StrictCycleABehavior)));
+                report.Implementations.Single(x => x.ImplementationType == typeof(StrictCycleABehavior)).Exclusions
+                    .Should().Contain(x => x.RegisteredProviders.Contains(typeof(StrictCycleBBehavior)));
+            }
+    }
+
+    [Fact]
+    public void A_many_consumer_keeps_an_ambiguous_contract_instantiable_and_gets_all_providers() {
+        using var world = World.Create();
+        using var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor, SecondAmbiguousBehavior.Descriptor, StrictManyBehavior.Descriptor]);
+        var e = world.Create(new ComponentA());
+        runtime.Explain(world.GetEntityData(e).Archetype).CanInstantiate.Should().BeTrue();
+        using var lease = runtime.Borrow(e);
+        lease.GetBehavior<IStrictMany>().Count.Should().Be(2);
+    }
+
     private sealed class CountingProvider : IServiceProvider {
         public int Calls;
         public object? GetService(Type t) { Calls++; return null; }
@@ -176,4 +217,16 @@ internal sealed partial class StrictCycleXBehavior : BehaviorBase, IStrictCycleA
 [Behavior(AutoRegister = false)]
 internal sealed partial class StrictCycleYBehavior : BehaviorBase, IStrictCycleB {
     public IStrictCycleA Other => throw new NotSupportedException();
+}
+
+internal interface IStrictCycleC : IBehavior;
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictCycleCBehavior : BehaviorBase, IStrictCycleC {
+    [FromBehavior] private IStrictCycleA _dependency;
+}
+internal interface IStrictMany : IBehavior { int Count { get; } }
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictManyBehavior : BehaviorBase, IStrictMany {
+    [FromBehavior] private IReadOnlyList<IAmbiguousBehavior> _dependencies;
+    public int Count => _dependencies.Count;
 }

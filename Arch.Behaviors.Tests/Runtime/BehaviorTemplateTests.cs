@@ -39,6 +39,10 @@ public class BehaviorTemplateTests {
     }
 
     [Fact]
+    public void Explicit_zero_priority_overrides_an_inherited_nonzero_priority() =>
+        ExplicitZeroTemplateBehavior.Descriptor.Priority.Should().Be(0);
+
+    [Fact]
     public void Templates_do_not_register_and_private_fields_at_each_level_bind_and_inject_once() {
         BehaviorCatalog.Descriptors.Should().NotContain(x => x.Type == typeof(RootBehaviorTemplate) || x.Type == typeof(MiddleBehaviorTemplate));
         using var world = World.Create();
@@ -168,4 +172,10 @@ internal abstract partial class ExternalMiddleTemplate : ExternalRootTemplate, I
 internal sealed partial class ExternalConcreteBehavior : ExternalMiddleTemplate {
     [FromService] private IExternalTemplateService _service;
     public override IReadOnlyList<int> ServiceNumbers => new[] { RootServiceNumber, MiddleServiceNumber, _service.Number };
+}
+
+[Behavior(AutoRegister = false)]
+[BehaviorPriority(0)]
+internal sealed partial class ExplicitZeroTemplateBehavior : ExternalMiddleTemplate {
+    public override IReadOnlyList<int> ServiceNumbers => new[] { RootServiceNumber, MiddleServiceNumber };
 }

@@ -37,14 +37,19 @@ public sealed class VisitCounter { public int Count { get; private set; } public
 public interface IVisitObserver { void Recorded(int entityId); }
 
 [Behavior]
-public sealed partial class VisitBehavior : BehaviorBase, IVisit {
-    [FromComponent] private ComponentRef<VisitTarget> _target;
+public abstract partial class VisitTrackingTemplate : BehaviorBase {
     [FromService] private VisitCounter _counter;
     [FromService] private IVisitObserver? _observer;
 
-    public void Record() {
+    protected void RecordVisit(int entityId) {
         _counter.Record();
-        _observer?.Recorded(_target.Value.Id);
-        Console.WriteLine($"  target {_target.Value.Id}: visit {_counter.Count}");
+        _observer?.Recorded(entityId);
+        Console.WriteLine($"  target {entityId}: visit {_counter.Count}");
     }
+}
+
+[Behavior]
+public sealed partial class VisitBehavior : VisitTrackingTemplate, IVisit {
+    [FromComponent] private ComponentRef<VisitTarget> _target;
+    public void Record() => RecordVisit(_target.Value.Id);
 }

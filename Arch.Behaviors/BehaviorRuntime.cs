@@ -114,7 +114,7 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
                 throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
             ValidateResourceRequirements(plan);
             if ((uint)contractId < (uint)plan.Sparse.Length && plan.Sparse[contractId] >= 0 && !plan.SparseUnique[contractId])
-                throw new InvalidOperationException($"Behavior contract '{typeof(TContract)}' is ambiguous. Use Explain for candidates.");
+                throw new BehaviorQueryException(contractId, BehaviorResolutionStatus.Ambiguous, plan.Report);
         }
         foreach (var archetype in archetypes) {
             if (archetype.EntityCount == 0) continue;

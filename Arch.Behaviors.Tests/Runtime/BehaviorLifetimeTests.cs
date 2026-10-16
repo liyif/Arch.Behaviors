@@ -279,6 +279,38 @@ public class BehaviorLifetimeTests {
         await runtime.DisposeAsync();
     }
 
+    [Fact]
+    public void Cleanup_reentry_is_rejected_and_does_not_prevent_runtime_finalization() {
+        using var world = World.Create();
+        var trace = new LifetimeTrace();
+        var runtime = new BehaviorRuntime(world, descriptors: [First(trace)], initialPoolSize: 1);
+        var e = world.Create();
+        using (var lease = runtime.Borrow(e)) { }
+        trace.OnCleanup = runtime.Dispose;
+        Action close = runtime.Dispose;
+        close.Should().Throw<AggregateException>().Which.InnerExceptions.Should().Contain(x => x.Message.Contains("reenter"));
+        runtime.IsDisposed.Should().BeTrue();
+        runtime.Dispose();
+        trace.Cleanup.Should().Equal("first");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Factories_cannot_read_entities_or_query_partially_created_graphs(bool entityRead) {
+        using var world = World.Create();
+        var original = First(new LifetimeTrace());
+        using var runtime = new BehaviorRuntime(world, descriptors: [original with { Factory = binding => {
+            if (entityRead) { var entity = binding.Entity; }
+            else binding.Graph.GetBehavior<ILifetimeFirst>();
+            return original.Factory(binding);
+        } }]);
+        var e = world.Create();
+        Action borrow = () => { using var lease = runtime.Borrow(e); };
+        borrow.Should().Throw<BehaviorConstructionException>();
+        runtime.ActiveLeaseCount.Should().Be(0);
+    }
+
     private static BehaviorDescriptor First(LifetimeTrace trace) {
         var descriptor = LifetimeFirstBehavior.Descriptor;
         return descriptor with { Factory = binding => { var b = (LifetimeFirstBehavior)descriptor.Factory(binding); b.Trace = trace; return b; } };
@@ -296,6 +328,7 @@ public class BehaviorLifetimeTests {
 internal sealed class LifetimeTrace {
     public List<string> Cleanup { get; } = new();
     public bool ThrowCleanup;
+    public Action? OnCleanup;
     public TaskCompletionSource CleanupStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public TaskCompletionSource? CleanupRelease;
 }
@@ -308,7 +341,7 @@ internal sealed class GateProvider(ILifetimeGate service) : IServiceProvider { p
 [Behavior(AutoRegister = false)]
 internal sealed partial class LifetimeFirstBehavior : BehaviorBase, ILifetimeFirst, IDisposable {
     public LifetimeTrace Trace { get; set; } = null!;
-    public void Dispose() => Trace.Cleanup.Add("first");
+    public void Dispose() { Trace.Cleanup.Add("first"); Trace.OnCleanup?.Invoke(); }
 }
 [Behavior(AutoRegister = false)]
 internal sealed partial class LifetimeSecondBehavior : BehaviorBase, ILifetimeSecond, IDisposable {

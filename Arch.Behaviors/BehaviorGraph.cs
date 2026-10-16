@@ -149,7 +149,7 @@ public class BehaviorGraph {
     // Public single-value queries distinguish missing from ambiguous contracts.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IBehavior GetBehavior(int contractId) {
-        return TryGetBehavior(contractId) ?? throw new InvalidOperationException($"No behavior provides contract ID {contractId}.");
+        return TryGetBehavior(contractId) ?? throw new BehaviorQueryException(contractId, BehaviorResolutionStatus.None, Pool.Report);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -157,7 +157,7 @@ public class BehaviorGraph {
         EnsureQueryable();
         if ((uint)contractId < (uint)Pool.Sparse.Length && Pool.Sparse[contractId] != -1) {
             if (!Pool.SparseUnique[contractId])
-                throw new InvalidOperationException($"Behavior contract ID {contractId} is ambiguous. Use Explain for candidates or GetBehaviors for all providers.");
+                throw new BehaviorQueryException(contractId, BehaviorResolutionStatus.Ambiguous, Pool.Report);
             return _behaviors[Pool.Sparse[contractId]];
         }
         return null;

@@ -114,6 +114,8 @@ public class ServiceInjectionTests {
         stamp.Disposals.Should().Be(0);
         using (var lease = runtime.Borrow(entity)) stamp.Disposals.Should().Be(0);
 
+        runtime.Dispose();
+        stamp.Disposals.Should().Be(0);
         scope.Dispose();
 
         stamp.Disposals.Should().Be(1);

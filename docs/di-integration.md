@@ -2,7 +2,7 @@
 
 Baseline: `52bad33`. The user requested continuing standard DI integration, then rejected Autofac graph takeover because archetype-specific registration and adaptation would retain too much complexity. This change integrates external services only.
 
-The subsequent complete target design is [di-strategy.zh-CN.md](di-strategy.zh-CN.md). This document records the already implemented service-provider bridge; target changes in the new design are not implied here.
+The subsequent complete target design is [di-strategy.zh-CN.md](di-strategy.zh-CN.md). This document records the already implemented service-provider bridge; the original acceptance/results below are historical. Current strict resolution, resources, templates and lifecycle are described in [di-migration.zh-CN.md](di-migration.zh-CN.md).
 
 ## Implementation acceptance
 
@@ -11,8 +11,8 @@ The subsequent complete target design is [di-strategy.zh-CN.md](di-strategy.zh-C
 - Collection service fields are resolved by the external provider; IEnumerable<T> follows its normal container semantics, independently of FromBehavior cardinality.
 - Service injection happens once per graph construction, never on entity movement or pooled reuse. Multiple contracts for one behavior retain the same behavior instance.
 - Provider scopes own their services and must remain alive throughout all use of the runtime and its retained graphs. The runtime does not create or dispose providers/scopes, and does not claim validation of provider lifetime relationships hidden by generated factory calls.
-- Existing FromResource dictionary lookup and default-on-absence behavior remain unchanged. Resource entries and DI service registrations have separate sources, without fallback or precedence rules.
-- Existing behavior resolution, circular wiring, entity binding and lease ownership remain unchanged.
+- At the original bridge baseline, FromResource dictionary lookup and default-on-absence were unchanged; the full strategy now freezes mappings and enforces required resources. Resource entries and DI service registrations have separate sources, without fallback or precedence rules.
+- The original bridge preserved behavior resolution and borrowing; the full strategy adds strict ambiguity and owned behavior cleanup.
 - Demonstrate Microsoft DI with a runnable sample and real-provider integration tests. Build all runtime targets, run the full test suite, and validate the packaged generator/runtime in a separate consumer.
 
 ## Decision: retain generated behavior graph assembly

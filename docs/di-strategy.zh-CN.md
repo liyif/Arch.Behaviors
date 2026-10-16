@@ -1,7 +1,7 @@
 # Arch.Behaviors 完整 DI 策略
 
 日期：2026-10-16。设计基线：d293f27。
-状态：推荐方案，供实现与评审使用。本文件明确区分现有行为和目标行为；本文件描述目标策略；实际实施状态见 di-implementation-plan.zh-CN.md，不声称下述新 API、严格解析规则或生命周期能力已全部实现。
+状态：P1–P6 已实施，最终包与验收按实施计划记录。本文件保留设计基线的对比；其中 d293f27/66项测试属于历史状态。迁移和验收映射见 di-migration.zh-CN.md，实际证据见 di-implementation-plan.zh-CN.md。
 
 ## 1. 核心决策
 
@@ -61,10 +61,10 @@ flowchart LR
 | FromBehavior + IReadOnlyList<TI> / IEnumerable<TI> / TI[] | 同 Graph 全部存活实现 | 空集合；不因歧义失败 | Graph 构造时一次 |
 | FromService + T | 外部提供器的精确服务类型 T | 必需服务缺失或工厂失败：构造失败 | Graph 构造时一次 |
 | FromService + T? | 外部提供器的可选服务类型 | 缺失为默认值；提供器异常仍传播 | Graph 构造时一次 |
-| FromResource + T | 资源快照中精确类型 T 的值 | 目标规则：必需资源缺失为配置错误 | Graph 构造时一次 |
+| FromResource + T | 资源快照中精确类型 T 的值 | 必需资源缺失为配置错误 | Graph 构造时一次 |
 | FromResource + T? | 资源快照中的可选值 | 缺失为默认值 | Graph 构造时一次 |
 
-FromResource 的严格必需性是计划中的破坏性改变。当前实现即使字段非空，也允许缺失并注入默认值；迁移前必须保持当前测试和文档真实，不得直接把现有实现描述成严格模式。
+FromResource 严格必需性已作为破坏性改变实施；历史基线允许非空字段缺失，现已替换对应断言并增加可选资源用例。
 
 ### 3.2 注入目标限制
 
@@ -145,7 +145,7 @@ Optional、Many、Service 和 Resource 不参与该排除过程。后两者缺�
 - 有唯一胜者：Unique。
 - 仍有并列胜者：Ambiguous。
 
-建议用条件包含关系替代当前“条件数量”的计分：
+已用条件包含关系替代历史基线“条件数量”的计分：
 
     A 比 B 更具体 ⇔
       R(A) ⊇ R(B)，E(A) ⊇ E(B)，且至少一个是严格包含。
@@ -336,7 +336,7 @@ Lease.Dispose 仅归还，不调用用户清理钩子。初始池大小仍是预
 - 跨程序集模板必须带匹配版本的生成模板元数据与可访问的生成方法；否则生成器明确拒绝，不回退为不完整字段注入。
 - 非泛型、顶层类型限制先保留。泛型模板和嵌套实现不在本策略第一版内。
 
-这使继承复用绑定与依赖声明，组合仍通过业务契约完成。第一阶段实现之前，当前“不支持实现继承”的事实和诊断边界必须保持明确。
+继承复用绑定与依赖声明，组合通过业务契约完成。模板及跨程序集生成契约已实现。
 
 ## 10. 诊断、预热与使用入口
 
@@ -348,7 +348,7 @@ Lease.Dispose 仅归还，不调用用户清理钩子。初始池大小仍是预
 | Prepare(archetype, count) | 验证可实例化并预热实际 Graph | 是 |
 | Borrow(entity) | 获取或构造 Graph 并绑定实体 | 池不足时是 |
 
-在设计基线 d293f27 中，Explain、Prepare 和安全的 Lease 查询尚未实现。现已落地的 P1 Explain 见实施计划；Prepare 和安全 Lease 查询仍按后续阶段推进。Explain 返回只读 BehaviorResolutionReport，不暴露内部计划的可执行工厂或可写表。第一版不额外加入通用 RuntimeBuilder。
+在设计基线 d293f27 中，Explain、Prepare 和安全的 Lease 查询尚未实现。现 Explain、Prepare/PrepareAsync 和安全 Lease 查询均已实现，证据见实施计划。Explain 返回只读 BehaviorResolutionReport，不暴露内部计划的可执行工厂或可写表。第一版不额外加入通用 RuntimeBuilder。
 
 Prepare(archetype, count) 将当前可用 Graph 数补足至 count，只增加不清空，count 必须非负；活跃借用不计入可用数量。count 为 0 时只完成纯计划与静态资源检查，不能据此宣称服务工厂已验证。
 
@@ -383,7 +383,7 @@ Prepare(archetype, count) 将当前可用 Graph 数补足至 count，只增加�
 
 ## 11. 建议的作者体验
 
-下列依赖声明沿用已有注解；严格资源必需性、只读集合缓存和 Runtime 关闭属于目标能力。
+下列依赖声明沿用已有注解；严格资源必需性、只读集合缓存和 Runtime 关闭均已实现。
 
     public interface IMovement : IBehavior {
         void Move(float seconds);
@@ -407,9 +407,9 @@ Prepare(archetype, count) 将当前可用 Graph 数补足至 count，只增加�
 
 例如 Microsoft DI 单值取最后注册项、IEnumerable<T> 返回注册集合，是该容器的规则。Behavior 的唯一胜者策略由本项目单独定义。[Microsoft 服务注册规则](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration)。
 
-## 12. 与当前实现的差异
+## 12. 与设计基线的差异
 
-| 项目 | 当前基线 d293f27 | 目标 |
+| 项目 | 历史基线 d293f27 | 现行策略 |
 |---|---|---|
 | 外部服务入口 | IServiceProvider + FromService，已实现 | 保留 |
 | Archetype 容器 builder | 没有 | 继续没有 |
@@ -482,10 +482,10 @@ P1 可先提取模块而保留旧排名策略。P2 后才宣称严格 DI 解析�
 | 跨程序集模板元数据缺失或版本不匹配 | 生成器明确拒绝 |
 | 实际打包消费 | runtime-only 包与独立生成器路径均验证新描述符/赋值契约 |
 
-上述是未来实现的验收要求，不是当前 66 项测试已经覆盖的能力声明。实现时使用真实 World、生成行为与真实服务提供器；用公开行为验证规则。保留三 TFM 构建、两个包消费及现有租借安全检查。
+上述验收已映射到实际实现测试与独立包消费者，见 di-migration.zh-CN.md。采用真实 World、生成行为与真实服务提供器，并保留三 TFM 构建和租借安全回归；net6仅构建/打包，net8/net10执行。
 
 ## 15. 设计审计
 
-本方案已对照当前类型、生成器和既有 66 项测试的范围检查，并以小型纯解析模型检验第 5 节的固定点与排名规则。模型覆盖 9 个场景的全部 56 种候选顺序，包括缺失级联、合法引用环、Many/Optional/One 歧义、具体程度先于 Priority、不可比候选及歧义排除的反例，全部通过。其检查脚本与结果保存在本地 /tmp/arch-behaviors-di-design/。模型检查不替代未来 C# 实现及集成测试。
+设计时曾对照基线类型、生成器和66项测试的范围检查，并以小型纯解析模型检验第 5 节的固定点与排名规则。模型覆盖 9 个场景的全部 56 种候选顺序，包括缺失级联、合法引用环、Many/Optional/One 歧义、具体程度先于 Priority、不可比候选及歧义排除的反例，全部通过。其检查脚本与结果保存在本地 /tmp/arch-behaviors-di-design/。模型检查已由实际 C# 实现、162项测试及包消费验证补充。
 
 设计提交 98b6a3d 仅修改文档。后续实现已由用户授权；执行阶段按第 13、14 节及实施计划逐项验证。

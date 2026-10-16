@@ -10,6 +10,7 @@ public class ArchetypeBehaviorPool {
     internal ArchetypeBehaviorPool(
         BehaviorRuntime runtime,
         Archetype archetype, BehaviorResolutionPlan plan) {
+        Report = plan.Report;
         Runtime = runtime;
         World = runtime.World;
         Archetype = archetype;
@@ -33,6 +34,7 @@ public class ArchetypeBehaviorPool {
 
     }
 
+    internal BehaviorResolutionReport Report { get; }
     public BehaviorRuntime Runtime { get; }
     public World World { get; }
     public Signature Signature { get; }

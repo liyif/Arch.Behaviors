@@ -99,7 +99,7 @@ S1→S2→S3→S4；S5 需要 S2 和 S4；S6 为 S8 的前置；S7 依赖 S1/S6�
 - [x] S6 构造失败清理及所有权；已与 S8 共享状态机一起实现。
 - [x] S7 严格资源；138 项通过，Standards 0 / Spec 0。
 - [x] S8 同步/异步生命周期；130 项通过，Standards 0 / Spec 0。
-- [x] S9/S10 实现模板与跨程序集；155项通过，阶段审查及独立包消费继续。
+- [x] S9/S10 实现模板与跨程序集；155项初验通过，Standards 0 / Spec 0；独立包消费按S11继续。
 - [ ] S11 最终包、示例、迁移与验收。
 
 ## 八、P1 实施证据
@@ -180,3 +180,12 @@ Standards 1、Spec 1，均指向公开可替换集合工厂可能捕获整数缓
 - 生成器验证跨程序集模板schema1、元数据非空、public Template 类型、受保护构造和完整非sealed方法；旧版本/缺失/错误类型/私有构造/sealed方法用真正 emitted foreign assembly 验证014。
 - 新增模板及诊断17项；全套155项通过，0失败/跳过，/tmp/arch-behaviors-di-p6/templates.trx。schema4 / 0.3.0-alpha4。
 - S7 两轴审查均0问题。独立包消费、最终验收与迁移说明继续S11。
+
+## 十四、S11 收尾与验收
+
+- 增加 BehaviorQueryException，缺失/歧义携带契约、签名、候选排名依据及只读 Report；绑定错误标明 InvalidBinding。
+- 最终补验三层循环级联的全部6种目录顺序、Many歧义消费者、不可比候选Priority、显式Priority0覆盖、清理回调重入与构造期访问限制。
+- 全套162项通过（0失败/跳过），/tmp/arch-behaviors-di-final/results/final.trx。
+- 新增 di-migration.zh-CN.md，逐项映射策略验收矩阵；README/设计稿明确区分历史基线与现行规则。
+- 示例的服务复用层改为抽象模板，私有服务字段在基类注入，具体行为只绑定实体组件；Runtime使用using关闭。
+- 最终包、两个路径的跨程序集DLL消费者与版本不兼容验证进行中；最终审查待记录。

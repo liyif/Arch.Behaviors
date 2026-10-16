@@ -194,12 +194,14 @@ A top-level, non-generic `[Behavior] abstract partial class` is a reusable templ
 ```csharp
 [Behavior]
 public abstract partial class PositionedBehavior : BehaviorBase {
-    [FromComponent] private ComponentRef<Position> _position;
+    [FromComponent] private ComponentRef<GridPosition> _position;
     protected int CurrentX => _position.Value.X;
 }
 
+public interface IReadablePosition : IBehavior { int X { get; } }
+
 [Behavior]
-public sealed partial class PositionBehavior : PositionedBehavior, IPosition {
+public sealed partial class ReadablePositionBehavior : PositionedBehavior, IReadablePosition {
     public int X => CurrentX;
 }
 ```
