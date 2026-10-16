@@ -108,6 +108,7 @@ public class BehaviorRuntime {
         foreach (var archetype in archetypes) {
             if (archetype.EntityCount == 0) continue;
             var plan = GetResolutionPlan(archetype);
+            if ((uint)contractId >= (uint)plan.Sparse.Length || plan.Sparse[contractId] < 0) continue;
             if (!plan.Report.CanInstantiate)
                 throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
             if ((uint)contractId < (uint)plan.Sparse.Length && plan.Sparse[contractId] >= 0 && !plan.SparseUnique[contractId])
@@ -115,6 +116,8 @@ public class BehaviorRuntime {
         }
         foreach (var archetype in archetypes) {
             if (archetype.EntityCount == 0) continue;
+            var plan = GetResolutionPlan(archetype);
+            if ((uint)contractId >= (uint)plan.Sparse.Length || plan.Sparse[contractId] < 0) continue;
             var pool = GetPool(archetype);
             if (!pool.HasUniqueBehavior(BehaviorContract<TContract>.Id)) continue;
             using var lease = pool.Rent();

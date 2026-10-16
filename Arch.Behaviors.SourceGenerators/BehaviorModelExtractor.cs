@@ -34,7 +34,7 @@ internal static class BehaviorModelExtractor {
         if (type.ContainingType is not null || type.IsGenericType)
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.UnsupportedDeclaration.Id, declLocation, type.Name));
         if (type.InstanceConstructors.Any(ctor => !ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
-            ctor.Parameters[0].Type.ToDisplayString() == "Arch.Behaviors.BehaviorBindingContext"))
+            ctor.Parameters[0].RefKind == RefKind.None && ctor.Parameters[0].Type.ToDisplayString() == "Arch.Behaviors.BehaviorBindingContext"))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.ReservedConstructor.Id, declLocation, type.Name));
 
         // Include parents of declared contracts, excluding the common marker itself.

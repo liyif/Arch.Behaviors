@@ -40,6 +40,11 @@ public class BehaviorDiagnosticTests {
     public void Unsupported_declarations_produce_specific_diagnostics(string source, string id) =>
         Diagnostics(source).Should().Contain(x => x.Id == id);
 
+    [Fact]
+    public void A_ref_binding_constructor_does_not_conflict_with_the_generated_value_constructor() =>
+        Diagnostics("[Behavior] public partial class Probe : BehaviorBase, IProbe { public Probe(ref BehaviorBindingContext ctx) : base(ctx) {} }")
+            .Should().NotContain(x => x.Id == "ARCHBEHAVIOR012");
+
     private static IEnumerable<Diagnostic> Diagnostics(string declaration) {
         var source = "#nullable enable\nusing Arch.Behaviors; using Arch.Behaviors.Attributes; public interface IProbe : IBehavior {} " + declaration;
         var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)

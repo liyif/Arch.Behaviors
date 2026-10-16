@@ -125,6 +125,19 @@ public class StrictResolutionTests {
         report.CanInstantiate.Should().BeFalse();
     }
 
+    [Fact]
+    public void ForEach_skips_unrelated_invalid_plans_when_the_requested_contract_is_absent() {
+        using var world = World.Create();
+        world.Create(new ComponentA()); // unrelated invalid consumer, no ITestBehaviorC
+        world.Create(new ComponentC()); // requested contract is valid here
+        var one = StrictOneBehavior.Descriptor with { RequiredComponents = [RegisteredType.FromComponent<ComponentA>()] };
+        var runtime = new BehaviorRuntime(world, descriptors: [one, FirstAmbiguousBehavior.Descriptor,
+            SecondAmbiguousBehavior.Descriptor, ComponentSpecificBehavior.Descriptor]);
+        var calls = 0;
+        runtime.ForEach<ITestBehaviorC>(_ => calls++);
+        calls.Should().Be(1);
+    }
+
     private sealed class CountingProvider : IServiceProvider {
         public int Calls;
         public object? GetService(Type t) { Calls++; return null; }
