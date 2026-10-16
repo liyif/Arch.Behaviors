@@ -1,4 +1,6 @@
 namespace Arch.Behaviors.Attributes;
 
 [AttributeUsage(AttributeTargets.Field)]
-public class FromBehaviorAttribute : Attribute { }
+public sealed class FromBehaviorAttribute : Attribute {
+    public bool RequireAll { get; set; }
+}

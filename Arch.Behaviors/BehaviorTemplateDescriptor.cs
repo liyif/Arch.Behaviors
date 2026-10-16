@@ -19,7 +19,7 @@ public sealed record BehaviorTemplateDeclaration {
 
 /// <summary>Immutable generated template metadata. Templates have no factory and never register.</summary>
 public sealed class BehaviorTemplateDescriptor {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
     private readonly FrozenRegisteredType[] _contracts, _required, _excluded;
     private readonly FrozenComponentDependency[] _components;
     private readonly FrozenBehaviorDependency[] _behaviors;
@@ -40,7 +40,7 @@ public sealed class BehaviorTemplateDescriptor {
         _components = (parent?._components ?? Array.Empty<FrozenComponentDependency>()).Concat(local.ComponentDependencies.Select(x =>
             new FrozenComponentDependency(FrozenRegisteredType.From(x.ComponentType), x.FieldName, x.DeclaringType ?? local.Type))).ToArray();
         _behaviors = (parent?._behaviors ?? Array.Empty<FrozenBehaviorDependency>()).Concat(local.BehaviorDependencies.Select(x =>
-            new FrozenBehaviorDependency(FrozenRegisteredType.From(x.InterfaceType), x.Cardinality, x.FieldName, x.DeclaringType ?? local.Type))).ToArray();
+            new FrozenBehaviorDependency(FrozenRegisteredType.From(x.InterfaceType), x.Cardinality, x.FieldName, x.DeclaringType ?? local.Type, x.RequireAll))).ToArray();
         _externals = (parent?._externals ?? Array.Empty<FrozenExternalDependency>()).Concat(local.ExternalDependencies.Select(x =>
             new FrozenExternalDependency(x.DependencyType, x.FieldName, x.Source, x.IsOptional, x.DeclaringType ?? local.Type))).ToArray();
         Contracts = Array.AsReadOnly(_contracts.Select(x => x.Type).ToArray());
@@ -49,7 +49,7 @@ public sealed class BehaviorTemplateDescriptor {
         Dependencies = Array.AsReadOnly(_components.Select(x => new BehaviorDependencyReport(x.DeclaringType, x.FieldName,
                 x.ComponentType.Type, DependencySource.Component))
             .Concat(_behaviors.Select(x => new BehaviorDependencyReport(x.DeclaringType, x.FieldName, x.InterfaceType.Type,
-                DependencySource.Behavior, x.Cardinality == DependencyCardinality.Optional, x.Cardinality)))
+                DependencySource.Behavior, x.Cardinality == DependencyCardinality.Optional, x.Cardinality, x.RequireAll)))
             .Concat(_externals.Select(x => new BehaviorDependencyReport(x.DeclaringType, x.FieldName, x.DependencyType, x.Source, x.IsOptional))).ToArray());
     }
 
@@ -77,7 +77,7 @@ public sealed class BehaviorTemplateDescriptor {
                 ComponentType = x.ComponentType.Export(), FieldName = x.FieldName, DeclaringType = x.DeclaringType
             }).Concat(local.ComponentDependencies).ToArray(),
             BehaviorDependencies = parent._behaviors.Select(x => new BehaviorDependency {
-                InterfaceType = x.InterfaceType.Export(), FieldName = x.FieldName, DeclaringType = x.DeclaringType, Cardinality = x.Cardinality
+                InterfaceType = x.InterfaceType.Export(), FieldName = x.FieldName, DeclaringType = x.DeclaringType, RequireAll = x.RequireAll, Cardinality = x.Cardinality
             }).Concat(local.BehaviorDependencies).ToArray(),
             ExternalDependencies = parent._externals.Select(x => new ExternalDependency {
                 DependencyType = x.DependencyType, FieldName = x.FieldName, DeclaringType = x.DeclaringType,

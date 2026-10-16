@@ -11,7 +11,10 @@ public enum BehaviorExclusionReason { MissingComponent, ExcludedComponentPresent
 public sealed class BehaviorResolutionReport {
     internal BehaviorResolutionReport(IEnumerable<Type> components,
         IEnumerable<BehaviorImplementationReport> implementations, IEnumerable<BehaviorContractReport> contracts,
-        IEnumerable<BehaviorResolutionProblem> problems) {
+        IEnumerable<BehaviorResolutionProblem> problems,
+        IEnumerable<BehaviorAssemblyIssue>? staticIssues = null, IEnumerable<BehaviorStrongDependency>? strongDependencies = null) {
+        StaticIssues = Array.AsReadOnly((staticIssues ?? Array.Empty<BehaviorAssemblyIssue>()).ToArray());
+        StrongDependencies = Array.AsReadOnly((strongDependencies ?? Array.Empty<BehaviorStrongDependency>()).ToArray());
         Components = Array.AsReadOnly(components.ToArray());
         Implementations = Array.AsReadOnly(implementations.ToArray());
         Contracts = Array.AsReadOnly(contracts.ToArray());
@@ -22,7 +25,10 @@ public sealed class BehaviorResolutionReport {
     public IReadOnlyList<BehaviorImplementationReport> Implementations { get; }
     public IReadOnlyList<BehaviorContractReport> Contracts { get; }
     public IReadOnlyList<BehaviorResolutionProblem> Problems { get; }
-    public bool CanInstantiate => Problems.Count == 0;
+    /// <summary>A healthy subset can be published even when individual implementations are blocked.</summary>
+    public bool CanInstantiate => true;
+    public IReadOnlyList<BehaviorAssemblyIssue> StaticIssues { get; }
+    public IReadOnlyList<BehaviorStrongDependency> StrongDependencies { get; }
     public bool HasAmbiguities => Contracts.Any(x => x.Status == BehaviorResolutionStatus.Ambiguous);
 }
 
@@ -66,13 +72,14 @@ public sealed class BehaviorExclusionReport {
 
 public sealed class BehaviorDependencyReport {
     internal BehaviorDependencyReport(Type declaringType, string fieldName, Type dependencyType,
-        DependencySource source, bool optional = false, DependencyCardinality? cardinality = null) {
+        DependencySource source, bool optional = false, DependencyCardinality? cardinality = null, bool requireAll = false) {
         DeclaringType = declaringType;
         FieldName = fieldName;
         DependencyType = dependencyType;
         Source = source;
         IsOptional = optional;
         Cardinality = cardinality;
+        RequireAll = requireAll;
     }
 
     public Type DeclaringType { get; }
@@ -81,6 +88,7 @@ public sealed class BehaviorDependencyReport {
     public DependencySource Source { get; }
     public bool IsOptional { get; }
     public DependencyCardinality? Cardinality { get; }
+    public bool RequireAll { get; }
 }
 
 public sealed class BehaviorContractReport {

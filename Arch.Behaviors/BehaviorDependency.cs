@@ -17,10 +17,13 @@ public sealed record BehaviorDependency {
 
     /// <summary>
     /// Whether this dependency requires exactly one implementation, tolerates its absence, or accepts
-    /// a collection. Only <see cref="DependencyCardinality.One"/> can force the dependent implementation to
-    /// be dropped when unsatisfied.
+    /// a collection. One and RequireAll Many form strong dependencies; Optional and ordinary Many
+    /// tolerate unavailable providers.
     /// </summary>
     public required DependencyCardinality Cardinality;
+
+    /// <summary>For Many only: all structurally eligible providers must be healthy.</summary>
+    public bool RequireAll;
 
     /// <summary>
     /// The behavior interface being depended upon. Its <see cref="RegisteredType.Id"/> is looked up against the

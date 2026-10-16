@@ -1,5 +1,7 @@
 # Standard service injection and container experiment
 
+> This file records the original bridge and its historical verification. Current alpha5 behavior is defined by [DI redesign](di-redesign.zh-CN.md) and [migration](di-migration.zh-CN.md): required service failures are local, optional service exceptions become diagnosed defaults, and Binding lookups are construction-only. Statements below about propagated failures/direct lookups describe the old bridge, not the current API.
+
 Baseline: `52bad33`. The user requested continuing standard DI integration, then rejected Autofac graph takeover because archetype-specific registration and adaptation would retain too much complexity. This change integrates external services only.
 
 The subsequent complete target design is [di-strategy.zh-CN.md](di-strategy.zh-CN.md). This document records the already implemented service-provider bridge; the original acceptance/results below are historical. Current strict resolution, resources, templates and lifecycle are described in [di-migration.zh-CN.md](di-migration.zh-CN.md).

@@ -45,23 +45,6 @@ public class BehaviorBindingContext {
     public T GetRequiredResource<T>(Type? declaringType = null, string? fieldName = null) where T : notnull =>
         ResolveExternal<T>(DependencySource.Resource, false, declaringType, fieldName)!;
 
-    private T? ResolveExternal<T>(DependencySource source, bool optional, Type? declaringType, string? fieldName) {
-        if (Runtime.IsDisposed) throw new ObjectDisposedException(nameof(BehaviorRuntime));
-        try {
-            object? value;
-            if (source == DependencySource.Service) value = Runtime.Services?.GetService(typeof(T));
-            else Runtime.Resources.TryGetValue(typeof(T), out value);
-            if (value is null) {
-                if (optional) return default;
-                throw new InvalidOperationException($"Required {source} '{typeof(T)}' is missing or null.");
-            }
-            if (!typeof(T).IsInstanceOfType(value))
-                throw new InvalidOperationException($"{source} requested '{typeof(T)}' but received '{value.GetType()}'.");
-            return (T)value;
-        }
-        catch (Exception error) {
-            throw new BehaviorInjectionException(Graph.ConstructingImplementation ?? declaringType, declaringType,
-                fieldName, source, typeof(T), "GraphConstruction", Graph.Pool.Signature.Components.ToArray().Select(x => x.Type), error);
-        }
-    }
+    private T? ResolveExternal<T>(DependencySource source, bool optional, Type? declaringType, string? fieldName) =>
+        Graph.ResolveExternal<T>(source, optional, declaringType, fieldName);
 }

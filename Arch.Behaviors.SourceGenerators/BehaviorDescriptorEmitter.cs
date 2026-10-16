@@ -25,14 +25,14 @@ internal static class BehaviorDescriptorEmitter {
             sb.Append(pad).Append("public static ").Append(model.BaseTemplateType is null ? "" : "new ")
                 .Append("global::Arch.Behaviors.BehaviorTemplateDescriptor Template { get; } = global::Arch.Behaviors.BehaviorTemplateDescriptor.Create(new global::Arch.Behaviors.BehaviorTemplateDeclaration {")
                 .AppendLine();
-            sb.Append(pad1).AppendLine("SchemaVersion = 1,");
+            sb.Append(pad1).AppendLine("SchemaVersion = 2,");
         }
         else {
             sb.Append(pad).Append("public static ").Append(GeneratedTypeNames.BehaviorDescriptor).Append(" Descriptor => ");
             if (model.BaseTemplateType is not null)
                 sb.Append("global::Arch.Behaviors.BehaviorTemplateDescriptor.Apply(").Append(model.BaseTemplateType).Append(".Template, ");
             sb.Append("new ").Append(GeneratedTypeNames.BehaviorDescriptor).AppendLine(" {");
-            sb.Append(pad1).AppendLine("SchemaVersion = 4,");
+            sb.Append(pad1).AppendLine("SchemaVersion = 5,");
             sb.Append(pad1).Append("Factory = ctx => new ").Append(implementationTypeName).AppendLine("(ctx),");
         }
         sb.Append(pad1).Append("Type = typeof(").Append(implementationTypeName).AppendLine("),");
@@ -61,7 +61,8 @@ internal static class BehaviorDescriptorEmitter {
                 sb.Append(pad3).Append("InterfaceType = ").Append(GeneratedTypeNames.RegisteredType)
                     .Append(".FromContract<").Append(dep.ContractTypeName).AppendLine(">(),");
                 sb.Append(pad3).Append("Cardinality = ").Append(GeneratedTypeNames.DependencyCardinality).Append('.')
-                    .Append(CardinalityName(dep.Cardinality)).AppendLine();
+                    .Append(CardinalityName(dep.Cardinality)).AppendLine(",");
+                sb.Append(pad3).Append("RequireAll = ").Append(dep.RequireAll ? "true" : "false").AppendLine();
                 sb.Append(pad2).Append('}').AppendLine(trailing);
             }
             sb.Append(pad1).AppendLine("],");

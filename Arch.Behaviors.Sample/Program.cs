@@ -224,7 +224,7 @@ public sealed partial class FloatingRenderBehavior : BehaviorBase, IRenderable {
 // ────────────────────────────────────────────────────────────────────────────
 
 internal static class Program {
-    private static void Main() {
+    private static async Task Main() {
         // ResolutionAmbiguity: fires when two equally-specific, equal-priority impls survive
         // for the same interface on one archetype. In this sample, IDamageable triggers
         // it on the player archetype (Health + Shield both survive, neither has [BehaviorPriority]) —
@@ -299,6 +299,7 @@ internal static class Program {
         runtime.ForEach<IRenderable>(r => r.Render());
 
         ServiceInjectionDemo.Run();
+        await DegradationDemo.RunAsync();
     }
 
     private static void ReportAndHit(string name, BehaviorRuntime runtime, Entity entity, int amount) {

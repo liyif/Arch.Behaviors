@@ -5,7 +5,7 @@ namespace Arch.Behaviors.SourceGenerators;
 
 /// <summary>
 /// Assembles the complete generated partial-class file for one behavior impl: the BehaviorBindingContext ctor,
-/// the BindComponents/InjectDependencies overrides, and the Descriptor property, wrapped in the namespace (if any)
+/// the BindComponents/ConnectBehaviors overrides, and the Descriptor property, wrapped in the namespace (if any)
 /// and a partial-class shell.
 /// </summary>
 internal static class BehaviorSourceEmitter {
@@ -66,7 +66,7 @@ internal static class BehaviorSourceEmitter {
     private static void AppendTemplateMetadata(StringBuilder sb, BehaviorDeclarationModel model, string pad) {
         // Local conditions only: downstream assemblies never need to name a private ancestor component.
         var required = model.RequiredComponents.Concat(model.ComponentBindings.Select(c => c.ComponentTypeName)).Distinct();
-        sb.Append(pad).Append("[global::Arch.Behaviors.Attributes.BehaviorTemplateMetadata(1, new global::System.Type[] { ")
+        sb.Append(pad).Append("[global::Arch.Behaviors.Attributes.BehaviorTemplateMetadata(2, new global::System.Type[] { ")
             .Append(string.Join(", ", required.Select(t => $"typeof({t})")))
             .Append(" }, new global::System.Type[] { ")
             .Append(string.Join(", ", model.ExcludedComponents.Select(t => $"typeof({t})")))

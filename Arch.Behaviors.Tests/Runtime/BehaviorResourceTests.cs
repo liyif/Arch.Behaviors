@@ -23,8 +23,9 @@ public class StrictResourceTests {
         var e = world.Create();
         var archetype = world.GetEntityData(e).Archetype;
         runtime.Explain(archetype).CanInstantiate.Should().BeTrue(); // pure behavior plan
-        Action prepare = () => runtime.Prepare(archetype, 0);
-        var error = prepare.Should().Throw<BehaviorInjectionException>().Which;
+        var report = runtime.Prepare(archetype, 0);
+        report.HasObservations.Should().BeFalse();
+        var error = report.Plan.StaticIssues.Should().ContainSingle().Which.Error.Should().BeOfType<BehaviorInjectionException>().Subject;
         error.ImplementationType.Should().Be(typeof(RequiredResourceBehavior));
         error.DeclaringType.Should().Be(typeof(RequiredResourceBehavior));
         error.FieldName.Should().Be("_token");
@@ -96,9 +97,9 @@ public class StrictResourceTests {
         using var world = World.Create();
         using var runtime = new BehaviorRuntime(world, descriptors: [OptionalServiceBehavior.Descriptor], services: new WrongTypeProvider());
         var e = world.Create(new ServiceComponent());
-        Action borrow = () => { using var lease = runtime.Borrow(e); };
-        var graphError = borrow.Should().Throw<BehaviorConstructionException>().Which;
-        var error = graphError.InnerException.Should().BeOfType<BehaviorInjectionException>().Subject;
+        using var lease = runtime.Borrow(e);
+        lease.GetBehavior<IOptionalServiceConsumer>().Service.Should().BeNull();
+        var error = lease.Report.Issues.Should().ContainSingle().Which.Error.Should().BeOfType<BehaviorInjectionException>().Subject;
         error.FieldName.Should().Be("_service");
         error.InjectionSource.Should().Be(DependencySource.Service);
         error.DependencyType.Should().Be(typeof(IServiceStamp));

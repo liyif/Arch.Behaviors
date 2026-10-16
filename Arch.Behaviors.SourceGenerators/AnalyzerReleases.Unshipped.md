@@ -19,7 +19,8 @@ ARCHBEHAVIOR011 | Arch.Behaviors | Error | External dependency cannot be a behav
 ARCHBEHAVIOR012 | Arch.Behaviors | Error | Binding constructor is generated.
 ARCHBEHAVIOR013 | Arch.Behaviors | Error | Component conditions conflict.
 
-ARCHBEHAVIOR014 | Arch.Behaviors | Error | Base must be a compatible generated abstract template with schema 1 metadata.
+ARCHBEHAVIOR014 | Arch.Behaviors | Error | Base must be a compatible generated abstract template with schema 2 metadata.
+ARCHBEHAVIOR015 | Arch.Behaviors | Error | RequireAll requires a behavior collection.
 
 ### Removed Rules
 

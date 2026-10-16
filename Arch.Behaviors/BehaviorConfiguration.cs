@@ -37,6 +37,8 @@ internal sealed class BehaviorConfiguration {
                 ValidateContract(dependency.InterfaceType, descriptor.Type, contractIds);
                 if (!Enum.IsDefined(typeof(DependencyCardinality), dependency.Cardinality))
                     throw Invalid(descriptor.Type, "invalid dependency cardinality");
+                if (dependency.RequireAll && dependency.Cardinality != DependencyCardinality.Many)
+                    throw Invalid(descriptor.Type, "RequireAll is only valid for Many");
             }
             foreach (var component in descriptor.RequiredComponents.Concat(descriptor.ExcludedComponents)
                          .Concat(descriptor.ComponentDependencies.Select(x => x.ComponentType)))

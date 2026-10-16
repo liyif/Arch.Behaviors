@@ -7,7 +7,7 @@ namespace Arch.Behaviors;
 /// <summary>Pure metadata compilation. No World, behavior factory, service provider or event is invoked.</summary>
 internal static class BehaviorPlanCompiler {
     internal static BehaviorResolutionPlan Compile(IReadOnlyList<FrozenBehaviorDescriptor> descriptors,
-        IReadOnlyList<FrozenRegisteredType> components) {
+        IReadOnlyList<FrozenRegisteredType> components, IReadOnlyDictionary<Type, object>? resources = null) {
         var present = components.Select(x => x.Id).ToHashSet();
         var dropped = descriptors.Select(x =>
             x.RequiredComponents.Any(t => !present.Contains(t.Id)) ||
@@ -67,7 +67,30 @@ internal static class BehaviorPlanCompiler {
             .Select(dependency => new BehaviorResolutionProblem(descriptor.Type, dependency.DeclaringType,
                 dependency.FieldName, dependency.InterfaceType.Type,
                 contracts.First(x => x.ContractType == dependency.InterfaceType.Type).Candidates.Select(x => x.ImplementationType))));
-        var report = new BehaviorResolutionReport(components.Select(x => x.Type), implementationReports, contracts, problems);
+        var staticIssues = new List<BehaviorAssemblyIssue>();
+        var strongEdges = new List<BehaviorStrongDependency>();
+        foreach (var descriptor in survivors) {
+            foreach (var dependency in descriptor.BehaviorDependencies) {
+                var id = dependency.InterfaceType.Id;
+                if (dependency.Cardinality == DependencyCardinality.One) {
+                    if (!unique[id]) staticIssues.Add(new BehaviorAssemblyIssue(descriptor.Type, BehaviorIssueKind.AmbiguousDependency,
+                        "Plan", dependency.DeclaringType, dependency.FieldName, dependency.InterfaceType.Type));
+                    else strongEdges.Add(new BehaviorStrongDependency(descriptor.Type, survivors[sparse[id]].Type, dependency.DeclaringType, dependency.FieldName));
+                }
+                else if (dependency.RequireAll)
+                    foreach (var provider in (uint)id < (uint)lists.Length ? lists[id] ?? Array.Empty<int>() : Array.Empty<int>())
+                        strongEdges.Add(new BehaviorStrongDependency(descriptor.Type, survivors[provider].Type, dependency.DeclaringType, dependency.FieldName));
+            }
+            foreach (var dependency in descriptor.ExternalDependencies)
+                if (dependency.Source == DependencySource.Resource && !dependency.IsOptional &&
+                    (resources is null || !resources.TryGetValue(dependency.DependencyType, out var value) || value is null))
+                    staticIssues.Add(new BehaviorAssemblyIssue(descriptor.Type, BehaviorIssueKind.MissingResource, "ResourceValidation",
+                        dependency.DeclaringType, dependency.FieldName, dependency.DependencyType,
+                        Error: new BehaviorInjectionException(descriptor.Type, dependency.DeclaringType, dependency.FieldName,
+                            dependency.Source, dependency.DependencyType, "ResourceValidation", components.Select(x => x.Type),
+                            new InvalidOperationException("Required resource is missing or null."))));
+        }
+        var report = new BehaviorResolutionReport(components.Select(x => x.Type), implementationReports, contracts, problems, staticIssues, strongEdges);
         return new BehaviorResolutionPlan(survivors, sparse, unique, lists, report);
     }
 
@@ -112,7 +135,7 @@ internal static class BehaviorPlanCompiler {
         foreach (var dependency in descriptor.BehaviorDependencies)
             yield return new BehaviorDependencyReport(dependency.DeclaringType, dependency.FieldName,
                 dependency.InterfaceType.Type, DependencySource.Behavior,
-                dependency.Cardinality == DependencyCardinality.Optional, dependency.Cardinality);
+                dependency.Cardinality == DependencyCardinality.Optional, dependency.Cardinality, dependency.RequireAll);
         foreach (var dependency in descriptor.ExternalDependencies)
             yield return new BehaviorDependencyReport(dependency.DeclaringType, dependency.FieldName,
                 dependency.DependencyType, dependency.Source, dependency.IsOptional);

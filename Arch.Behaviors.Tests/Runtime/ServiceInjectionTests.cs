@@ -33,16 +33,16 @@ public class ServiceInjectionTests {
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Required_service_missing_fails_graph_construction(bool supplyProvider) {
+    public void Required_service_missing_makes_its_consumer_unavailable(bool supplyProvider) {
         using var provider = new ServiceCollection().BuildServiceProvider();
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [ServiceConsumerBehavior.Descriptor],
             initialPoolSize: 1, services: supplyProvider ? provider : null);
         var entity = world.Create(new ServiceComponent());
 
-        Action borrow = () => { using var lease = runtime.Borrow(entity); };
-
-        borrow.Should().Throw<InvalidOperationException>().WithMessage("*IServiceStamp*");
+        using var lease = runtime.Borrow(entity);
+        lease.GetBehaviorStatus<IServiceConsumer>().Should().Be(BehaviorAvailability.Unavailable);
+        lease.Report.Issues.Should().Contain(x => x.DependencyType == typeof(IServiceStamp) && x.Kind == BehaviorIssueKind.ExternalDependency);
     }
 
     [Theory]
@@ -69,9 +69,9 @@ public class ServiceInjectionTests {
             services: provider);
         var entity = world.Create(new ServiceComponent());
 
-        Action borrow = () => { using var lease = runtime.Borrow(entity); };
-
-        borrow.Should().Throw<BehaviorConstructionException>().Which.InnerException!.InnerException.Should().BeSameAs(failure);
+        using var lease = runtime.Borrow(entity);
+        lease.GetBehavior<IOptionalServiceConsumer>().Service.Should().BeNull();
+        lease.Report.Issues.Should().OnlyContain(x => x.Kind == BehaviorIssueKind.ExternalDependency && x.Error!.InnerException == failure);
     }
 
     [Fact]
@@ -130,9 +130,9 @@ public class ServiceInjectionTests {
         var runtime = new BehaviorRuntime(world, descriptors: [ServiceConsumerBehavior.Descriptor], services: provider);
         var entity = world.Create(new ServiceComponent());
 
-        Action borrow = () => { using var lease = runtime.Borrow(entity); };
-
-        borrow.Should().Throw<InvalidOperationException>().WithMessage("*root provider*");
+        using var lease = runtime.Borrow(entity);
+        lease.GetBehaviorStatus<IServiceConsumer>().Should().Be(BehaviorAvailability.Unavailable);
+        lease.Report.Issues.Should().Contain(x => x.Error != null && x.Error.Message.Contains("root provider"));
     }
 
     [Theory]

@@ -1,5 +1,7 @@
 # 完整 DI 策略实施计划
 
+> 本文记录 alpha4 的严格装配实现及历史验收。当前 alpha5 采用 [局部失败与显式恢复设计](di-redesign.zh-CN.md)，迁移见 [di-migration.zh-CN.md](di-migration.zh-CN.md)。
+
 日期：2026-10-16。起点：98b6a3d。
 用户已选择“规划后直接开始实现”。范围覆盖 di-strategy.zh-CN.md 的完整目标，不以首阶段完成替代全部策略落地。分阶段提交，每阶段记录实际证据。
 

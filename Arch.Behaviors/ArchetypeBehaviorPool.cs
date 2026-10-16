@@ -18,23 +18,18 @@ public class ArchetypeBehaviorPool {
         Buffer = new Queue<BehaviorGraph>();
         Descriptors = runtime.FrozenDescriptors;
 
-        if (!plan.Report.CanInstantiate)
-            throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
-        runtime.ValidateResourceRequirements(plan);
+        Plan = plan;
         Sparse = plan.Sparse;
         SparseList = plan.SparseList;
         SparseUnique = plan.SparseUnique;
         SurvivingDescriptors = plan.Survivors;
-        foreach (var contract in plan.Report.Contracts)
-            if (contract.Status == BehaviorResolutionStatus.Ambiguous) {
-                var contractId = Descriptors.SelectMany(x => x.Contracts).First(x => x.Type == contract.ContractType).Id;
-                Runtime.RaiseResolutionAmbiguity(this, Signature, contractId);
-            }
+
 
 
     }
 
-    internal BehaviorResolutionReport Report { get; }
+    internal BehaviorResolutionPlan Plan { get; }
+    public BehaviorResolutionReport Report { get; }
     public BehaviorRuntime Runtime { get; }
     public World World { get; }
     public Signature Signature { get; }
@@ -48,7 +43,7 @@ public class ArchetypeBehaviorPool {
 
     /// <summary>
     /// Surviving (non-dropped) impls in dense order. <see cref="BehaviorGraph"/> instantiates exactly
-    /// these — never dropped impls — so the generated <c>InjectDependencies</c> bodies of dropped impls never
+    /// these — never dropped impls — so the generated <c>ConnectBehaviors</c> bodies of dropped impls never
     /// run. Indices stored in <see cref="Sparse"/>/<see cref="SparseList"/> refer to slots in this
     /// array, not in <see cref="Descriptors"/>.
     /// </summary>
@@ -56,13 +51,21 @@ public class ArchetypeBehaviorPool {
 
 
     internal List<BehaviorGraph> Graphs { get; } = new();
-    internal bool RequiresAsyncPreparation => SurvivingDescriptors.Any(x =>
+    internal bool RequiresAsyncPreparation => SurvivingDescriptors.Where((_, i) => !Plan.StaticUnavailable[i]).Any(x =>
         typeof(IAsyncDisposable).IsAssignableFrom(x.Type) && !typeof(IDisposable).IsAssignableFrom(x.Type));
+
+    public IReadOnlyList<BehaviorAssemblyReport> AssemblyReports => Array.AsReadOnly(Graphs.Select(x => x.Report).ToArray());
+
+    internal bool HasReadyGraph(int contractId) {
+        foreach (var graph in Graphs)
+            if (graph.GetBehaviorStatus(contractId) == BehaviorAvailability.Ready) return true;
+        return false;
+    }
 
     public int AvailableCount => Buffer.Count;
     public BehaviorLease Rent() => Runtime.Rent(this);
 
-    public bool HasUniqueBehavior(int contractId) {
+    public bool HasUniqueCandidate(int contractId) {
         return (uint)contractId < (uint)SparseUnique.Length && SparseUnique[contractId];
     }
 }

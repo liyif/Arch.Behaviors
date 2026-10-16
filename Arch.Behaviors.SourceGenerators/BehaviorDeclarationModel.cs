@@ -35,7 +35,7 @@ internal sealed record BehaviorDeclarationModel {
 
     /// <summary>
     /// True if this impl resides in the same assembly as <c>BehaviorBase</c>. When true, the emitted
-    /// <c>BindComponents</c>/<c>InjectDependencies</c> overrides are <c>protected internal override</c> (matching
+    /// <c>BindComponents</c>/<c>ConnectBehaviors</c> overrides are <c>protected internal override</c> (matching
     /// <c>BehaviorBase.BindComponents</c>'s <c>protected internal abstract</c> accessibility); otherwise
     /// <c>protected override</c>, since <c>internal</c> would be unreachable from a foreign assembly.
     /// </summary>
@@ -50,7 +50,8 @@ internal readonly record struct BehaviorInjectionFieldModel(
     string FieldName,
     string ContractTypeName,
     DependencyCardinalityModel Cardinality,
-    bool IsArray);   // Many + array target → needs .ToArray() at the assignment site
+    bool IsArray,
+    bool RequireAll);   // Many + array target → needs .ToArray() at the assignment site
 
 /// <summary>A resource or service field assigned once during graph construction.</summary>
 internal readonly record struct ExternalInjectionFieldModel(

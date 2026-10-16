@@ -18,6 +18,8 @@ public class BehaviorDiagnosticTests {
     [InlineData("[FromService] readonly object x;", "ARCHBEHAVIOR008")]
     [InlineData("[FromResource] const string x = \"a\";", "ARCHBEHAVIOR008")]
     [InlineData("[FromService, FromResource] object x;", "ARCHBEHAVIOR009")]
+    [InlineData("[FromBehavior(RequireAll = true)] IProbe x;", "ARCHBEHAVIOR015")]
+    [InlineData("[FromBehavior(RequireAll = true)] IProbe? x;", "ARCHBEHAVIOR015")]
     [InlineData("[FromBehavior] IBehavior x;", "ARCHBEHAVIOR006")]
     [InlineData("[FromBehavior] Probe x;", "ARCHBEHAVIOR006")]
     [InlineData("[FromBehavior] System.Collections.Generic.IReadOnlyList<IProbe?> x;", "ARCHBEHAVIOR006")]
@@ -61,9 +63,10 @@ public class BehaviorDiagnosticTests {
     [InlineData("wrong-property")]
     [InlineData("private-constructor")]
     [InlineData("sealed-method")]
+    [InlineData("sealed-external")]
     public void Incompatible_templates_in_an_emitted_foreign_assembly_are_rejected(string defect) {
         var attribute = defect == "missing" ? "" : "[BehaviorTemplateMetadata(" +
-            (defect == "old-schema" ? "0" : "1") + ", " +
+            (defect == "old-schema" ? "1" : "2") + ", " +
             (defect == "null-conditions" ? "null" : "new System.Type[0]") + ", new System.Type[0], false, 0)]";
         var propertyType = defect == "wrong-property" ? "int" : "BehaviorTemplateDescriptor";
         var constructorAccess = defect == "private-constructor" ? "private" : "protected";
@@ -74,7 +77,7 @@ public class BehaviorDiagnosticTests {
             constructorAccess + " ForeignBase(BehaviorBindingContext ctx) : base(ctx) {} " +
             "public static " + propertyType + " Template => default; " +
             "protected " + methodSeal + "override void BindComponents(ref Chunk chunk) {} " +
-            "protected override void InjectDependencies(BehaviorGraph graph) {} }";
+            "protected " + (defect == "sealed-external" ? "sealed " : "") + "override void ResolveExternalDependencies() {} protected override void ConnectBehaviors(BehaviorGraph graph) {} }";
         var compilation = CSharpCompilation.Create("ForeignTemplates_" + defect.Replace('-', '_'),
             [CSharpSyntaxTree.ParseText(foreignSource)], References(), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         using var stream = new MemoryStream();

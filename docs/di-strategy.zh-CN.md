@@ -1,7 +1,11 @@
 # Arch.Behaviors 完整 DI 策略
 
+> 本文记录 alpha4 的严格装配实现及历史验收。当前 alpha5 采用 [局部失败与显式恢复设计](di-redesign.zh-CN.md)，迁移见 [di-migration.zh-CN.md](di-migration.zh-CN.md)。
+
 日期：2026-10-16。设计基线：d293f27。
 状态：P1–P6 已实施，最终包与验收按实施计划记录。本文件保留设计基线的对比；其中 d293f27/66项测试属于历史状态。迁移和验收映射见 di-migration.zh-CN.md，实际证据见 di-implementation-plan.zh-CN.md。
+
+> 后续重新设计见 [稳定解析、局部失败与显式恢复](di-redesign.zh-CN.md)。该文件对应 alpha5 的重新设计；本文件及已有验收描述 alpha4 严格装配实现。
 
 ## 1. 核心决策
 

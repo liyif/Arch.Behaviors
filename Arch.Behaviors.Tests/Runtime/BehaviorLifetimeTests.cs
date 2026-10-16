@@ -11,23 +11,25 @@ namespace Arch.Behaviors.Tests.Runtime;
 
 public class BehaviorLifetimeTests {
     [Fact]
-    public void Injection_failure_cleans_all_owned_behaviors_in_reverse_order_and_preserves_both_errors() {
+    public void Injection_failure_cleans_only_unavailable_owned_behaviors_and_preserves_both_errors() {
         using var world = World.Create();
         var trace = new LifetimeTrace { ThrowCleanup = true };
-        var runtime = new BehaviorRuntime(world, descriptors: [First(trace), Second(trace)]);
+        var runtime = new BehaviorRuntime(world, descriptors: [First(trace), Second(trace)], initialPoolSize: 1);
         var e = world.Create();
-        Action borrow = () => { using var lease = runtime.Borrow(e); };
-        var error = borrow.Should().Throw<AggregateException>().Which.Flatten();
-        error.InnerExceptions.Should().Contain(x => x is BehaviorConstructionException)
-            .And.Contain(x => x.Message == "cleanup failed");
-        trace.Cleanup.Should().Equal("second", "first");
+        using (var lease = runtime.Borrow(e)) {
+            lease.GetBehavior<ILifetimeFirst>().Should().NotBeNull();
+            lease.GetBehaviorStatus<ILifetimeSecond>().Should().Be(BehaviorAvailability.Unavailable);
+            lease.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.ExternalDependency)
+                .And.Contain(x => x.Kind == BehaviorIssueKind.Cleanup && x.Error!.Message == "cleanup failed");
+        }
+        trace.Cleanup.Should().Equal("second");
         runtime.ActiveLeaseCount.Should().Be(0);
         runtime.Dispose();
-        trace.Cleanup.Should().HaveCount(2);
+        trace.Cleanup.Should().Equal("second", "first");
     }
 
     [Fact]
-    public void Failed_prewarm_rolls_back_prior_graphs_and_allows_a_fresh_retry() {
+    public void A_local_prewarm_failure_does_not_rollback_prior_graphs_or_retry_implicitly() {
         using var world = World.Create();
         var trace = new LifetimeTrace();
         var original = First(trace);
@@ -36,12 +38,12 @@ public class BehaviorLifetimeTests {
         using var runtime = new BehaviorRuntime(world, descriptors: [descriptor], initialPoolSize: 3);
         var e = world.Create();
         var archetype = world.GetEntityData(e).Archetype;
-        Action prepare = () => runtime.GetPool(archetype);
-        prepare.Should().Throw<BehaviorConstructionException>();
-        trace.Cleanup.Should().Equal("first");
-        runtime.Prepare(archetype, 2);
-        runtime.GetPool(archetype).AvailableCount.Should().Be(2);
-        attempt.Should().Be(4);
+        var pool = runtime.GetPool(archetype);
+        pool.AssemblyReports.Select(x => x.Health).Should().Equal(BehaviorHealth.Complete, BehaviorHealth.Degraded, BehaviorHealth.Complete);
+        trace.Cleanup.Should().BeEmpty();
+        runtime.Prepare(archetype, 2).CreatedCount.Should().Be(0);
+        pool.AvailableCount.Should().Be(3);
+        attempt.Should().Be(3);
     }
 
     [Fact]
@@ -94,8 +96,10 @@ public class BehaviorLifetimeTests {
         var runtime = new BehaviorRuntime(world, descriptors: [descriptor], initialPoolSize: 1);
         var e = world.Create();
         var first = runtime.Borrow(e);
-        Action second = () => { using var lease = runtime.Borrow(e); };
-        second.Should().Throw<BehaviorConstructionException>().WithMessage("*already*graph*");
+        using (var second = runtime.Borrow(e)) {
+            second.GetBehaviorStatus<ILifetimeFirst>().Should().Be(BehaviorAvailability.Unavailable);
+            second.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.Construction && x.Error!.Message.Contains("already"));
+        }
         trace.Cleanup.Should().BeEmpty();
         first.GetBehavior<ILifetimeFirst>().Should().BeSameAs(shared);
         first.Dispose();
@@ -110,10 +114,12 @@ public class BehaviorLifetimeTests {
         var wrong = Second(trace);
         BehaviorBase? rejected = null;
         var descriptor = First(trace) with { Factory = binding => rejected = wrong.Factory(binding) };
-        using var runtime = new BehaviorRuntime(world, descriptors: [descriptor]);
+        using var runtime = new BehaviorRuntime(world, descriptors: [descriptor], initialPoolSize: 1);
         var e = world.Create();
-        Action borrow = () => { using var lease = runtime.Borrow(e); };
-        borrow.Should().Throw<BehaviorConstructionException>().WithMessage("*declared concrete type*");
+        using (var lease = runtime.Borrow(e)) {
+            lease.GetBehaviorStatus<ILifetimeFirst>().Should().Be(BehaviorAvailability.Unavailable);
+            lease.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.Construction && x.Error!.Message.Contains("declared concrete type"));
+        }
         rejected.Should().NotBeNull();
         trace.Cleanup.Should().BeEmpty();
         ((IDisposable)rejected!).Dispose(); // remains the factory's responsibility
@@ -121,15 +127,17 @@ public class BehaviorLifetimeTests {
     }
 
     [Fact]
-    public void Reentrant_factory_is_rejected_before_pool_publication() {
+    public void Reentrant_factory_is_quarantined_without_reentrant_mutation() {
         using var world = World.Create();
         var e = world.Create();
         BehaviorRuntime runtime = null!;
         var original = First(new LifetimeTrace());
         var descriptor = original with { Factory = binding => { runtime.Prepare(world.GetEntityData(e).Archetype, 0); return original.Factory(binding); } };
         runtime = new BehaviorRuntime(world, descriptors: [descriptor]);
-        Action borrow = () => { using var lease = runtime.Borrow(e); };
-        borrow.Should().Throw<BehaviorConstructionException>().WithMessage("*reenter*");
+        using (var lease = runtime.Borrow(e)) {
+            lease.GetBehaviorStatus<ILifetimeFirst>().Should().Be(BehaviorAvailability.Unavailable);
+            lease.Report.Issues.Should().Contain(x => x.Error != null && x.Error.Message.Contains("reenter"));
+        }
         runtime.ActiveLeaseCount.Should().Be(0);
         runtime.Dispose();
     }
@@ -189,7 +197,7 @@ public class BehaviorLifetimeTests {
     }
 
     [Fact]
-    public async Task Failed_async_preparation_awaits_cleanup_and_keeps_the_runtime_guarded() {
+    public async Task Degraded_async_preparation_awaits_failed_node_cleanup_and_keeps_the_runtime_guarded() {
         using var world = World.Create();
         var trace = new LifetimeTrace { CleanupRelease = new(TaskCreationOptions.RunContinuationsAsynchronously) };
         var runtime = new BehaviorRuntime(world, descriptors: [Async(trace)]); // required gate missing
@@ -201,8 +209,8 @@ public class BehaviorLifetimeTests {
         Action borrow = () => { using var lease = runtime.Borrow(e); };
         borrow.Should().Throw<InvalidOperationException>().WithMessage("*reenter*");
         trace.CleanupRelease.SetResult();
-        Func<Task> prepare = () => pending;
-        await prepare.Should().ThrowAsync<BehaviorConstructionException>();
+        var report = await pending;
+        report.Graphs.Should().ContainSingle().Which.Health.Should().Be(BehaviorHealth.Degraded);
         trace.Cleanup.Should().Equal("async");
         runtime.ActiveLeaseCount.Should().Be(0);
         await runtime.DisposeAsync();
@@ -245,19 +253,19 @@ public class BehaviorLifetimeTests {
     }
 
     [Fact]
-    public void Failed_prepare_on_existing_pool_preserves_previously_available_graphs() {
+    public void Canceled_prepare_on_existing_pool_preserves_previously_available_graphs() {
         using var world = World.Create();
         var trace = new LifetimeTrace();
         var original = First(trace);
         var calls = 0;
         using var runtime = new BehaviorRuntime(world, descriptors: [original with { Factory = b =>
-            ++calls == 3 ? throw new InvalidOperationException("batch failed") : original.Factory(b) }], initialPoolSize: 0);
+            ++calls == 3 ? throw new OperationCanceledException("batch canceled") : original.Factory(b) }], initialPoolSize: 0);
         var e = world.Create();
         var archetype = world.GetEntityData(e).Archetype;
         runtime.Prepare(archetype, 1);
         var pool = runtime.GetPool(archetype);
         Action prepare = () => runtime.Prepare(archetype, 3);
-        prepare.Should().Throw<BehaviorConstructionException>();
+        prepare.Should().Throw<OperationCanceledException>();
         pool.AvailableCount.Should().Be(1);
         trace.Cleanup.Should().Equal("first");
         using var lease = runtime.Borrow(e);
@@ -265,7 +273,7 @@ public class BehaviorLifetimeTests {
     }
 
     [Fact]
-    public async Task Failed_async_batch_cleans_previously_prepared_graphs_too() {
+    public async Task Canceled_async_batch_cleans_previously_prepared_graphs_too() {
         using var world = World.Create();
         var trace = new LifetimeTrace();
         var provider = new FailingSecondGateProvider();
@@ -273,7 +281,7 @@ public class BehaviorLifetimeTests {
         var e = world.Create();
         var archetype = world.GetEntityData(e).Archetype;
         Func<Task> prepare = () => runtime.PrepareAsync(archetype, 2).AsTask();
-        await prepare.Should().ThrowAsync<BehaviorConstructionException>();
+        await prepare.Should().ThrowAsync<OperationCanceledException>();
         trace.Cleanup.Should().Equal("async", "async");
         runtime.GetPool(archetype).AvailableCount.Should().Be(0);
         await runtime.DisposeAsync();
@@ -306,8 +314,10 @@ public class BehaviorLifetimeTests {
             return original.Factory(binding);
         } }]);
         var e = world.Create();
-        Action borrow = () => { using var lease = runtime.Borrow(e); };
-        borrow.Should().Throw<BehaviorConstructionException>();
+        using (var lease = runtime.Borrow(e)) {
+            lease.GetBehaviorStatus<ILifetimeFirst>().Should().Be(BehaviorAvailability.Unavailable);
+            lease.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.Construction && x.Error!.InnerException is InvalidOperationException);
+        }
         runtime.ActiveLeaseCount.Should().Be(0);
     }
 
@@ -369,5 +379,5 @@ internal sealed partial class LifetimeDualBehavior : BehaviorBase, ILifetimeDual
 }
 internal sealed class FailingSecondGateProvider : IServiceProvider {
     private int _calls;
-    public object? GetService(Type type) => ++_calls == 2 ? throw new InvalidOperationException("service factory failed") : new LifetimeGate();
+    public object? GetService(Type type) => ++_calls == 2 ? throw new OperationCanceledException("service factory canceled") : new LifetimeGate();
 }

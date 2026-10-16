@@ -15,7 +15,7 @@ namespace Arch.Behaviors;
 /// </para>
 /// </summary>
 public sealed record BehaviorDescriptor {
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = 5;
 
     /// <summary>Generated metadata schema. Zero denotes a legacy descriptor that must be rebuilt.</summary>
     public int SchemaVersion;

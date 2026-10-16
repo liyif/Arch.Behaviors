@@ -46,21 +46,24 @@ public class StrictResolutionTests {
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Ambiguous_single_dependencies_invalidate_plan_before_any_service_resolution(bool optional) {
+    public void Ambiguous_dependencies_block_One_locally_and_degrade_Optional(bool optional) {
         using var world = World.Create();
         var provider = new CountingProvider();
         var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor,
             SecondAmbiguousBehavior.Descriptor, optional ? StrictOptionalBehavior.Descriptor : StrictOneBehavior.Descriptor], services: provider);
         var e = world.Create(new ComponentA());
         var report = runtime.Explain(world.GetEntityData(e).Archetype);
-        report.CanInstantiate.Should().BeFalse();
+        report.CanInstantiate.Should().BeTrue();
         var problem = report.Problems.Should().ContainSingle().Which;
         problem.ContractType.Should().Be(typeof(IAmbiguousBehavior));
         problem.FieldName.Should().Be("_dependency");
         problem.Candidates.Should().HaveCount(2);
-        Action create = () => runtime.GetPool(world.GetEntityData(e).Archetype);
-        create.Should().Throw<InvalidOperationException>().WithMessage("*_dependency*");
-        provider.Calls.Should().Be(0);
+        runtime.Prepare(world.GetEntityData(e).Archetype, 1);
+        using var lease = runtime.Borrow(e);
+        lease.GetBehaviorStatus<IStrictConsumer>().Should().Be(optional ? BehaviorAvailability.Ready : BehaviorAvailability.Unavailable);
+        if (optional) lease.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.OptionalDependency && x.FieldName == "_dependency");
+        else report.StaticIssues.Should().ContainSingle().Which.Kind.Should().Be(BehaviorIssueKind.AmbiguousDependency);
+        provider.Calls.Should().Be(optional ? 1 : 0);
     }
 
     [Fact]
@@ -76,24 +79,25 @@ public class StrictResolutionTests {
         unique!.V.Should().Be(8);
         lease.HasUniqueBehavior<IComponentValue>().Should().BeTrue();
         Exception? error = null;
-        try { lease.TryGetBehavior<IAmbiguousBehavior>(out _); } catch (Exception e1) { error = e1; }
-        error.Should().BeOfType<BehaviorQueryException>().Which.Message.Should().Contain("ambiguous");
+        lease.TryGetBehavior<IAmbiguousBehavior>(out _).Should().BeFalse();
+        try { lease.GetBehavior<IAmbiguousBehavior>(); } catch (Exception e1) { error = e1; }
+        error.Should().BeOfType<BehaviorQueryException>().Which.Availability.Should().Be(BehaviorAvailability.Ambiguous);
         error = null;
         try { lease.GetBehavior<IUnprovidedBehavior>(); } catch (Exception e1) { error = e1; }
         error.Should().BeOfType<BehaviorQueryException>().Which.Message.Should().Contain("No behavior");
     }
 
     [Fact]
-    public void ForEach_preflight_finds_later_ambiguity_before_earlier_unique_callbacks() {
+    public void ForEach_keeps_earlier_unique_callbacks_when_a_later_archetype_is_ambiguous() {
         using var world = World.Create();
         world.Create(new ComponentA());
         world.Create(new ComponentA(), new ComponentB());
         var second = SecondAmbiguousBehavior.Descriptor with { RequiredComponents = [RegisteredType.FromComponent<ComponentB>()] };
         var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor, second]);
         var calls = 0;
-        Action visit = () => runtime.ForEach<IAmbiguousBehavior>(_ => calls++);
-        visit.Should().Throw<InvalidOperationException>();
-        calls.Should().Be(0);
+        var report = runtime.ForEach<IAmbiguousBehavior>(_ => calls++);
+        calls.Should().Be(1);
+        report.SkippedArchetypes.Should().ContainSingle().Which.Reason.Should().Be(BehaviorBorrowFailure.Ambiguous);
     }
 
     [Fact]
@@ -122,7 +126,7 @@ public class StrictResolutionTests {
         var report = runtime.Explain(world.GetEntityData(e).Archetype);
         report.Implementations.Should().OnlyContain(i => i.IsApplicable);
         report.Problems.Should().HaveCount(2);
-        report.CanInstantiate.Should().BeFalse();
+        report.CanInstantiate.Should().BeTrue();
     }
 
     [Fact]

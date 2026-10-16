@@ -22,12 +22,12 @@ public class BehaviorResolutionRegressionTests {
         var contractId = BehaviorContract<IAmbiguousBehavior>.Id;
 
         lease.HasUniqueBehavior(contractId).Should().BeFalse();
-        pool.HasUniqueBehavior(contractId).Should().BeFalse();
+        pool.HasUniqueCandidate(contractId).Should().BeFalse();
         lease.GetBehaviors<IAmbiguousBehavior>().Should().HaveCount(2);
     }
 
     [Fact]
-    public void ForEach_rejects_tied_candidates_before_callbacks() {
+    public void ForEach_reports_tied_candidates_without_callbacks() {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [
             FirstAmbiguousBehavior.Descriptor,
@@ -36,8 +36,8 @@ public class BehaviorResolutionRegressionTests {
         world.Create(new ComponentA { V = 1 });
         var visits = 0;
 
-        Action visit = () => runtime.ForEach<IAmbiguousBehavior>(_ => visits++);
-        visit.Should().Throw<InvalidOperationException>().WithMessage("*ambiguous*");
+        var report = runtime.ForEach<IAmbiguousBehavior>(_ => visits++);
+        report.SkippedArchetypes.Should().ContainSingle().Which.Reason.Should().Be(BehaviorBorrowFailure.Ambiguous);
 
         visits.Should().Be(0);
     }
@@ -70,7 +70,7 @@ public class BehaviorResolutionRegressionTests {
         using var lease = runtime.Borrow(entity);
         var graph = lease.GetBehavior<IComponentValue>().Binding.Graph;
 
-        pool.HasUniqueBehavior(contractId).Should().BeFalse();
+        pool.HasUniqueCandidate(contractId).Should().BeFalse();
         lease.HasUniqueBehavior(contractId).Should().BeFalse();
         lease.GetBehaviors(contractId).Should().BeEmpty();
         graph.TryGetBehavior(contractId).Should().BeNull();

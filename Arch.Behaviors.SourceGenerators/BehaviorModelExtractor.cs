@@ -76,8 +76,13 @@ internal static class BehaviorModelExtractor {
             }
             else if (HasAttribute(field, known.FromBehaviorAttribute)) {
                 var loc = SourceLocationModel.From(field.Locations.FirstOrDefault() ?? Location.None);
-                if (TryResolveBehaviorInjection(field.Type, known, out var contractTypeName, out var cardinality, out var isArray))
-                    behaviorInjections.Add(new BehaviorInjectionFieldModel("@" + field.Name, contractTypeName, cardinality, isArray));
+                if (TryResolveBehaviorInjection(field.Type, known, out var contractTypeName, out var cardinality, out var isArray)) {
+                    var attribute = field.GetAttributes().First(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, known.FromBehaviorAttribute));
+                    var requireAll = attribute.NamedArguments.Any(a => a.Key == "RequireAll" && a.Value.Value is true);
+                    if (requireAll && cardinality != DependencyCardinalityModel.Many)
+                        diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InvalidRequireAll.Id, loc, field.Name));
+                    behaviorInjections.Add(new BehaviorInjectionFieldModel("@" + field.Name, contractTypeName, cardinality, isArray, requireAll));
+                }
                 else
                     diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InjectionTargetNotBehavior.Id, loc, field.Name));
             }
@@ -110,7 +115,7 @@ internal static class BehaviorModelExtractor {
         // --- [BehaviorPriority(n)] independent attribute ---
         var priority = ReadPriority(type, known.BehaviorPriorityAttribute) ?? inheritedPriority;
 
-        // BehaviorBase.BindComponents/InjectDependencies are 'protected internal abstract'. An impl in the same assembly as
+        // BehaviorBase.BindComponents/ConnectBehaviors are 'protected internal abstract'. An impl in the same assembly as
         // BehaviorBase must override with 'protected internal' to match; an impl in a foreign assembly
         // cannot reach 'internal' and must use 'protected' alone. The generator picks based on the
         // containing-assembly comparison so the emitted source compiles in both scenarios.
@@ -197,8 +202,9 @@ internal static class BehaviorModelExtractor {
                     && parent.InstanceConstructors.Any(c => AccessibleFromDerived(c) && c.Parameters.Length == 1 && c.Parameters[0].RefKind == RefKind.None
                         && c.Parameters[0].Type.ToDisplayString() == "Arch.Behaviors.BehaviorBindingContext")
                     && parent.GetMembers("BindComponents").OfType<IMethodSymbol>().Any(m => CompatibleTemplateMethod(m, "Arch.Core.Chunk", RefKind.Ref))
-                    && parent.GetMembers("InjectDependencies").OfType<IMethodSymbol>().Any(m => CompatibleTemplateMethod(m, "Arch.Behaviors.BehaviorGraph", RefKind.None));
-                if (args.Length != 5 || args[0].Value is not 1 || !hasMethods || args[1].IsNull || args[2].IsNull) {
+                    && parent.GetMembers("ResolveExternalDependencies").OfType<IMethodSymbol>().Any(m => m.IsOverride && !m.IsAbstract && !m.IsSealed && AccessibleFromDerived(m) && m.Parameters.Length == 0 && m.ReturnsVoid)
+                    && parent.GetMembers("ConnectBehaviors").OfType<IMethodSymbol>().Any(m => CompatibleTemplateMethod(m, "Arch.Behaviors.BehaviorGraph", RefKind.None));
+                if (args.Length != 5 || args[0].Value is not 2 || !hasMethods || args[1].IsNull || args[2].IsNull) {
                     diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InvalidTemplateBase.Id, location, type.Name));
                     break;
                 }

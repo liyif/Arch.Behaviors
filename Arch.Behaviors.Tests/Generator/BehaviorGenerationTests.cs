@@ -111,8 +111,9 @@ public class BehaviorGenerationTests {
             resources: new Dictionary<Type, object>(),
             descriptors: [ResourceInjectedBehavior.Descriptor]);
         var entity = world.Create(new ResourceTestComponent());
-        Action borrow = () => { using var lease = runtime.Borrow(entity); };
-        borrow.Should().Throw<BehaviorInjectionException>().WithMessage("*ResourceValidation*TestResource*");
+        using var lease = runtime.Borrow(entity);
+        lease.GetBehaviorStatus<IResourceInjectionShape>().Should().Be(BehaviorAvailability.Unavailable);
+        lease.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.MissingResource && x.DependencyType == typeof(TestResource));
     }
 
     // ── [FromBehavior] Many / IReadOnlyList<T>? — spec-gap pin (the ? on a collection is silently

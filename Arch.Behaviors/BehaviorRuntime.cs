@@ -45,12 +45,26 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
     public event BehaviorPoolExhaustedHandler? PoolExhausted;
     public event BehaviorAmbiguityHandler? ResolutionAmbiguity;
 
-    internal void RaisePoolExhausted(ArchetypeBehaviorPool pool) {
-        PoolExhausted?.Invoke(pool);
-    }
+    public IReadOnlyList<Exception> LastNotificationErrors { get; private set; } = Array.Empty<Exception>();
+    public event Action<ArchetypeBehaviorPool>? AssemblyCompleted;
 
-    internal void RaiseResolutionAmbiguity(ArchetypeBehaviorPool pool, Signature signature, int interfaceId) {
-        ResolutionAmbiguity?.Invoke(pool, signature, interfaceId);
+    private IReadOnlyList<Exception> NotifyPool(ArchetypeBehaviorPool pool, bool exhausted = false, bool createdPool = false) {
+        var errors = new List<Exception>();
+        void Observe(Action action) {
+            try { action(); }
+            catch (Exception error) when (BehaviorGraph.IsLocalFailure(error)) { errors.Add(error); }
+        }
+        if (exhausted && PoolExhausted is { } exhaustedHandlers)
+            foreach (BehaviorPoolExhaustedHandler handler in exhaustedHandlers.GetInvocationList()) Observe(() => handler(pool));
+        if (createdPool && ResolutionAmbiguity is { } ambiguityHandlers)
+            foreach (var contract in pool.Report.Contracts.Where(x => x.Status == BehaviorResolutionStatus.Ambiguous)) {
+                var id = FrozenDescriptors.SelectMany(x => x.Contracts).First(x => x.Type == contract.ContractType).Id;
+                foreach (BehaviorAmbiguityHandler handler in ambiguityHandlers.GetInvocationList()) Observe(() => handler(pool, pool.Signature, id));
+            }
+        if (AssemblyCompleted is { } completedHandlers)
+            foreach (Action<ArchetypeBehaviorPool> handler in completedHandlers.GetInvocationList()) Observe(() => handler(pool));
+        LastNotificationErrors = Array.AsReadOnly(errors.ToArray());
+        return LastNotificationErrors;
     }
 
     /// <summary>Compiles a read-only report without constructing behavior or service instances.</summary>
@@ -64,7 +78,7 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
         var components = new FrozenRegisteredType[signature.Length];
         for (var i = 0; i < signature.Length; i++)
             components[i] = new FrozenRegisteredType(signature[i].Type, signature[i].Id);
-        var plan = BehaviorPlanCompiler.Compile(FrozenDescriptors, components);
+        var plan = BehaviorPlanCompiler.Compile(FrozenDescriptors, components, Resources);
         _plans.Add(archetype, plan);
         return plan;
     }
@@ -101,36 +115,30 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
             throw new ArgumentException("Entity is no longer alive in this world.", nameof(entity));
     }
 
-    public void ForEach<TContract>(Action<TContract> action) where TContract : IBehavior {
+    public BehaviorIterationReport ForEach<TContract>(Action<TContract> action) where TContract : IBehavior {
         EnsureAvailable();
         if (action is null) throw new ArgumentNullException(nameof(action));
-        var archetypes = World.Archetypes.AsSpan().ToArray();
-        var contractId = BehaviorContract<TContract>.Id;
-        foreach (var archetype in archetypes) {
+        var processed = 0;
+        var skips = new List<BehaviorIterationSkip>();
+        foreach (var archetype in World.Archetypes.AsSpan().ToArray()) {
             if (archetype.EntityCount == 0) continue;
-            var plan = GetResolutionPlan(archetype);
-            if ((uint)contractId >= (uint)plan.Sparse.Length || plan.Sparse[contractId] < 0) continue;
-            if (!plan.Report.CanInstantiate)
-                throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
-            ValidateResourceRequirements(plan);
-            if ((uint)contractId < (uint)plan.Sparse.Length && plan.Sparse[contractId] >= 0 && !plan.SparseUnique[contractId])
-                throw new BehaviorQueryException(contractId, BehaviorResolutionStatus.Ambiguous, plan.Report);
-        }
-        foreach (var archetype in archetypes) {
-            if (archetype.EntityCount == 0) continue;
-            var plan = GetResolutionPlan(archetype);
-            if ((uint)contractId >= (uint)plan.Sparse.Length || plan.Sparse[contractId] < 0) continue;
-            var pool = GetPool(archetype);
-            if (!pool.HasUniqueBehavior(BehaviorContract<TContract>.Id)) continue;
-            using var lease = pool.Rent();
-            for (var i = 0; i < archetype.ChunkCount; i++) {
-                lease.BindChunk(i);
-                ref var chunk = ref archetype.Chunks[i];
-                for (var j = 0; j < chunk.Count; j++) {
-                    lease.MoveToIndex(j);
-                    action(lease.GetBehavior<TContract>());
+            if (!TryBorrow<TContract>(archetype, out var lease, out var reason)) {
+                skips.Add(new BehaviorIterationSkip(archetype, reason));
+                continue;
+            }
+            using (lease) {
+                var behavior = lease.GetBehavior<TContract>();
+                for (var i = 0; i < archetype.ChunkCount; i++) {
+                    lease.BindChunk(i);
+                    ref var chunk = ref archetype.Chunks[i];
+                    for (var j = 0; j < chunk.Count; j++) {
+                        lease.MoveToIndex(j);
+                        action(behavior);
+                        processed++;
+                    }
                 }
             }
         }
+        return new BehaviorIterationReport(processed, skips);
     }
 }

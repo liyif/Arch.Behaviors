@@ -68,8 +68,12 @@ internal static class BehaviorDiagnostics {
 
     public static readonly DiagnosticDescriptor InvalidTemplateBase = new(
         "ARCHBEHAVIOR014", "Behavior base must be a compatible generated template",
-        "Behavior '{0}' has a base that is not an abstract [Behavior] template with compatible generated metadata/methods (schema 1); rebuild its assembly with the matching generator",
+        "Behavior '{0}' has a base that is not an abstract [Behavior] template with compatible generated metadata/methods (schema 2); rebuild its assembly with the matching generator",
         Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor InvalidRequireAll = new(
+        "ARCHBEHAVIOR015", "RequireAll needs a behavior collection",
+        "[FromBehavior(RequireAll = true)] field '{0}' must be a behavior collection", Category, DiagnosticSeverity.Error, true);
 
     public static DiagnosticDescriptor ById(string id) => id switch {
         "ARCHBEHAVIOR001" => NotPartial,
@@ -86,6 +90,7 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR012" => ReservedConstructor,
         "ARCHBEHAVIOR013" => ConflictingConditions,
         "ARCHBEHAVIOR014" => InvalidTemplateBase,
+        "ARCHBEHAVIOR015" => InvalidRequireAll,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
     };
 }

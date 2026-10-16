@@ -30,6 +30,10 @@ public ref struct BehaviorLease : IDisposable {
         return Graph;
     }
 
+    public BehaviorAssemblyReport Report => GetActiveGraph().Report;
+    public BehaviorAvailability GetBehaviorStatus(int contractId) => GetActiveGraph().GetBehaviorStatus(contractId);
+    public BehaviorAvailability GetBehaviorStatus<TContract>() where TContract : IBehavior => GetActiveGraph().GetBehaviorStatus<TContract>();
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool HasUniqueBehavior(int contractId) {
         return GetActiveGraph().HasUniqueBehavior(contractId);

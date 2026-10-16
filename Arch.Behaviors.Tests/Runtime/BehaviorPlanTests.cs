@@ -19,7 +19,7 @@ public class BehaviorPlanTests {
             throw new InvalidOperationException("must not be constructed by Explain");
         }).BuildServiceProvider();
         using var world = World.Create();
-        var runtime = new BehaviorRuntime(world, descriptors: [ServiceConsumerBehavior.Descriptor], services: provider);
+        var runtime = new BehaviorRuntime(world, descriptors: [ServiceConsumerBehavior.Descriptor], services: provider, initialPoolSize: 1);
         var entity = world.Create(new ServiceComponent { Value = 11 });
         var archetype = world.GetEntityData(entity).Archetype;
         var poolEvents = 0;
@@ -31,8 +31,9 @@ public class BehaviorPlanTests {
         factoryCalls.Should().Be(0);
         poolEvents.Should().Be(0);
         runtime.Explain(archetype).Should().BeSameAs(report);
-        Action borrow = () => { using var lease = runtime.Borrow(entity); };
-        borrow.Should().Throw<InvalidOperationException>().WithMessage("*must not be constructed by Explain*");
+        using var lease = runtime.Borrow(entity);
+        lease.GetBehaviorStatus<IServiceConsumer>().Should().Be(BehaviorAvailability.Unavailable);
+        lease.Report.Issues.Should().Contain(x => x.Error != null && x.Error.Message.Contains("must not be constructed by Explain"));
         factoryCalls.Should().Be(1);
     }
 

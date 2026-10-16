@@ -12,7 +12,7 @@ internal readonly record struct FrozenRegisteredType(Type Type, int Id, Func<IBe
 internal readonly record struct FrozenComponentDependency(
     FrozenRegisteredType ComponentType, string FieldName, Type DeclaringType);
 internal readonly record struct FrozenBehaviorDependency(
-    FrozenRegisteredType InterfaceType, DependencyCardinality Cardinality, string FieldName, Type DeclaringType);
+    FrozenRegisteredType InterfaceType, DependencyCardinality Cardinality, string FieldName, Type DeclaringType, bool RequireAll);
 internal readonly record struct FrozenExternalDependency(
     Type DependencyType, string FieldName, DependencySource Source, bool IsOptional, Type DeclaringType);
 
@@ -29,7 +29,7 @@ internal sealed class FrozenBehaviorDescriptor {
         ComponentDependencies = Array.AsReadOnly(declaration.ComponentDependencies.Select(x =>
             new FrozenComponentDependency(FrozenRegisteredType.From(x.ComponentType), x.FieldName, x.DeclaringType!)).ToArray());
         BehaviorDependencies = Array.AsReadOnly(declaration.BehaviorDependencies.Select(x =>
-            new FrozenBehaviorDependency(FrozenRegisteredType.From(x.InterfaceType), x.Cardinality, x.FieldName, x.DeclaringType!)).ToArray());
+            new FrozenBehaviorDependency(FrozenRegisteredType.From(x.InterfaceType), x.Cardinality, x.FieldName, x.DeclaringType!, x.RequireAll)).ToArray());
         ExternalDependencies = Array.AsReadOnly(declaration.ExternalDependencies.Select(x =>
             new FrozenExternalDependency(x.DependencyType, x.FieldName, x.Source, x.IsOptional, x.DeclaringType!)).ToArray());
     }
@@ -58,7 +58,7 @@ internal sealed class FrozenBehaviorDescriptor {
         }).ToArray()),
         BehaviorDependencies = Array.AsReadOnly(BehaviorDependencies.Select(x => new BehaviorDependency {
             InterfaceType = x.InterfaceType.Export(), FieldName = x.FieldName, DeclaringType = x.DeclaringType,
-            Cardinality = x.Cardinality
+            RequireAll = x.RequireAll, Cardinality = x.Cardinality
         }).ToArray()),
         ExternalDependencies = Array.AsReadOnly(ExternalDependencies.Select(x => new ExternalDependency {
             DependencyType = x.DependencyType, FieldName = x.FieldName, DeclaringType = x.DeclaringType,

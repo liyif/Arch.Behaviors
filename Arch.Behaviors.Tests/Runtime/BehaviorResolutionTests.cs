@@ -12,7 +12,7 @@ namespace Arch.Behaviors.Tests.Runtime;
 
 /// <summary>
 /// Per spec §"ArchetypeBehaviorPool.Build": assert pool resolution outcomes via the public
-/// <c>ArchetypeBehaviorPool.HasUniqueBehavior(int)</c> surface and the <c>ResolutionAmbiguity</c> event. Tests assert public consumer behavior rather than reading the internal
+/// <c>ArchetypeBehaviorPool.HasUniqueCandidate(int)</c> surface and the <c>ResolutionAmbiguity</c> event. Tests assert public consumer behavior rather than reading the internal
 /// <c>Sparse</c>/<c>SparseUnique</c>/<c>SparseList</c> tables directly. Real Arch World per test; explicit <c>descriptors:</c> subset when a test
 /// needs few impls.
 /// </summary>
@@ -29,9 +29,9 @@ public class BehaviorResolutionTests {
         var runtime = new BehaviorRuntime(world, descriptors: Array.Empty<BehaviorDescriptor>());
         var entity = world.Create();
         var pool = PoolFor(runtime, entity);
-        // No impls → Sparse is empty → HasUniqueBehavior(any) is false.
-        pool.HasUniqueBehavior(0).Should().BeFalse();
-        pool.HasUniqueBehavior(int.MaxValue).Should().BeFalse();
+        // No impls → Sparse is empty → HasUniqueCandidate(any) is false.
+        pool.HasUniqueCandidate(0).Should().BeFalse();
+        pool.HasUniqueCandidate(int.MaxValue).Should().BeFalse();
     }
 
     // ── RequiredComponents missing vs present ──────────────────────────────────────────────
@@ -42,7 +42,7 @@ public class BehaviorResolutionTests {
         var entity = world.Create(); // empty archetype — has neither ComponentB nor anything else.
         var pool = PoolFor(runtime, entity);
         var id = BehaviorContract<ITestBehaviorB>.Id;
-        pool.HasUniqueBehavior(id).Should().BeFalse();
+        pool.HasUniqueCandidate(id).Should().BeFalse();
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class BehaviorResolutionTests {
         var entity = world.Create(new ComponentA { V = 1 }, new ComponentB { V = 7 });
         var pool = PoolFor(runtime, entity);
         var id = BehaviorContract<ITestBehaviorB>.Id;
-        pool.HasUniqueBehavior(id).Should().BeTrue();
+        pool.HasUniqueCandidate(id).Should().BeTrue();
     }
 
     // ── ExcludedComponents present vs absent ─────────────────────────────────────────────────
@@ -65,14 +65,14 @@ public class BehaviorResolutionTests {
         var runtime1 = new BehaviorRuntime(world1, descriptors: [PlainBehavior.Descriptor]);
         var entity1 = world1.Create();
         var pool1 = PoolFor(runtime1, entity1);
-        pool1.HasUniqueBehavior(id).Should().BeTrue();
+        pool1.HasUniqueCandidate(id).Should().BeTrue();
 
         // ExcludedComponent component present → PlainBehavior drops (its [ExcludesComponent(typeof(ExcludedComponent))] excludes it).
         using var world2 = World.Create();
         var runtime2 = new BehaviorRuntime(world2, descriptors: [PlainBehavior.Descriptor]);
         var entity2 = world2.Create(new Fixtures.ExcludedComponent { Y = 9 });
         var pool2 = PoolFor(runtime2, entity2);
-        pool2.HasUniqueBehavior(id).Should().BeFalse();
+        pool2.HasUniqueCandidate(id).Should().BeFalse();
     }
 
     // ── Multiple [RequiresComponent] aggregate (and-driven) ───────────────────────────────
@@ -85,19 +85,19 @@ public class BehaviorResolutionTests {
         using var world1 = World.Create();
         var runtime1 = new BehaviorRuntime(world1, descriptors: [MultipleRequirementsBehavior.Descriptor]);
         var e1 = world1.Create(new ComponentC { V = 1 });
-        PoolFor(runtime1, e1).HasUniqueBehavior(id).Should().BeFalse();
+        PoolFor(runtime1, e1).HasUniqueCandidate(id).Should().BeFalse();
 
         // Only ComponentD present — missing ComponentC → drops.
         using var world2 = World.Create();
         var runtime2 = new BehaviorRuntime(world2, descriptors: [MultipleRequirementsBehavior.Descriptor]);
         var e2 = world2.Create(new ComponentD { V = 2 });
-        PoolFor(runtime2, e2).HasUniqueBehavior(id).Should().BeFalse();
+        PoolFor(runtime2, e2).HasUniqueCandidate(id).Should().BeFalse();
 
         // Both ComponentC and ComponentD present → survives.
         using var world3 = World.Create();
         var runtime3 = new BehaviorRuntime(world3, descriptors: [MultipleRequirementsBehavior.Descriptor]);
         var e3 = world3.Create(new ComponentC { V = 1 }, new ComponentD { V = 2 });
-        PoolFor(runtime3, e3).HasUniqueBehavior(id).Should().BeTrue();
+        PoolFor(runtime3, e3).HasUniqueCandidate(id).Should().BeTrue();
     }
 
     // ── ComponentDependencies gate (no [RequiresComponent] needed) ─────────────────────────
@@ -108,7 +108,7 @@ public class BehaviorResolutionTests {
         var entity = world.Create(); // no ComponentA
         var pool = PoolFor(runtime, entity);
         var id = BehaviorContract<IComponentValue>.Id;
-        pool.HasUniqueBehavior(id).Should().BeFalse();
+        pool.HasUniqueCandidate(id).Should().BeFalse();
     }
 
     // ── Cascade: A → B (One), B drops via RequiredComponents → A drops too ──────────────────
@@ -131,8 +131,8 @@ public class BehaviorResolutionTests {
 
         var idA = BehaviorContract<ITestBehaviorA>.Id;
         var idB = BehaviorContract<ITestBehaviorB>.Id;
-        pool.HasUniqueBehavior(idA).Should().BeFalse();
-        pool.HasUniqueBehavior(idB).Should().BeFalse();
+        pool.HasUniqueCandidate(idA).Should().BeFalse();
+        pool.HasUniqueCandidate(idB).Should().BeFalse();
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class BehaviorResolutionTests {
         var entity = world.Create(new ComponentA { V = 1 }, new ComponentB { V = 2 });
         var pool = PoolFor(runtime, entity);
         var idA = BehaviorContract<ITestBehaviorA>.Id;
-        pool.HasUniqueBehavior(idA).Should().BeTrue();
+        pool.HasUniqueCandidate(idA).Should().BeTrue();
     }
 
     // ── Optional / Many never drop ────────────────────────────────────────────────
@@ -156,7 +156,7 @@ public class BehaviorResolutionTests {
         var entity = world.Create();
         var pool = PoolFor(runtime, entity);
         var id = BehaviorContract<ITestBehaviorA>.Id;
-        pool.HasUniqueBehavior(id).Should().BeTrue();
+        pool.HasUniqueCandidate(id).Should().BeTrue();
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class BehaviorResolutionTests {
         var pool = PoolFor(runtime, entity);
 
         var idB = BehaviorContract<ITestBehaviorB>.Id;
-        pool.HasUniqueBehavior(idB).Should().BeTrue();
+        pool.HasUniqueCandidate(idB).Should().BeTrue();
 
         // PoolFor above constructed `initialPoolSize` BehaviorGraphs, each running InjectDependencies on CollectionConsumerBehavior. If InjectDependencies
         // had thrown, GetPool would have surfaced the exception here. Re-rent and read the behavior to
@@ -195,7 +195,7 @@ public class BehaviorResolutionTests {
         var entity = world.Create(new ComponentC { V = 1 });
         var pool = PoolFor(runtime, entity);
         var id = BehaviorContract<ITestBehaviorC>.Id;
-        pool.HasUniqueBehavior(id).Should().BeTrue();
+        pool.HasUniqueCandidate(id).Should().BeTrue();
         using var lease = runtime.Borrow(entity);
         lease.GetBehavior<ITestBehaviorC>().GetType().Should().Be(typeof(ComponentSpecificBehavior));
     }
@@ -211,7 +211,7 @@ public class BehaviorResolutionTests {
         var entity = world.Create(new ComponentA { V = 1 });
         var pool = PoolFor(runtime, entity);
         var id = BehaviorContract<IPrioritizedBehavior>.Id;
-        pool.HasUniqueBehavior(id).Should().BeTrue();
+        pool.HasUniqueCandidate(id).Should().BeTrue();
         using var lease = runtime.Borrow(entity);
         lease.GetBehavior<IPrioritizedBehavior>().GetType().Should().Be(typeof(HighPriorityBehavior));
     }
@@ -392,14 +392,15 @@ public class BehaviorResourceTests {
     }
 
     [Fact]
-    public void Absent_required_resource_is_a_configuration_error() {
+    public void Absent_required_resource_is_reported_as_local_static_unavailability() {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world,
             resources: new Dictionary<Type, object>(),
             descriptors: [ResourceInjectedBehavior.Descriptor]);
         var entity = world.Create(new ResourceTestComponent());
-        Action borrow = () => { using var lease = runtime.Borrow(entity); };
-        borrow.Should().Throw<BehaviorInjectionException>().WithMessage("*ResourceValidation*TestResource*");
+        using var lease = runtime.Borrow(entity);
+        lease.GetBehaviorStatus<IResourceInjectionShape>().Should().Be(BehaviorAvailability.Unavailable);
+        lease.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.MissingResource && x.DependencyType == typeof(Fixtures.TestResource));
     }
 }
 
