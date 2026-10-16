@@ -25,7 +25,7 @@ internal static class BehaviorModelExtractor {
         if (!isPartial)
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.NotPartial.Id, declLocation, type.Name));
 
-        if (type.IsAbstract || type.IsStatic)
+        if (type.IsStatic || (!type.IsAbstract && !type.IsSealed))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.AbstractOrStatic.Id, declLocation, type.Name));
 
         if (!DerivesFrom(type, known.BehaviorBase))
@@ -46,7 +46,7 @@ internal static class BehaviorModelExtractor {
             .Distinct()
             .ToImmutableArray();
 
-        if (contracts.Length == 0)
+        if (!type.IsAbstract && !type.AllInterfaces.Any(i => !SymbolEqualityComparer.Default.Equals(i, known.IBehavior) && ImplementsIBehavior(i, known.IBehavior)))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.NoBehaviorContract.Id, declLocation, type.Name));
 
         // --- fields: [FromComponent] and [FromBehavior] ---
@@ -99,11 +99,16 @@ internal static class BehaviorModelExtractor {
         var except = CollectConditionComponents(
             type, known.ExcludesComponentAttribute, known, declLocation, diagnostics);
 
-        if (require.Concat(components.Select(x => x.ComponentTypeName)).Intersect(except).Any())
+        var inheritedRequired = ImmutableArray.CreateBuilder<string>();
+        var inheritedExcluded = ImmutableArray.CreateBuilder<string>();
+        var inheritedPriority = ReadTemplateBases(type, known, declLocation, diagnostics, inheritedRequired, inheritedExcluded);
+        var effectiveRequired = require.Concat(components.Select(x => x.ComponentTypeName)).Concat(inheritedRequired).Distinct().ToArray();
+        var effectiveExcluded = except.Concat(inheritedExcluded).Distinct().ToArray();
+        if (effectiveRequired.Intersect(effectiveExcluded).Any())
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.ConflictingConditions.Id, declLocation, type.Name));
 
         // --- [BehaviorPriority(n)] independent attribute ---
-        var priority = ReadPriority(type, known.BehaviorPriorityAttribute);
+        var priority = ReadPriority(type, known.BehaviorPriorityAttribute) ?? inheritedPriority;
 
         // BehaviorBase.BindComponents/InjectDependencies are 'protected internal abstract'. An impl in the same assembly as
         // BehaviorBase must override with 'protected internal' to match; an impl in a foreign assembly
@@ -121,7 +126,7 @@ internal static class BehaviorModelExtractor {
 
         var model = new BehaviorDeclarationModel {
             Namespace = ns,
-            ClassName = type.Name,
+            ClassName = "@" + type.Name,
             Accessibility = AccessibilityKeyword(type.DeclaredAccessibility),
             HintName = hintName,
             Contracts = contracts.ToEquatableArray(),
@@ -131,7 +136,11 @@ internal static class BehaviorModelExtractor {
             ServiceInjections = services.ToImmutable().ToEquatableArray(),
             RequiredComponents = require,
             ExcludedComponents = except,
-            Priority = priority,
+            Priority = priority ?? 0,
+            HasPriority = ReadPriority(type, known.BehaviorPriorityAttribute).HasValue,
+            IsTemplate = type.IsAbstract,
+            BaseTemplateType = SymbolEqualityComparer.Default.Equals(type.BaseType, known.BehaviorBase)
+                ? null : type.BaseType?.ToDisplayString(FullyQualified),
             AutoRegister = !type.GetAttributes().Any(attribute =>
                 SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, known.BehaviorAttribute)
                 && attribute.NamedArguments.Any(argument => argument.Key == "AutoRegister" && argument.Value.Value is false)),
@@ -169,15 +178,62 @@ internal static class BehaviorModelExtractor {
         return result.ToImmutable().ToEquatableArray();
     }
 
-    private static int ReadPriority(INamedTypeSymbol type, INamedTypeSymbol? priorityAttr) {
-        if (priorityAttr is null) return 0;
+    private static int? ReadTemplateBases(INamedTypeSymbol type, WellKnownSymbols known,
+        SourceLocationModel? location, ImmutableArray<DiagnosticModel>.Builder diagnostics,
+        ImmutableArray<string>.Builder required, ImmutableArray<string>.Builder excluded) {
+        int? priority = null;
+        for (var parent = type.BaseType; parent is not null && !SymbolEqualityComparer.Default.Equals(parent, known.BehaviorBase);
+             parent = parent.BaseType) {
+            if (!parent.IsAbstract || parent.IsGenericType || parent.ContainingType is not null || !HasAttribute(parent, known.BehaviorAttribute)) {
+                diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InvalidTemplateBase.Id, location, type.Name));
+                break;
+            }
+            if (!SymbolEqualityComparer.Default.Equals(parent.ContainingAssembly, type.ContainingAssembly)) {
+                var metadata = parent.GetAttributes().FirstOrDefault(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, known.BehaviorTemplateMetadataAttribute));
+                var args = metadata?.ConstructorArguments ?? ImmutableArray<TypedConstant>.Empty;
+                var hasMethods = parent.GetMembers("Template").OfType<IPropertySymbol>().Any(p => p.IsStatic
+                        && p.DeclaredAccessibility == Accessibility.Public && p.Type.ToDisplayString() == "Arch.Behaviors.BehaviorTemplateDescriptor"
+                        && p.GetMethod?.DeclaredAccessibility == Accessibility.Public)
+                    && parent.InstanceConstructors.Any(c => AccessibleFromDerived(c) && c.Parameters.Length == 1 && c.Parameters[0].RefKind == RefKind.None
+                        && c.Parameters[0].Type.ToDisplayString() == "Arch.Behaviors.BehaviorBindingContext")
+                    && parent.GetMembers("BindComponents").OfType<IMethodSymbol>().Any(m => CompatibleTemplateMethod(m, "Arch.Core.Chunk", RefKind.Ref))
+                    && parent.GetMembers("InjectDependencies").OfType<IMethodSymbol>().Any(m => CompatibleTemplateMethod(m, "Arch.Behaviors.BehaviorGraph", RefKind.None));
+                if (args.Length != 5 || args[0].Value is not 1 || !hasMethods || args[1].IsNull || args[2].IsNull) {
+                    diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InvalidTemplateBase.Id, location, type.Name));
+                    break;
+                }
+                foreach (var value in args[1].Values) if (value.Value is ITypeSymbol component) required.Add(component.ToDisplayString(FullyQualified));
+                foreach (var value in args[2].Values) if (value.Value is ITypeSymbol component) excluded.Add(component.ToDisplayString(FullyQualified));
+                if (!priority.HasValue && args[3].Value is true && args[4].Value is int p) priority = p;
+                continue; // each assembly exports only its own level, including private component types
+            }
+            priority ??= ReadPriority(parent, known.BehaviorPriorityAttribute);
+            required.AddRange(CollectConditionComponents(parent, known.RequiresComponentAttribute, known, location, diagnostics));
+            excluded.AddRange(CollectConditionComponents(parent, known.ExcludesComponentAttribute, known, location, diagnostics));
+            foreach (var field in parent.GetMembers().OfType<IFieldSymbol>())
+                if (HasAttribute(field, known.FromComponentAttribute) && TryGetRefElement(field.Type, known.ComponentRefT, out var component))
+                    required.Add(component);
+        }
+        return priority;
+    }
+
+    private static bool AccessibleFromDerived(ISymbol symbol) => symbol.DeclaredAccessibility is
+        Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal;
+
+    private static bool CompatibleTemplateMethod(IMethodSymbol method, string parameterType, RefKind refKind) =>
+        method.IsOverride && !method.IsAbstract && !method.IsSealed && AccessibleFromDerived(method) && method.ReturnsVoid
+        && method.Parameters.Length == 1 && method.Parameters[0].RefKind == refKind
+        && method.Parameters[0].Type.ToDisplayString() == parameterType;
+
+    private static int? ReadPriority(INamedTypeSymbol type, INamedTypeSymbol? priorityAttr) {
+        if (priorityAttr is null) return null;
         foreach (var attr in type.GetAttributes()) {
             if (!SymbolEqualityComparer.Default.Equals(attr.AttributeClass, priorityAttr)) continue;
             if (attr.ConstructorArguments.Length > 0 &&
                 attr.ConstructorArguments[0].Value is int p)
                 return p;
         }
-        return 0;
+        return null;
     }
 
     // --- type-shape helpers (all run against symbols, results discarded after extraction) ---

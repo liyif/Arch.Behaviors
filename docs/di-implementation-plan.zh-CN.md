@@ -97,9 +97,9 @@ S1→S2→S3→S4；S5 需要 S2 和 S4；S6 为 S8 的前置；S7 依赖 S1/S6�
 - [x] S3/S4 严格解析及安全查询；109 项初验通过；阶段审查的两个问题均已修复并通过针对性回归。
 - [x] S5 集合缓存与绑定状态；113 项通过，后续装配清理继续。
 - [x] S6 构造失败清理及所有权；已与 S8 共享状态机一起实现。
-- [x] S7 严格资源；138 项通过，阶段审查待记录。
+- [x] S7 严格资源；138 项通过，Standards 0 / Spec 0。
 - [x] S8 同步/异步生命周期；130 项通过，Standards 0 / Spec 0。
-- [ ] S9/S10 实现模板与跨程序集。
+- [x] S9/S10 实现模板与跨程序集；155项通过，阶段审查及独立包消费继续。
 - [ ] S11 最终包、示例、迁移与验收。
 
 ## 八、P1 实施证据
@@ -169,3 +169,14 @@ Standards 1、Spec 1，均指向公开可替换集合工厂可能捕获整数缓
 - 全套138项通过，0失败/跳过，/tmp/arch-behaviors-di-p4/resources.trx。
 - schema 3 / 0.3.0-alpha3。模板与最终包验收仍继续。
 - S6/S8 两轴审查均0问题；S5规范工厂修复已复核。schema2的两个隔离包路径在net8/net10共4次执行成功，0热路径分配，Runtime不释放服务；包与缓存SHA一致，见 /tmp/arch-behaviors-di-p3/package-verification.json。
+
+## 十三、S9/S10 实施证据
+
+- abstract partial [Behavior] 是无工厂、无注册的模板；sealed concrete 才生成 Descriptor/注册。模板可无业务契约。
+- 每层只处理本层字段，构造/Bind/Inject 逐层调用一次。具体 Descriptor 合并模板不可变元数据，字段以声明类型+名称区分。
+- R/E 合并，隐式组件与继承条件冲突诊断，最近显式 Priority，继承契约保持同一具体对象。
+- 新独立项目 Arch.Behaviors.Tests.TemplateLibrary 在 net8/net10 真正构建程序集，包含私有字段、内部组件、内部契约；下游测试跨程序集继承后再同程序集派生，移动正确，三个同名服务字段只解析3次。
+- 元数据特性只导出本层条件，编译器逐基类读取。避免下游生成 typeof(私有祖先组件) 的不可访问代码；完整运行时 Template 仍合并全部祖先。
+- 生成器验证跨程序集模板schema1、元数据非空、public Template 类型、受保护构造和完整非sealed方法；旧版本/缺失/错误类型/私有构造/sealed方法用真正 emitted foreign assembly 验证014。
+- 新增模板及诊断17项；全套155项通过，0失败/跳过，/tmp/arch-behaviors-di-p6/templates.trx。schema4 / 0.3.0-alpha4。
+- S7 两轴审查均0问题。独立包消费、最终验收与迁移说明继续S11。

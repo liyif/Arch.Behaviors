@@ -18,8 +18,8 @@ internal static class BehaviorDiagnostics {
         Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor AbstractOrStatic = new(
-        "ARCHBEHAVIOR003", "Behavior class must be concrete",
-        "[Behavior] class '{0}' must not be abstract or static",
+        "ARCHBEHAVIOR003", "Behavior must be sealed or an abstract template",
+        "[Behavior] class '{0}' must be sealed or an abstract template, and must not be static",
         Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor NoBehaviorContract = new(
@@ -66,6 +66,11 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR013", "Component conditions conflict",
         "Behavior '{0}' both requires and excludes the same component", Category, DiagnosticSeverity.Error, true);
 
+    public static readonly DiagnosticDescriptor InvalidTemplateBase = new(
+        "ARCHBEHAVIOR014", "Behavior base must be a compatible generated template",
+        "Behavior '{0}' has a base that is not an abstract [Behavior] template with compatible generated metadata/methods (schema 1); rebuild its assembly with the matching generator",
+        Category, DiagnosticSeverity.Error, true);
+
     public static DiagnosticDescriptor ById(string id) => id switch {
         "ARCHBEHAVIOR001" => NotPartial,
         "ARCHBEHAVIOR002" => NotBehaviorBase,
@@ -80,6 +85,7 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR011" => ExternalBehaviorDependency,
         "ARCHBEHAVIOR012" => ReservedConstructor,
         "ARCHBEHAVIOR013" => ConflictingConditions,
+        "ARCHBEHAVIOR014" => InvalidTemplateBase,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
     };
 }

@@ -17,6 +17,8 @@ internal static class DependencyInjectionEmitter {
         sb.Append(pad).Append(wireAccess).Append(" void InjectDependencies(")
             .Append(GeneratedTypeNames.BehaviorGraph).AppendLine(" graph) {");
 
+        if (model.BaseTemplateType is not null) sb.Append(pad1).AppendLine("base.InjectDependencies(graph);");
+
         var owner = model.Namespace.Length == 0 ? $"global::{model.ClassName}" : $"global::{model.Namespace}.{model.ClassName}";
         var empty = model.BehaviorInjections.Count == 0 && model.ResourceInjections.Count == 0 && model.ServiceInjections.Count == 0;
         if (empty) {

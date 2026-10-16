@@ -15,7 +15,7 @@ namespace Arch.Behaviors;
 /// </para>
 /// </summary>
 public sealed record BehaviorDescriptor {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
     /// <summary>Generated metadata schema. Zero denotes a legacy descriptor that must be rebuilt.</summary>
     public int SchemaVersion;
@@ -85,9 +85,8 @@ public sealed record BehaviorDescriptor {
     /// be considered.
     /// <para>
     /// Evaluated against the pool's signature in the initial drop pass; if any listed component is
-    /// missing, the implementation is dropped. Together with <see cref="ExcludedComponents"/>, the number of
-    /// declared conditions defines the implementation's specificity — a more heavily constrained
-    /// implementation is preferred over a less constrained one for the same interface.
+    /// missing, the implementation is dropped. Together with implicit component bindings and exclusions, normalized set containment defines specificity.
+    /// Strictly more specific candidates dominate before Priority is applied to the remaining frontier.
     /// </para>
     /// </summary>
     public required IReadOnlyList<RegisteredType> RequiredComponents;
@@ -97,8 +96,7 @@ public sealed record BehaviorDescriptor {
     /// be considered.
     /// <para>
     /// The mirror of <see cref="RequiredComponents"/>: if any listed component is present, the implementation is
-    /// dropped. These entries also count toward the implementation's specificity when selecting a
-    /// winner.
+    /// dropped. These entries participate in normalized set containment when selecting a winner.
     /// </para>
     /// </summary>
     public required IReadOnlyList<RegisteredType> ExcludedComponents;

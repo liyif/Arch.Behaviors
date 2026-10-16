@@ -1,4 +1,5 @@
 using System.Text;
+using System.Linq;
 
 namespace Arch.Behaviors.SourceGenerators;
 
@@ -29,6 +30,7 @@ internal static class BehaviorSourceEmitter {
 
         // Partial declarations may omit the access modifier and base list; only 'partial class' + name
         // are required, and they merge with the author's declaration.
+        if (model.IsTemplate) AppendTemplateMetadata(sb, model, classPad);
         sb.Append(classPad).Append("partial class ").Append(model.ClassName).AppendLine(" {");
 
         // ctor: forwards the BehaviorBindingContext to BehaviorBase. Accessibility mirrors the class so it is at least
@@ -36,7 +38,7 @@ internal static class BehaviorSourceEmitter {
         // regardless.
         sb.AppendLine("#pragma warning disable CS8618");
 
-        sb.Append(memberPad).Append(model.Accessibility).Append(' ').Append(model.ClassName)
+        sb.Append(memberPad).Append(model.IsTemplate ? "protected" : model.Accessibility).Append(' ').Append(model.ClassName)
             .Append('(').Append(GeneratedTypeNames.BehaviorBindingContext).AppendLine(" ctx) : base(ctx) { }");
 
         sb.AppendLine("#pragma warning restore CS8618");
@@ -51,7 +53,7 @@ internal static class BehaviorSourceEmitter {
         BehaviorDescriptorEmitter.Append(sb, model, memberIndent);
         sb.AppendLine();
 
-        if (model.AutoRegister) BehaviorRegistrationEmitter.Append(sb, model, memberIndent);
+        if (!model.IsTemplate && model.AutoRegister) BehaviorRegistrationEmitter.Append(sb, model, memberIndent);
 
         sb.Append(classPad).AppendLine("}");
 
@@ -61,4 +63,14 @@ internal static class BehaviorSourceEmitter {
 
         return sb.ToString();
     }
+    private static void AppendTemplateMetadata(StringBuilder sb, BehaviorDeclarationModel model, string pad) {
+        // Local conditions only: downstream assemblies never need to name a private ancestor component.
+        var required = model.RequiredComponents.Concat(model.ComponentBindings.Select(c => c.ComponentTypeName)).Distinct();
+        sb.Append(pad).Append("[global::Arch.Behaviors.Attributes.BehaviorTemplateMetadata(1, new global::System.Type[] { ")
+            .Append(string.Join(", ", required.Select(t => $"typeof({t})")))
+            .Append(" }, new global::System.Type[] { ")
+            .Append(string.Join(", ", model.ExcludedComponents.Select(t => $"typeof({t})")))
+            .Append(" }, ").Append(model.HasPriority ? "true" : "false").Append(", ").Append(model.Priority).AppendLine(")]");
+    }
+
 }

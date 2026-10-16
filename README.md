@@ -2,14 +2,14 @@
 
 Composable behavior objects over the [Arch](https://github.com/genaray/Arch) ECS. Define business contracts such as `IPosition` or `IDamageable`, implement them with `[Behavior]`, and compose collaborators with `[FromBehavior]`. Implementations are selected per archetype from component requirements and exclusions.
 
-**Status: `0.3.0-alpha3` (DI implementation in progress).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Strict resolution, resource validation and deterministic behavior cleanup are implemented; implementation templates are still in progress. The source is prepared for packaging; this repository does not establish that the new package has been published.
+**Status: `0.3.0-alpha4` (DI implementation in progress).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Strict resolution, resource validation and deterministic behavior cleanup are implemented; abstract implementation templates are implemented. The source is prepared for packaging; this repository does not establish that the new package has been published.
 
 ## Install
 
 Once the new package is published, consumers reference `Arch.Behaviors` alone:
 
 ```bash
-dotnet add package Arch.Behaviors --version 0.3.0-alpha3
+dotnet add package Arch.Behaviors --version 0.3.0-alpha4
 ```
 
 The package includes `Arch.Behaviors.SourceGenerators.dll` under `analyzers/dotnet/cs/`. C# consumers discover the analyzer through NuGet. `build/Arch.Behaviors.props` provides the generator configuration. Set `ArchBehaviorsSkipGenerator=true` to opt out of generation.
@@ -119,7 +119,7 @@ Pass an `IReadOnlyDictionary<Type, object>` to the `resources` constructor argum
 
 Call runtime.Explain(archetype) to obtain a cached, immutable report of component conditions, excluded implementations, mandatory-dependency provider links, dependency field sources and contract states. Explain does not construct a graph, resolve services or raise pool events. The pool consumes this same plan.
 
-Generated metadata uses schema 3. Rebuild declarations with the matching generator when upgrading from 0.2.0; old schema descriptors are rejected explicitly. [Behavior(AutoRegister = false)] generates a complete Descriptor without automatic module registration, for explicit composition roots.
+Generated metadata uses schema 4. Rebuild declarations with the matching generator when upgrading from 0.2.0; old schema descriptors are rejected explicitly. [Behavior(AutoRegister = false)] generates a complete Descriptor without automatic module registration, for explicit composition roots.
 
 Descriptors is a compatibility export that allocates detached copies; use Explain for repeated inspection. One/Optional ambiguity invalidates a plan before factories run. CanInstantiate refers to behavior resolution; Prepare also checks actual required resources, and actual graph assembly validates services.
 
@@ -148,7 +148,7 @@ All diagnostics have Error severity. The public IDs changed with the package ide
 |---|---|---|
 | ARCHBEHAVIOR001 | ARCHBEAN001 | Implementation is not partial. |
 | ARCHBEHAVIOR002 | ARCHBEAN002 | Implementation does not derive from BehaviorBase. |
-| ARCHBEHAVIOR003 | ARCHBEAN003 | Implementation is abstract or static. |
+| ARCHBEHAVIOR003 | ARCHBEAN003 | Concrete implementation is not sealed, or declaration is static. |
 | ARCHBEHAVIOR004 | ARCHBEAN004 | Implementation declares no IBehavior-derived contract. |
 | ARCHBEHAVIOR005 | ARCHBEAN005 | FromComponent field is not ComponentRef<T>. |
 | ARCHBEHAVIOR006 | ARCHBEAN006 | FromBehavior field does not target a supported behavior contract shape. |
@@ -186,3 +186,24 @@ The current correctness fixes and acceptance criteria are recorded in `docs/runt
 The proposed complete DI strategy is in [docs/di-strategy.zh-CN.md](docs/di-strategy.zh-CN.md). It separates the implemented baseline from future strict resolution, metadata freezing, ownership and inheritance changes; those proposals are not current runtime guarantees.
 
 Implementation progress and per-stage gates are recorded in [docs/di-implementation-plan.zh-CN.md](docs/di-implementation-plan.zh-CN.md).
+
+## Implementation templates
+
+A top-level, non-generic `[Behavior] abstract partial class` is a reusable template. It has no factory or module registration and need not declare a business contract. Concrete `[Behavior] sealed partial` implementations compose their immediate template metadata; each generated constructor, component binder and injector calls its base once. Private and same-named fields in different layers retain separate declaration identities.
+
+```csharp
+[Behavior]
+public abstract partial class PositionedBehavior : BehaviorBase {
+    [FromComponent] private ComponentRef<Position> _position;
+    protected int CurrentX => _position.Value.X;
+}
+
+[Behavior]
+public sealed partial class PositionBehavior : PositionedBehavior, IPosition {
+    public int X => CurrentX;
+}
+```
+
+Required/excluded conditions compose as sets. Priority comes from the nearest explicit declaration. Inherited conditions that conflict are diagnosed. Cross-assembly templates export immutable schema-1 Template metadata and a generated interoperability attribute; incompatible or incomplete bases produce ARCHBEHAVIOR014, requiring a rebuild with the matching generator. Private ancestor component types and contracts stay in the ancestor's metadata; downstream source need not name them. Deriving from a concrete behavior, generic templates and nested declarations is unsupported.
+
+New authoring errors ARCHBEHAVIOR008–014 cover unwritable fields, multiple injection sources, unsupported declarations, external behavior targets, reserved binding constructors, conflicting conditions and incompatible template bases. Nullable FromBehavior collection elements are invalid; nullable outer collections still mean Many.

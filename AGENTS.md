@@ -3,8 +3,8 @@
 ## Build and verification
 
 - Use a .NET 10 SDK. Run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj` from this repository root.
-- Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
-- The existing xUnit + FluentAssertions suite contains 138 tests, including strict resolution and Roslyn diagnostics. TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
+- Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`; the independent template test library targets net8/net10. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
+- The existing xUnit + FluentAssertions suite contains 155 tests, including strict resolution and Roslyn diagnostics. TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
 - Sample references the generator as an analyzer. Tests also reference it through GeneratorAssembly alias for direct Roslyn diagnostic tests (avoids polyfill name collisions). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
 - Runtime and generator each declare InternalsVisibleTo Arch.Behaviors.Tests. Generated consumer overrides use protected; same-assembly overrides use protected internal. The emitter bases this choice on the containing assembly.
 - Tests/sample materialize generated files under obj/Debug/net10.0/generated/Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.BehaviorGenerator/. Never edit generated or ignored build output.
@@ -20,14 +20,14 @@
 
 ## Generator authoring contract
 
-- Declare a top-level, non-generic partial class deriving BehaviorBase and declaring at least one IBehavior-derived interface. Existing implementations are sealed partial. Sealing is a convention, not a diagnostic currently enforced by the extractor.
+- Declare a top-level, non-generic [Behavior] partial class. Concrete implementations must be sealed and have an IBehavior-derived business contract (possibly inherited). Abstract templates need no contract and never register or create a factory.
 - Attributes: Behavior; FromComponent on ComponentRef<TComponent> fields; FromBehavior on collaborator fields; FromResource on external resource fields; FromService on container-managed services; RequiresComponent and ExcludesComponent (both allow multiple); BehaviorPriority for tiebreaks.
 - FromBehavior shapes: TI -> One, TI? -> Optional, IReadOnlyList<TI>/IEnumerable<TI>/TI[] -> Many. A nullable collection is still Many and is assigned a non-null empty/result collection. Preserve this pinned behavior unless a paired runtime change is explicitly requested.
-- Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Diagnostics ARCHBEHAVIOR001–013 also validate field mutability, exclusive sources, supported declarations, external behavior targets, reserved constructors and conflicting conditions.
+- Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Diagnostics ARCHBEHAVIOR001–014 also validate field mutability, exclusive sources, supported declarations, external behavior targets, reserved constructors and conflicting conditions.
 - BehaviorModelExtractor produces value-equatable models. BehaviorSourceEmitter emits a constructor, BindComponents, InjectDependencies, static Descriptor and a module initializer named RegisterBehaviorDescriptor, which calls BehaviorCatalog.Register.
-- Generated descriptors use metadata schema 3; legacy/mismatched schemas fail at Runtime construction. AutoRegister=false disables the module initializer while keeping a complete Descriptor.
+- Generated descriptors use metadata schema 4; legacy/mismatched schemas fail at Runtime construction. AutoRegister=false disables the module initializer while keeping a complete Descriptor.
 - Keep WellKnownSymbols and GeneratedTypeNames hardcoded metadata names aligned with runtime types, including generic arities and the top-level DependencyCardinality enum. The generator has no runtime assembly reference.
-- Interface extraction starts from directly declared contracts and includes their transitive parent interfaces, excluding IBehavior and deduplicating diamond paths. It does not import class-inherited interfaces/fields or add implementation inheritance rules.
+- Interface extraction starts from directly declared contracts and includes their transitive parent interfaces, excluding IBehavior and deduplicating diamond paths. Generated abstract templates export immutable Template metadata (schema 1). Concrete Descriptor composes its immediate base template, including inherited contracts and declaration identities; generated methods call the base once before local fields. Cross-assembly templates require compatible metadata, accessible constructor/methods and matching schema. Metadata attributes export local conditions only, so downstream templates never need to name private ancestor components.
 
 ## Runtime invariants and known behavior
 
@@ -48,7 +48,7 @@
 
 - Runtime usings are wrapped in #region / #endregion, followed by file-scoped namespace Arch.Behaviors;. Preserve this style in renamed/new runtime files.
 - Nullable annotations are enabled; generated source uses #nullable enable and global-qualified names.
-- Full DI implementation progress is tracked in docs/di-implementation-plan.zh-CN.md. P1/P2 freeze metadata, add factory-free Explain and strict resolution/query semantics; implementation templates remain staged; strict resources, Graph ownership, atomic preparation and Runtime IDisposable/IAsyncDisposable are implemented.
+- Full DI implementation progress is tracked in docs/di-implementation-plan.zh-CN.md. P1/P2 freeze metadata, add factory-free Explain and strict resolution/query semantics; abstract templates are implemented; strict resources, Graph ownership, atomic preparation and Runtime IDisposable/IAsyncDisposable are implemented.
 - Standard external-service DI is documented in docs/di-integration.md. Keep container construction out of archetype resolution; Autofac graph takeover was explicitly rejected by the user.
 - The naming migration is complete. Correctness repairs are tracked in docs/runtime-correctness.md and have dedicated regression tests. Do not change resource semantics, tied One resolution policy, implementation inheritance, structural editing guarantees or threading as incidental cleanup.
 - The old runtime hand-written example was removed in favor of the generated sample. Do not restore it.

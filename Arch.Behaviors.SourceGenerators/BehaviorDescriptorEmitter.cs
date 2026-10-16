@@ -21,11 +21,21 @@ internal static class BehaviorDescriptorEmitter {
             ? $"global::{model.ClassName}"
             : $"global::{model.Namespace}.{model.ClassName}";
 
-        sb.Append(pad).Append("public static ").Append(GeneratedTypeNames.BehaviorDescriptor).AppendLine(" Descriptor => new() {");
-
-        sb.Append(pad1).AppendLine("SchemaVersion = 3,");
+        if (model.IsTemplate) {
+            sb.Append(pad).Append("public static ").Append(model.BaseTemplateType is null ? "" : "new ")
+                .Append("global::Arch.Behaviors.BehaviorTemplateDescriptor Template { get; } = global::Arch.Behaviors.BehaviorTemplateDescriptor.Create(new global::Arch.Behaviors.BehaviorTemplateDeclaration {")
+                .AppendLine();
+            sb.Append(pad1).AppendLine("SchemaVersion = 1,");
+        }
+        else {
+            sb.Append(pad).Append("public static ").Append(GeneratedTypeNames.BehaviorDescriptor).Append(" Descriptor => ");
+            if (model.BaseTemplateType is not null)
+                sb.Append("global::Arch.Behaviors.BehaviorTemplateDescriptor.Apply(").Append(model.BaseTemplateType).Append(".Template, ");
+            sb.Append("new ").Append(GeneratedTypeNames.BehaviorDescriptor).AppendLine(" {");
+            sb.Append(pad1).AppendLine("SchemaVersion = 4,");
+            sb.Append(pad1).Append("Factory = ctx => new ").Append(implementationTypeName).AppendLine("(ctx),");
+        }
         sb.Append(pad1).Append("Type = typeof(").Append(implementationTypeName).AppendLine("),");
-        sb.Append(pad1).Append("Factory = ctx => new ").Append(implementationTypeName).AppendLine("(ctx),");
 
         // RequiredComponents / ExcludedComponents: component registered types.
         AppendRegisteredTypes(sb, "RequiredComponents", model.RequiredComponents, isContract: false, pad1, pad2);
@@ -83,7 +93,13 @@ internal static class BehaviorDescriptorEmitter {
             sb.Append(pad1).AppendLine("]");
         }
 
-        sb.Append(pad).AppendLine("};");
+        sb.Append(pad).Append('}');
+        if (model.IsTemplate) {
+            if (model.BaseTemplateType is not null) sb.Append(", ").Append(model.BaseTemplateType).Append(".Template");
+            sb.Append(')');
+        }
+        else if (model.BaseTemplateType is not null) sb.Append(')');
+        sb.AppendLine(";");
     }
 
     /// <summary>

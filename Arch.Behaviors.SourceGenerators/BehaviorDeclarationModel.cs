@@ -29,6 +29,9 @@ internal sealed record BehaviorDeclarationModel {
 
     public required int Priority;
     public required bool AutoRegister;
+    public required bool IsTemplate;
+    public required string? BaseTemplateType;
+    public required bool HasPriority;
 
     /// <summary>
     /// True if this impl resides in the same assembly as <c>BehaviorBase</c>. When true, the emitted

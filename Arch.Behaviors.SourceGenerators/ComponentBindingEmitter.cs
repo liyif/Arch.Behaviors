@@ -24,6 +24,8 @@ internal static class ComponentBindingEmitter {
         sb.Append(pad).Append(bindAccess).Append(" void BindComponents(ref ")
             .Append(GeneratedTypeNames.Chunk).AppendLine(" chunk) {");
 
+        if (model.BaseTemplateType is not null) sb.Append(pad1).AppendLine("base.BindComponents(ref chunk);");
+
         if (model.ComponentBindings.Count == 0) {
             sb.Append(pad1).AppendLine("// No [FromComponent] fields on this impl.");
         }

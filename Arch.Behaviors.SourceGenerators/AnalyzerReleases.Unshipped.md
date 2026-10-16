@@ -6,7 +6,7 @@ Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 ARCHBEHAVIOR001 | Arch.Behaviors | Error | Behavior class must be declared `partial` so generated members can be merged in.
 ARCHBEHAVIOR002 | Arch.Behaviors | Error | Behavior class must derive from `BehaviorBase`.
-ARCHBEHAVIOR003 | Arch.Behaviors | Error | Behavior class must be concrete (not `abstract` / `static`).
+ARCHBEHAVIOR003 | Arch.Behaviors | Error | Behavior must be sealed or an abstract template; static is invalid.
 ARCHBEHAVIOR004 | Arch.Behaviors | Error | Behavior class must implement at least one `IBehavior`-derived interface.
 ARCHBEHAVIOR005 | Arch.Behaviors | Error | `[FromComponent]` field must be of type `Arch.Behaviors.ComponentRef<T>`.
 ARCHBEHAVIOR006 | Arch.Behaviors | Error | `[FromBehavior]` field must target an `IBehavior`-derived interface — `TI`, `TI?`, `IReadOnlyList<TI>`, `IEnumerable<TI>`, or `TI[]`.
@@ -18,6 +18,8 @@ ARCHBEHAVIOR010 | Arch.Behaviors | Error | Unsupported behavior declaration.
 ARCHBEHAVIOR011 | Arch.Behaviors | Error | External dependency cannot be a behavior.
 ARCHBEHAVIOR012 | Arch.Behaviors | Error | Binding constructor is generated.
 ARCHBEHAVIOR013 | Arch.Behaviors | Error | Component conditions conflict.
+
+ARCHBEHAVIOR014 | Arch.Behaviors | Error | Base must be a compatible generated abstract template with schema 1 metadata.
 
 ### Removed Rules
 
