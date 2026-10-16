@@ -191,4 +191,4 @@ The 33 existing tests are preserved through the Behavior rename. Their passing s
 
 ## Correctness regression coverage
 
-The current suite has 53 cases: 33 original cases and 20 additional cases in Runtime/BehaviorCorrectnessTests.cs. See docs/runtime-correctness.md for the behavioral acceptance criteria. The new tests use real Worlds, generated implementations and public APIs, not internal table assertions. The one global-catalog mutation test uses a non-parallel xUnit collection to avoid contaminating parallel catalog readers. All other tests supply explicit descriptor subsets.
+The correctness suite accounts for 53 cases: 33 original cases and 20 additional cases in Runtime/BehaviorCorrectnessTests.cs. The complete suite now has 66 cases, including 13 service-injection cases in Runtime/ServiceInjectionTests.cs. See docs/runtime-correctness.md for the behavioral acceptance criteria. The new tests use real Worlds, generated implementations and public APIs, not internal table assertions. The one global-catalog mutation test uses a non-parallel xUnit collection to avoid contaminating parallel catalog readers. All other tests supply explicit descriptor subsets.

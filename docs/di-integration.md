@@ -15,7 +15,7 @@ Baseline: `52bad33`. The user requested continuing standard DI integration, then
 
 ## Decision: retain generated behavior graph assembly
 
-Autofac graph takeover was considered and rejected following the user's feedback. Although one builder per archetype is not mandatory, an adapter would still need to preserve component filtering, dependency cascades, priority/ambiguity policy, Many membership, binding and whole-graph pooling. No Autofac prototype or production dependency is added, and no benchmark conclusions are claimed.
+Autofac graph takeover was considered and rejected following the user's feedback. Although one builder per archetype is not mandatory, an adapter would still need to preserve component filtering, dependency cascades, priority/ambiguity policy, Many membership, binding and whole-graph pooling. No Autofac prototype or production dependency is added, and no Autofac benchmark conclusions are claimed.
 
 The runtime accepts IServiceProvider so the caller can use Microsoft DI or another compatible provider without introducing a container builder into archetype resolution. The generated graph continues to own behavior instances and their mutable entity binding. External DI owns external service instances and disposal.
 
@@ -42,4 +42,26 @@ Scope validation is preserved when a provider rejects root resolution of scoped 
 
 ## Verification
 
-Pending full-suite, package and review checks. The focused service integration suite currently passes all 13 cases.
+Implementation commit: `f8a176e` on `feat/service-injection`.
+
+- Full solution build succeeded for runtime net6.0/net8.0/net10.0 and the netstandard2.0 generator. No DI compatibility warnings or core DI package dependency were introduced.
+- The focused service integration suite passed 13 cases. The full solution suite passed 66/66, zero failures and zero skipped. Existing resource/default-on-absence, behavior resolution and lease regressions remain passing.
+- The runnable sample prints target visits 1, 2, 1 with scoped counts 1, 2, 3 and final count 3. An unregistered optional observer remains absent.
+- Release packing succeeded for both runtime and standalone generator, including symbol packages. Runtime retains all three library TFMs and one bundled analyzer; the generator package has one analyzer and no lib DLL. Runtime nuspec contains no DependencyInjection dependency.
+- Two isolated consumer projects cover runtime-package-only and standalone-generator-package plus runtime project. Both compile and execute on net8.0 and net10.0. They verify generated required/optional/collection service injection, parent and alias contract identity, distinct graphs with one shared scoped service, entity rebinding and exactly-once scope disposal.
+- Each of the four consumer executions warms up 10,000 borrows, then measures 100,000 borrow/move/read/return iterations using GC.GetAllocatedBytesForCurrentThread. Observed allocation: **0 bytes**, service factory calls: **1**, final scope disposal count: **1**. This is an allocation check for this warmed path, not a throughput benchmark or a claim about graph construction or collection-query allocation.
+- Cached nupkg SHA-256 values match the freshly packed artifacts, avoiding reuse of earlier 0.2.0-alpha1 packages.
+
+Local evidence: `/tmp/arch-behaviors-service-di/results/service-injection.trx`, `results/verification.json`, four consumer stdout files, consumer projects and isolated package cache. net6.0 library build/pack was verified; no net6.0 runtime is installed, so consumer execution covers net8.0 and net10.0 only.
+
+### Review
+
+### Standards
+
+0 hard violations and 0 judgment-based findings. Reviewed AGENTS.md conventions, generator model equality, core dependency isolation, lifetime ownership and meaningful real-provider tests.
+
+### Spec
+
+0 material findings. Verified every implementation acceptance criterion against the complete `52bad33...f8a176e` change: required/optional exact-type lookup, provider exception propagation, once-per-graph injection, caller-owned scopes, collection/value-type semantics, independent legacy resources, and absence of Autofac/container construction in archetype resolution.
+
+Total findings: Standards 0; Spec 0. All implementation, verification and review checks for this change are complete.
