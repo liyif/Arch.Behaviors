@@ -17,6 +17,7 @@ internal static class DependencyInjectionEmitter {
         sb.Append(pad).Append(wireAccess).Append(" void InjectDependencies(")
             .Append(GeneratedTypeNames.BehaviorGraph).AppendLine(" graph) {");
 
+        var owner = model.Namespace.Length == 0 ? $"global::{model.ClassName}" : $"global::{model.Namespace}.{model.ClassName}";
         var empty = model.BehaviorInjections.Count == 0 && model.ResourceInjections.Count == 0 && model.ServiceInjections.Count == 0;
         if (empty) {
             sb.Append(pad1).AppendLine("// No behavior, resource or service fields on this impl.");
@@ -29,14 +30,13 @@ internal static class DependencyInjectionEmitter {
             foreach (var service in model.ServiceInjections) {
                 var accessor = service.IsNullable ? "GetService" : "GetRequiredService";
                 sb.Append(pad1).Append(service.FieldName).Append(" = Binding.").Append(accessor)
-                    .Append('<').Append(service.TypeName).AppendLine(">();");
+                    .Append('<').Append(service.TypeName).Append(">(typeof(").Append(owner).Append("), nameof(").Append(service.FieldName).AppendLine("));");
             }
 
             foreach (var res in model.ResourceInjections) {
-                // Binding.GetResource<T>() returns T?; add ! for non-nullable fields.
-                var bang = res.IsNullable ? "" : "!";
-                sb.Append(pad1).Append(res.FieldName).Append(" = Binding.GetResource<")
-                    .Append(res.TypeName).Append(">()").Append(bang).AppendLine(";");
+                var accessor = res.IsNullable ? "GetResource" : "GetRequiredResource";
+                sb.Append(pad1).Append(res.FieldName).Append(" = Binding.").Append(accessor).Append('<')
+                    .Append(res.TypeName).Append(">(typeof(").Append(owner).Append("), nameof(").Append(res.FieldName).AppendLine("));");
             }
         }
 

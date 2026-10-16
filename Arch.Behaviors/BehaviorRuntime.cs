@@ -21,7 +21,11 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
         if (initialPoolSize < 0) throw new ArgumentOutOfRangeException(nameof(initialPoolSize));
         World = world;
         Services = services;
-        Resources = resources?? new Dictionary<Type, object>();
+        var resourceCopy = resources?.ToDictionary(x => x.Key, x => x.Value) ?? new Dictionary<Type, object>();
+        foreach (var entry in resourceCopy)
+            if (entry.Value is not null && !entry.Key.IsInstanceOfType(entry.Value))
+                throw new ArgumentException($"Resource mapping for '{entry.Key}' contains incompatible value type '{entry.Value.GetType()}'.", nameof(resources));
+        Resources = new System.Collections.ObjectModel.ReadOnlyDictionary<Type, object>(resourceCopy);
         _configuration = new BehaviorConfiguration(descriptors ?? BehaviorCatalog.Descriptors, descriptors is null);
         Pools = new Dictionary<Archetype, ArchetypeBehaviorPool>();
         InitialPoolSize = initialPoolSize;
@@ -108,6 +112,7 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
             if ((uint)contractId >= (uint)plan.Sparse.Length || plan.Sparse[contractId] < 0) continue;
             if (!plan.Report.CanInstantiate)
                 throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
+            ValidateResourceRequirements(plan);
             if ((uint)contractId < (uint)plan.Sparse.Length && plan.Sparse[contractId] >= 0 && !plan.SparseUnique[contractId])
                 throw new InvalidOperationException($"Behavior contract '{typeof(TContract)}' is ambiguous. Use Explain for candidates.");
         }

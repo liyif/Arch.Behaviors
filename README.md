@@ -2,14 +2,14 @@
 
 Composable behavior objects over the [Arch](https://github.com/genaray/Arch) ECS. Define business contracts such as `IPosition` or `IDamageable`, implement them with `[Behavior]`, and compose collaborators with `[FromBehavior]`. Implementations are selected per archetype from component requirements and exclusions.
 
-**Status: `0.3.0-alpha1` (DI implementation in progress).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Runtime resolution and pooling rules are preserved. The source is prepared for packaging; this repository does not establish that the new package has been published.
+**Status: `0.3.0-alpha3` (DI implementation in progress).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Strict resolution, resource validation and deterministic behavior cleanup are implemented; implementation templates are still in progress. The source is prepared for packaging; this repository does not establish that the new package has been published.
 
 ## Install
 
 Once the new package is published, consumers reference `Arch.Behaviors` alone:
 
 ```bash
-dotnet add package Arch.Behaviors --version 0.3.0-alpha1
+dotnet add package Arch.Behaviors --version 0.3.0-alpha3
 ```
 
 The package includes `Arch.Behaviors.SourceGenerators.dll` under `analyzers/dotnet/cs/`. C# consumers discover the analyzer through NuGet. `build/Arch.Behaviors.props` provides the generator configuration. Set `ArchBehaviorsSkipGenerator=true` to opt out of generation.
@@ -111,17 +111,17 @@ Collections such as `IEnumerable<T>` use the provider's normal semantics. Arch.B
 
 ## Resources
 
-Pass an `IReadOnlyDictionary<Type, object>` to the `resources` constructor argument. The dictionary is retained by reference. `Binding.GetResource<T>()` looks up `typeof(T)` exactly and casts the result; it does not search assignable types or construct resources.
+Pass an `IReadOnlyDictionary<Type, object>` to the `resources` constructor argument. The type-to-object mapping is copied into a read-only snapshot. Objects retain caller ownership. `Binding.GetResource<T>()` looks up `typeof(T)` exactly and casts the result; it does not search assignable types or construct resources.
 
-`[FromResource]` fields are assigned when a graph is created, including initial pool prewarming. Renting or moving a graph does not reinject them. Reference-type resources can be shared across behaviors and runtimes; value-type resources are copied. The caller owns resource lifetime and disposal. Missing resources yield `default(T)`, including null for a reference field declared non-nullable; nullable annotations do not impose a runtime requirement. Resource absence does not exclude an implementation.
+`[FromResource]` fields are assigned when a graph is created, including initial pool prewarming. Renting or moving a graph does not reinject them. Reference-type resources can be shared across behaviors and runtimes; value-type resources are copied. The caller owns resource lifetime and disposal. Non-nullable fields require a non-null resource, validated before any behavior factory runs. Nullable fields permit absence or null. Wrong mapping types are rejected at Runtime construction. Resource absence does not exclude an implementation.
 
 ## Inspect resolution without constructing objects
 
 Call runtime.Explain(archetype) to obtain a cached, immutable report of component conditions, excluded implementations, mandatory-dependency provider links, dependency field sources and contract states. Explain does not construct a graph, resolve services or raise pool events. The pool consumes this same plan.
 
-Generated metadata uses schema 1. Rebuild declarations with the matching generator when upgrading from 0.2.0; old schema descriptors are rejected explicitly. [Behavior(AutoRegister = false)] generates a complete Descriptor without automatic module registration, for explicit composition roots.
+Generated metadata uses schema 3. Rebuild declarations with the matching generator when upgrading from 0.2.0; old schema descriptors are rejected explicitly. [Behavior(AutoRegister = false)] generates a complete Descriptor without automatic module registration, for explicit composition roots.
 
-Descriptors is a compatibility export that allocates detached copies; use Explain for repeated inspection. This P1 release still uses the existing condition-count ranking, tied One availability and resource-default rules. Later changes are specified separately in the implementation plan.
+Descriptors is a compatibility export that allocates detached copies; use Explain for repeated inspection. One/Optional ambiguity invalidates a plan before factories run. CanInstantiate refers to behavior resolution; Prepare also checks actual required resources, and actual graph assembly validates services.
 
 ## Resolution and pooling
 
@@ -129,14 +129,16 @@ On first access to an archetype, `ArchetypeBehaviorPool`:
 
 1. Excludes implementations whose component dependencies, requirements or exclusions are unsatisfied.
 2. Repeatedly excludes implementations with unavailable mandatory behavior dependencies.
-3. Chooses a winner per contract by `RequiredComponents.Count + ExcludedComponents.Count`, then by highest `Priority`.
+3. Normalizes explicit and injected component requirements; removes candidates dominated by strictly more specific required/excluded sets, then applies Priority to the frontier.
 4. Builds `SurvivingDescriptors` and sparse lookup tables. Each graph constructs only surviving implementations, then injects dependencies.
 
-All survivors remain available through `GetBehaviors<T>()`, even when one wins single-value selection. Equally ranked top candidates raise `ResolutionAmbiguity`. `BehaviorGraph.HasUniqueBehavior` and the lease query report the ambiguity. Pool, graph and lease uniqueness queries now use the same uniqueness flag, and `ForEach` skips tied winners. Checked queries reject negative/out-of-range contract IDs as absent; single-value `GetBehavior` remains unchecked for availability.
+All survivors remain available through `GetBehaviors<T>()`, even when one wins single-value selection. Equally ranked top candidates raise `ResolutionAmbiguity`. `BehaviorGraph.HasUniqueBehavior` and the lease query report the ambiguity. Pool, graph and lease uniqueness queries now use the same uniqueness flag, and `ForEach` preflights relevant archetypes before callbacks and reports ambiguity. TryGetBehavior returns false/null only on absence; GetBehavior throws clearly on absence or ambiguity.
 
-`initialPoolSize` defaults to 8 prewarmed graphs per archetype. When the available queue is empty, `PoolExhausted` fires and a new graph is created; this is not a hard capacity limit. Returned graphs stay in the queue. Non-empty `GetBehaviors` results currently allocate an array per call.
+`initialPoolSize` defaults to 8 prewarmed graphs per archetype. When the available queue is empty, `PoolExhausted` fires and a new graph is created; this is not a hard capacity limit. Returned graphs stay in the queue. GetBehaviors reuses per-Graph read-only views. Array injection fields get independent snapshots. Async-only behaviors require PrepareAsync instead of synchronous graph expansion.
 
-`GetBehavior` deliberately omits bounds/absence checks; callers must ensure the requested contract is available. Optional injection uses the checked `TryGetBehavior` path on the graph; the lease does not currently expose that method.
+Lease exposes GetBehavior<T>(), TryGetBehavior<T>(out T? behavior), GetBehaviors<T>() and HasUniqueBehavior<T>(). Entity/component access requires MoveTo or low-level binding; return clears that state.
+
+Use using/await using for Runtime. Return every lease before closing; active leases and sync close of async-only graphs are rejected before state changes. Runtime owns only behavior instances, never external services/resources, provider scopes or World. Prepare(archetype, count) tops up available graphs; Prepare(0) validates the plan and required resources without factories. Construction/preparation failure cleans newly owned instances and preserves original and cleanup errors.
 
 ## Diagnostics
 

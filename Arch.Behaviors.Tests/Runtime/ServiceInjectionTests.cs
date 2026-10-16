@@ -71,7 +71,7 @@ public class ServiceInjectionTests {
 
         Action borrow = () => { using var lease = runtime.Borrow(entity); };
 
-        borrow.Should().Throw<BehaviorConstructionException>().Which.InnerException.Should().BeSameAs(failure);
+        borrow.Should().Throw<BehaviorConstructionException>().Which.InnerException!.InnerException.Should().BeSameAs(failure);
     }
 
     [Fact]

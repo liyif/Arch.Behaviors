@@ -386,22 +386,20 @@ public class BehaviorResourceTests {
         var runtime = new BehaviorRuntime(world,
             resources: new Dictionary<Type, object> { [typeof(Fixtures.TestResource)] = new Fixtures.TestResource(7) },
             descriptors: [ResourceInjectedBehavior.Descriptor]);
-        var entity = world.Create();
+        var entity = world.Create(new ResourceTestComponent());
         using var lease = runtime.Borrow(entity);
         lease.GetBehavior<IResourceInjectionShape>().RNotNull.Should().Be(7);
     }
 
     [Fact]
-    public void Absent_resource_is_null_through_ResourceInjectedBehavior() {
+    public void Absent_required_resource_is_a_configuration_error() {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world,
             resources: new Dictionary<Type, object>(),
             descriptors: [ResourceInjectedBehavior.Descriptor]);
-        var entity = world.Create();
-        using var lease = runtime.Borrow(entity);
-        var behavior = lease.GetBehavior<IResourceInjectionShape>();
-        behavior.RNotNull.Should().BeNull();
-        behavior.ROpt.Should().BeNull();
+        var entity = world.Create(new ResourceTestComponent());
+        Action borrow = () => { using var lease = runtime.Borrow(entity); };
+        borrow.Should().Throw<BehaviorInjectionException>().WithMessage("*ResourceValidation*TestResource*");
     }
 }
 

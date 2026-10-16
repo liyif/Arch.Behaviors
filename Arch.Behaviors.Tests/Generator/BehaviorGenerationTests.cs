@@ -97,7 +97,7 @@ public class BehaviorGenerationTests {
         var runtime = new BehaviorRuntime(world,
             resources: new Dictionary<Type, object> { [typeof(TestResource)] = new TestResource(42) },
             descriptors: [ResourceInjectedBehavior.Descriptor]);
-        var entity = world.Create();
+        var entity = world.Create(new ResourceTestComponent());
         using var lease = runtime.Borrow(entity);
         var behavior = lease.GetBehavior<IResourceInjectionShape>();
         behavior.RNotNull.Should().Be(42);
@@ -105,16 +105,14 @@ public class BehaviorGenerationTests {
     }
 
     [Fact]
-    public void Resource_is_null_when_resource_absent() {
+    public void Required_resource_missing_fails_before_construction() {
         var world = World.Create();
         var runtime = new BehaviorRuntime(world,
             resources: new Dictionary<Type, object>(),
             descriptors: [ResourceInjectedBehavior.Descriptor]);
-        var entity = world.Create();
-        using var lease = runtime.Borrow(entity);
-        var behavior = lease.GetBehavior<IResourceInjectionShape>();
-        behavior.RNotNull.Should().BeNull();
-        behavior.ROpt.Should().BeNull();
+        var entity = world.Create(new ResourceTestComponent());
+        Action borrow = () => { using var lease = runtime.Borrow(entity); };
+        borrow.Should().Throw<BehaviorInjectionException>().WithMessage("*ResourceValidation*TestResource*");
     }
 
     // ── [FromBehavior] Many / IReadOnlyList<T>? — spec-gap pin (the ? on a collection is silently

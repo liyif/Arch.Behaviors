@@ -13,7 +13,7 @@
         <PackageId>Arch.Behaviors.SourceGenerators</PackageId>
 
         <!-- NuGet metadata — analyzer-only development dependency. -->
-        <Version>0.3.0-alpha2</Version>
+        <Version>0.3.0-alpha3</Version>
         <Authors>liyif</Authors>
         <Description>Arch.Behaviors source generator. Emits the per-`[Behavior]` partial class boilerplate (ctor forwarding, `BindComponents`, `InjectDependencies`, `Descriptor`, `[ModuleInitializer]` registration) and auto-registers behavior impls into the global `BehaviorCatalog` at assembly-load time. Consumed transitively by the `Arch.Behaviors` runtime package; usually not referenced directly.</Description>
         <PackageTags>arch;ecs;behavior;di;source-generator;roslyn;analyzer</PackageTags>

@@ -19,6 +19,7 @@ public class ArchetypeBehaviorPool {
 
         if (!plan.Report.CanInstantiate)
             throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
+        runtime.ValidateResourceRequirements(plan);
         Sparse = plan.Sparse;
         SparseList = plan.SparseList;
         SparseUnique = plan.SparseUnique;

@@ -97,8 +97,8 @@ S1→S2→S3→S4；S5 需要 S2 和 S4；S6 为 S8 的前置；S7 依赖 S1/S6�
 - [x] S3/S4 严格解析及安全查询；109 项初验通过；阶段审查的两个问题均已修复并通过针对性回归。
 - [x] S5 集合缓存与绑定状态；113 项通过，后续装配清理继续。
 - [x] S6 构造失败清理及所有权；已与 S8 共享状态机一起实现。
-- [ ] S7 严格资源。
-- [x] S8 同步/异步生命周期；130 项通过，阶段审查待记录。
+- [x] S7 严格资源；138 项通过，阶段审查待记录。
+- [x] S8 同步/异步生命周期；130 项通过，Standards 0 / Spec 0。
 - [ ] S9/S10 实现模板与跨程序集。
 - [ ] S11 最终包、示例、迁移与验收。
 
@@ -159,3 +159,13 @@ Standards 1、Spec 1，均指向公开可替换集合工厂可能捕获整数缓
 - 新增 16 个生命周期用例；全套130项通过，0失败/跳过，证据 /tmp/arch-behaviors-di-p3/lifetime.trx。
 - 示例开始使用 using Runtime，保证其在作用域/World 前关闭。Service 异常现在由 GraphConstruction 包装，旧断言改为检查原 InnerException。
 - Graph/Pool 构造函数收为内部，公开高级操作从 Runtime 获取受管理句柄，避免绕过所有权和关闭跟踪。
+
+## 十二、S7 实施证据
+
+- 映射复制为只读快照，对象仍可变且由调用方拥有；错误 CLR 类型在配置阶段拒绝。
+- 必需资源缺失/null 在计划实例化前检查，Prepare(0) 也检查，Explain 仍纯。可选缺失/null 正常，Nullable<T> 精确 key 语义保持。
+- 生成赋值携带声明类型/字段，BehaviorInjectionException 记录实现、字段、来源、请求类型、阶段及签名，原错误保留；不记录对象值。
+- 旧资源缺失的两个断言有意改为失败，并将全局资源 fixture 门控到专用组件。新用例覆盖快照、可变对象、错误映射、可空值、服务错误类型及零工厂副作用。
+- 全套138项通过，0失败/跳过，/tmp/arch-behaviors-di-p4/resources.trx。
+- schema 3 / 0.3.0-alpha3。模板与最终包验收仍继续。
+- S6/S8 两轴审查均0问题；S5规范工厂修复已复核。schema2的两个隔离包路径在net8/net10共4次执行成功，0热路径分配，Runtime不释放服务；包与缓存SHA一致，见 /tmp/arch-behaviors-di-p3/package-verification.json。

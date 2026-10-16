@@ -11,6 +11,7 @@ public class BehaviorGraph {
     private ulong _leaseGeneration;
     private bool _isLeased;
 
+    internal Type? ConstructingImplementation { get; private set; }
     private int _createdCount;
     private bool _canQuery;
     private bool _destroyed;
@@ -47,6 +48,7 @@ public class BehaviorGraph {
         try {
             foreach (var descriptor in Pool.SurvivingDescriptors) {
                 implementation = descriptor.Type;
+                ConstructingImplementation = implementation;
                 var behavior = descriptor.Factory(Binding);
                 if (behavior is null || behavior.GetType() != descriptor.Type)
                     throw new InvalidOperationException("Factory must deliver a non-null instance of its declared concrete type.");
@@ -58,8 +60,10 @@ public class BehaviorGraph {
             _canQuery = true;
             foreach (var behavior in _behaviors) {
                 implementation = behavior.GetType();
+                ConstructingImplementation = implementation;
                 behavior.InjectDependencies(this);
             }
+            ConstructingImplementation = null;
         }
         catch (Exception error) {
             throw new BehaviorConstructionException(implementation, Pool.Signature.Components.ToArray().Select(x => x.Type), error);

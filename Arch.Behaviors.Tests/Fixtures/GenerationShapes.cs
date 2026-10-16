@@ -80,9 +80,12 @@ internal sealed partial class NullableArrayDependencyBehavior : BehaviorBase, IC
 
 // [FromResource] non-nullable + nullable variant on a single behavior.
 [Behavior]
+[RequiresComponent(typeof(ResourceTestComponent))]
 internal sealed partial class ResourceInjectedBehavior : BehaviorBase, IResourceInjectionShape {
     [FromResource] private TestResource _r;
     [FromResource] private TestResource? _rOpt;
     public int? RNotNull => _r?.Value;
     public int? ROpt => _rOpt?.Value;
 }
+
+internal struct ResourceTestComponent;
