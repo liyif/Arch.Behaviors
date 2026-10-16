@@ -2,6 +2,8 @@
 
 Baseline: `52bad33`. The user requested continuing standard DI integration, then rejected Autofac graph takeover because archetype-specific registration and adaptation would retain too much complexity. This change integrates external services only.
 
+The subsequent complete target design is [di-strategy.zh-CN.md](di-strategy.zh-CN.md). This document records the already implemented service-provider bridge; target changes in the new design are not implied here.
+
 ## Implementation acceptance
 
 - BehaviorRuntime accepts a caller-owned IServiceProvider through the optional `services` argument. IServiceProvider is a BCL interface, so the core adds no DI package dependency; callers choose the container implementation.

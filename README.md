@@ -172,3 +172,5 @@ The 66 tests include 13 standard-service integration cases, the original 33 case
 The full type/member migration reference is in `docs/naming-strategy.zh-CN.md`; the retained test scope is in `docs/testing-targets.md`.
 
 The current correctness fixes and acceptance criteria are recorded in `docs/runtime-correctness.md`.
+
+The proposed complete DI strategy is in [docs/di-strategy.zh-CN.md](docs/di-strategy.zh-CN.md). It separates the implemented baseline from future strict resolution, metadata freezing, ownership and inheritance changes; those proposals are not current runtime guarantees.
