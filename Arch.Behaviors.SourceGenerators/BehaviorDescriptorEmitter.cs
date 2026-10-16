@@ -23,6 +23,7 @@ internal static class BehaviorDescriptorEmitter {
 
         sb.Append(pad).Append("public static ").Append(GeneratedTypeNames.BehaviorDescriptor).AppendLine(" Descriptor => new() {");
 
+        sb.Append(pad1).AppendLine("SchemaVersion = 1,");
         sb.Append(pad1).Append("Type = typeof(").Append(implementationTypeName).AppendLine("),");
         sb.Append(pad1).Append("Factory = ctx => new ").Append(implementationTypeName).AppendLine("(ctx),");
 
@@ -46,6 +47,7 @@ internal static class BehaviorDescriptorEmitter {
                 var trailing = i == model.BehaviorInjections.Count - 1 ? "" : ",";
                 sb.Append(pad2).Append("new ").Append(GeneratedTypeNames.BehaviorDependency).AppendLine(" {");
                 sb.Append(pad3).Append("FieldName = nameof(").Append(dep.FieldName).AppendLine("),");
+                sb.Append(pad3).Append("DeclaringType = typeof(").Append(implementationTypeName).AppendLine("),");
                 sb.Append(pad3).Append("InterfaceType = ").Append(GeneratedTypeNames.RegisteredType)
                     .Append(".FromContract<").Append(dep.ContractTypeName).AppendLine(">(),");
                 sb.Append(pad3).Append("Cardinality = ").Append(GeneratedTypeNames.DependencyCardinality).Append('.')
@@ -54,6 +56,13 @@ internal static class BehaviorDescriptorEmitter {
             }
             sb.Append(pad1).AppendLine("],");
         }
+
+        sb.Append(pad1).AppendLine("ExternalDependencies = [");
+        foreach (var service in model.ServiceInjections)
+            AppendExternal(sb, service, "Service", implementationTypeName, pad2, pad3);
+        foreach (var resource in model.ResourceInjections)
+            AppendExternal(sb, resource, "Resource", implementationTypeName, pad2, pad3);
+        sb.Append(pad1).AppendLine("],");
 
         // ComponentDependencies: one ComponentDependency per [FromComponent] field.
         if (model.ComponentBindings.Count == 0) {
@@ -66,6 +75,7 @@ internal static class BehaviorDescriptorEmitter {
                 var trailing = i == model.ComponentBindings.Count - 1 ? "" : ",";
                 sb.Append(pad2).Append("new ").Append(GeneratedTypeNames.ComponentDependency).AppendLine(" {");
                 sb.Append(pad3).Append("FieldName = nameof(").Append(comp.FieldName).AppendLine("),");
+                sb.Append(pad3).Append("DeclaringType = typeof(").Append(implementationTypeName).AppendLine("),");
                 sb.Append(pad3).Append("ComponentType = ").Append(GeneratedTypeNames.RegisteredType)
                     .Append(".FromComponent<").Append(comp.ComponentTypeName).AppendLine(">()");
                 sb.Append(pad2).Append('}').AppendLine(trailing);
@@ -100,6 +110,17 @@ internal static class BehaviorDescriptorEmitter {
                 .Append('<').Append(typeNames[i]).Append(">()").AppendLine(trailing);
         }
         sb.Append(pad1).AppendLine("],");
+    }
+
+    private static void AppendExternal(StringBuilder sb, ExternalInjectionFieldModel field, string source,
+        string owner, string pad, string fieldPad) {
+        sb.Append(pad).Append("new ").Append(GeneratedTypeNames.ExternalDependency).AppendLine(" {");
+        sb.Append(fieldPad).Append("FieldName = nameof(").Append(field.FieldName).AppendLine("),");
+        sb.Append(fieldPad).Append("DeclaringType = typeof(").Append(owner).AppendLine("),");
+        sb.Append(fieldPad).Append("DependencyType = typeof(").Append(field.TypeName).AppendLine("),");
+        sb.Append(fieldPad).Append("Source = ").Append(GeneratedTypeNames.DependencySource).Append('.').Append(source).AppendLine(",");
+        sb.Append(fieldPad).Append("IsOptional = ").Append(field.IsNullable ? "true" : "false").AppendLine();
+        sb.Append(pad).AppendLine("},");
     }
 
     private static string CardinalityName(DependencyCardinalityModel c) => c switch {

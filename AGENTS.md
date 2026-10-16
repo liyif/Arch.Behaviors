@@ -4,7 +4,7 @@
 
 - Use a .NET 10 SDK. Run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj` from this repository root.
 - Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
-- The existing xUnit + FluentAssertions suite contains 66 tests (33 original, 20 correctness regressions and 13 service-injection cases). TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
+- The existing xUnit + FluentAssertions suite contains 82 tests (33 original, 20 correctness regressions, 13 service-injection and 16 configuration/plan cases). TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
 - Tests and sample reference the generator as an analyzer (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
 - Runtime and generator each declare InternalsVisibleTo Arch.Behaviors.Tests. Generated consumer overrides use protected; same-assembly overrides use protected internal. The emitter bases this choice on the containing assembly.
 - Tests/sample materialize generated files under obj/Debug/net10.0/generated/Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.BehaviorGenerator/. Never edit generated or ignored build output.
@@ -25,12 +25,14 @@
 - FromBehavior shapes: TI -> One, TI? -> Optional, IReadOnlyList<TI>/IEnumerable<TI>/TI[] -> Many. A nullable collection is still Many and is assigned a non-null empty/result collection. Preserve this pinned behavior unless a paired runtime change is explicitly requested.
 - Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Other diagnostics ARCHBEHAVIOR001–006 validate partial/base/concrete/contracts/component field/injection target.
 - BehaviorModelExtractor produces value-equatable models. BehaviorSourceEmitter emits a constructor, BindComponents, InjectDependencies, static Descriptor and a module initializer named RegisterBehaviorDescriptor, which calls BehaviorCatalog.Register.
+- Generated descriptors use metadata schema 1; legacy/mismatched schemas fail at Runtime construction. AutoRegister=false disables the module initializer while keeping a complete Descriptor.
 - Keep WellKnownSymbols and GeneratedTypeNames hardcoded metadata names aligned with runtime types, including generic arities and the top-level DependencyCardinality enum. The generator has no runtime assembly reference.
 - Interface extraction starts from directly declared contracts and includes their transitive parent interfaces, excluding IBehavior and deduplicating diamond paths. It does not import class-inherited interfaces/fields or add implementation inheritance rules.
 
 ## Runtime invariants and known behavior
 
-- Pools are per archetype, memoized by BehaviorRuntime.GetPool. Build applies component conditions, then fixed-point mandatory dependency availability, then specificity (RequiredComponents.Count + ExcludedComponents.Count) and priority selection.
+- Pools and pure resolution plans are per archetype, memoized by BehaviorRuntime. BehaviorPlanCompiler applies component conditions, then fixed-point mandatory dependency availability, then specificity (RequiredComponents.Count + ExcludedComponents.Count) and priority selection.
+- Explain validates archetype ownership and returns immutable component, dependency, exclusion and contract reports without creating a pool or invoking factories/events. Pools consume the same cached plan; ambiguity events remain pool-construction events.
 - SurvivingDescriptors contains all survivors, not just single-value winners. Sparse/SparseList indices refer to this dense survivor order. BehaviorGraph must construct only these descriptors; dropped implementations must never run InjectDependencies.
 - Construct every behavior first, then inject dependencies. InitialPoolSize is a prewarm count (default 8), not a maximum. Empty queues raise PoolExhausted and allocate another graph; Dispose returns it to the queue.
 - GetBehavior(int) and the generic single-value path intentionally omit absence/bounds checks. Mandatory dependencies of survivors have a provider. TryGetBehavior and GetBehaviors are checked paths; Optional/Many must tolerate missing providers and out-of-range contract IDs.
@@ -40,12 +42,13 @@
 - Borrow(Entity) and graph MoveTo(Entity) validate world ownership and liveness. MoveTo requires the pool archetype and validates before changing bindings. A failed Borrow returns its rented graph, including when a callback changes the target entity before binding. BindChunk/MoveToIndex remain low-level operations whose valid indices and structural-change discipline are the caller’s responsibility.
 - Resource fields are injected once per graph construction, through Binding.GetResource<T>(). Exact dictionary type lookup, no assignability search, default on absence. Non-nullable fields do not enforce presence. The caller owns resource lifetime. The supplied dictionary is retained, not copied.
 - FromService fields resolve through the caller-supplied IServiceProvider once per graph. Non-nullable fields require registration; nullable fields allow absence. Provider exceptions propagate. The runtime owns no provider/scope and adds no DI package dependency. Scope lifetimes must cover all runtime use; transient fields are retained across rentals. Collections and nullable value types use the provider's exact requested-type semantics, not FromBehavior cardinality rules.
-- Registration is process-global and mutable; each Runtime snapshots membership from either supplied descriptors or the catalog. Late registrations affect only new runtimes. Descriptor objects themselves remain mutable, and concurrent catalog mutation/runtime creation is not supported. Resource lifetime/disposal remains caller-owned.
+- Registration is process-global and mutable; each Runtime deep-freezes metadata from either supplied descriptors or the catalog, rejecting duplicate concrete implementations and inconsistent type/ID identities. Public Descriptors exports detached declaration copies. Late registrations affect only new runtimes; concurrent catalog mutation/runtime creation is not supported. Resource lifetime/disposal remains caller-owned.
 
 ## Style and scope
 
 - Runtime usings are wrapped in #region / #endregion, followed by file-scoped namespace Arch.Behaviors;. Preserve this style in renamed/new runtime files.
 - Nullable annotations are enabled; generated source uses #nullable enable and global-qualified names.
+- Full DI implementation progress is tracked in docs/di-implementation-plan.zh-CN.md. P1 freezes metadata and adds factory-free Explain; strict ranking/resource/lifecycle/inheritance changes remain staged.
 - Standard external-service DI is documented in docs/di-integration.md. Keep container construction out of archetype resolution; Autofac graph takeover was explicitly rejected by the user.
 - The naming migration is complete. Correctness repairs are tracked in docs/runtime-correctness.md and have dedicated regression tests. Do not change resource semantics, tied One resolution policy, implementation inheritance, structural editing guarantees or threading as incidental cleanup.
 - The old runtime hand-written example was removed in favor of the generated sample. Do not restore it.

@@ -18,6 +18,8 @@ internal static class ServiceInjectionDemo {
 
         Console.WriteLine();
         Console.WriteLine("=== Standard DI: one scoped service across entity moves and graph reuse ===");
+        var report = runtime.Explain(world.GetEntityData(first).Archetype);
+        Console.WriteLine($"  plan: {report.Implementations[0].Dependencies.Count(x => x.Source == DependencySource.Service)} service declarations");
         using (var lease = runtime.Borrow(first)) {
             lease.GetBehavior<IVisit>().Record();
             lease.MoveTo(second);

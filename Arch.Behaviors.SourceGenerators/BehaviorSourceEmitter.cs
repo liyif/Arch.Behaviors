@@ -51,7 +51,7 @@ internal static class BehaviorSourceEmitter {
         BehaviorDescriptorEmitter.Append(sb, model, memberIndent);
         sb.AppendLine();
 
-        BehaviorRegistrationEmitter.Append(sb, model, memberIndent);
+        if (model.AutoRegister) BehaviorRegistrationEmitter.Append(sb, model, memberIndent);
 
         sb.Append(classPad).AppendLine("}");
 

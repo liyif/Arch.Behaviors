@@ -2,14 +2,14 @@
 
 Composable behavior objects over the [Arch](https://github.com/genaray/Arch) ECS. Define business contracts such as `IPosition` or `IDamageable`, implement them with `[Behavior]`, and compose collaborators with `[FromBehavior]`. Implementations are selected per archetype from component requirements and exclusions.
 
-**Status: `0.2.0-alpha1`.** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Runtime resolution and pooling rules are preserved. The source is prepared for packaging; this repository does not establish that the new package has been published.
+**Status: `0.3.0-alpha1` (DI implementation in progress).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Runtime resolution and pooling rules are preserved. The source is prepared for packaging; this repository does not establish that the new package has been published.
 
 ## Install
 
 Once the new package is published, consumers reference `Arch.Behaviors` alone:
 
 ```bash
-dotnet add package Arch.Behaviors --version 0.2.0-alpha1
+dotnet add package Arch.Behaviors --version 0.3.0-alpha1
 ```
 
 The package includes `Arch.Behaviors.SourceGenerators.dll` under `analyzers/dotnet/cs/`. C# consumers discover the analyzer through NuGet. `build/Arch.Behaviors.props` provides the generator configuration. Set `ArchBehaviorsSkipGenerator=true` to opt out of generation.
@@ -115,6 +115,14 @@ Pass an `IReadOnlyDictionary<Type, object>` to the `resources` constructor argum
 
 `[FromResource]` fields are assigned when a graph is created, including initial pool prewarming. Renting or moving a graph does not reinject them. Reference-type resources can be shared across behaviors and runtimes; value-type resources are copied. The caller owns resource lifetime and disposal. Missing resources yield `default(T)`, including null for a reference field declared non-nullable; nullable annotations do not impose a runtime requirement. Resource absence does not exclude an implementation.
 
+## Inspect resolution without constructing objects
+
+Call runtime.Explain(archetype) to obtain a cached, immutable report of component conditions, excluded implementations, mandatory-dependency provider links, dependency field sources and contract states. Explain does not construct a graph, resolve services or raise pool events. The pool consumes this same plan.
+
+Generated metadata uses schema 1. Rebuild declarations with the matching generator when upgrading from 0.2.0; old schema descriptors are rejected explicitly. [Behavior(AutoRegister = false)] generates a complete Descriptor without automatic module registration, for explicit composition roots.
+
+Descriptors is a compatibility export that allocates detached copies; use Explain for repeated inspection. This P1 release still uses the existing condition-count ranking, tied One availability and resource-default rules. Later changes are specified separately in the implementation plan.
+
 ## Resolution and pooling
 
 On first access to an archetype, `ArchetypeBehaviorPool`:
@@ -167,10 +175,12 @@ dotnet pack Arch.Behaviors/Arch.Behaviors.csproj -c Release
 dotnet pack Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj -c Release
 ```
 
-The 66 tests include 13 standard-service integration cases, the original 33 cases and 20 correctness regressions covering ambiguity, checked IDs, copied/stale leases, entity binding, membership snapshots and interface inheritance. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Implementation class inheritance and inherited fields remain unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Descriptor objects are still mutable, and the runtime is not synchronized for concurrent use.
+The 82 tests include 16 configuration/plan cases, 13 standard-service integration cases, the original 33 cases and 20 correctness regressions covering ambiguity, checked IDs, copied/stale leases, entity binding, membership snapshots and interface inheritance. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Implementation class inheritance and inherited fields remain unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Execution metadata is deep-frozen; public Descriptors returns detached declaration copies. Duplicate concrete implementation registrations and inconsistent type/ID metadata are rejected. The runtime is not synchronized for concurrent use.
 
 The full type/member migration reference is in `docs/naming-strategy.zh-CN.md`; the retained test scope is in `docs/testing-targets.md`.
 
 The current correctness fixes and acceptance criteria are recorded in `docs/runtime-correctness.md`.
 
 The proposed complete DI strategy is in [docs/di-strategy.zh-CN.md](docs/di-strategy.zh-CN.md). It separates the implemented baseline from future strict resolution, metadata freezing, ownership and inheritance changes; those proposals are not current runtime guarantees.
+
+Implementation progress and per-stage gates are recorded in [docs/di-implementation-plan.zh-CN.md](docs/di-implementation-plan.zh-CN.md).

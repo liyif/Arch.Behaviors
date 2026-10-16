@@ -113,6 +113,9 @@ internal static class BehaviorModelExtractor {
             RequiredComponents = require,
             ExcludedComponents = except,
             Priority = priority,
+            AutoRegister = !type.GetAttributes().Any(attribute =>
+                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, known.BehaviorAttribute)
+                && attribute.NamedArguments.Any(argument => argument.Key == "AutoRegister" && argument.Value.Value is false)),
             SameAssemblyAsBehaviorBase = sameAssemblyAsBehaviorBase,
         };
 

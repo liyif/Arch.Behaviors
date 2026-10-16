@@ -7,7 +7,7 @@ namespace Arch.Behaviors;
 /// <summary>
 /// Declares that a behavior implementation depends on another behavior, referenced by its interface.
 /// <para>
-/// Resolved during <see cref="ArchetypeBehaviorPool.Build"/> against the interfaces still provided by surviving
+/// Resolved during <see cref="BehaviorPlanCompiler"/> against the interfaces still provided by surviving
 /// implementations in the pool. The <see cref="Cardinality"/> governs whether the dependency is
 /// mandatory and how it participates in the drop cascade.
 /// </para>
@@ -33,4 +33,7 @@ public sealed record BehaviorDependency {
     /// It does not select a named provider.
     /// </summary>
     public required string FieldName;
+
+    /// <summary>The type that declares this field, including inherited template fields.</summary>
+    public Type? DeclaringType;
 }

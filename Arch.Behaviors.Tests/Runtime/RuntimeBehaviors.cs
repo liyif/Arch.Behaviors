@@ -119,3 +119,7 @@ internal sealed partial class DiamondValueBehavior : BehaviorBase, IDiamondValue
     [FromComponent] private ComponentRef<ComponentA> _value;
     public int V => _value.Value.V;
 }
+
+
+[Behavior(AutoRegister = false)]
+internal sealed partial class LateRegistrationProbeBehavior : BehaviorBase, IRegistrationProbe;

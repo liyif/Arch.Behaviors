@@ -245,8 +245,8 @@ public class BehaviorResolutionTests {
         var runtime = new BehaviorRuntime(world, descriptors: descriptors);
         var entity = world.Create(new ComponentB { V = 1 });
         _ = PoolFor(runtime, entity);
-        // Descriptors is constructed via ToArray() so it's a separate instance — verify contents match.
-        runtime.Descriptors.Should().Equal(descriptors);
+        // The public export is detached from execution metadata; compare declaration values.
+        runtime.Descriptors.Should().BeEquivalentTo(descriptors);
     }
 }
 

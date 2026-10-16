@@ -8,18 +8,26 @@ namespace Arch.Behaviors;
 /// Descriptor for a single concrete behavior implementation.
 /// <para>
 /// One instance exists per implementation type registered with <see cref="BehaviorRuntime"/>. The descriptor
-/// is inspected by <see cref="ArchetypeBehaviorPool.Build"/> when a pool is constructed for a given archetype:
+/// is inspected by <see cref="BehaviorPlanCompiler"/> when a pool is constructed for a given archetype:
 /// it decides whether this implementation is viable for that archetype, which interfaces it can
 /// satisfy, and — when several implementations compete for the same interface — how the winner is
 /// chosen.
 /// </para>
 /// </summary>
 public sealed record BehaviorDescriptor {
+    public const int CurrentSchemaVersion = 1;
+
+    /// <summary>Generated metadata schema. Zero denotes a legacy descriptor that must be rebuilt.</summary>
+    public int SchemaVersion;
+
+    /// <summary>External dependency declarations used for diagnostics and graph construction.</summary>
+    public IReadOnlyList<ExternalDependency> ExternalDependencies = Array.Empty<ExternalDependency>();
+
     /// <summary>
     /// ECS components that must be present on an entity's archetype for this implementation to be
     /// usable at all.
     /// <para>
-    /// During <see cref="ArchetypeBehaviorPool.Build"/> every dependency here is matched against the pool's
+    /// During <see cref="BehaviorPlanCompiler"/> every dependency here is matched against the pool's
     /// <see cref="Signature"/> by component id. If any required component is missing from the
     /// archetype, the implementation is dropped before any further resolution takes place.
     /// </para>

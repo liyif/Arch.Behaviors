@@ -20,6 +20,8 @@ internal static class GeneratedTypeNames {
     public static readonly string RegisteredType = Global("Arch.Behaviors.RegisteredType");
     public static readonly string BehaviorDescriptor = Global("Arch.Behaviors.BehaviorDescriptor");
     public static readonly string BehaviorDependency = Global("Arch.Behaviors.BehaviorDependency");
+    public static readonly string ExternalDependency = Global("Arch.Behaviors.ExternalDependency");
+    public static readonly string DependencySource = Global("Arch.Behaviors.DependencySource");
     public static readonly string ComponentDependency = Global("Arch.Behaviors.ComponentDependency");
     public static readonly string DependencyCardinality = Global("Arch.Behaviors.DependencyCardinality");
     public static readonly string EnumerableToArray = Global("System.Linq.Enumerable") + ".ToArray";

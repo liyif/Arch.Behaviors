@@ -7,6 +7,8 @@ using Arch.Core;
 namespace Arch.Behaviors;
 
 public class BehaviorRuntime {
+    private readonly BehaviorConfiguration _configuration;
+    private readonly Dictionary<Archetype, BehaviorResolutionPlan> _plans = new();
     public delegate void BehaviorPoolExhaustedHandler(ArchetypeBehaviorPool pool);
     public delegate void BehaviorAmbiguityHandler(ArchetypeBehaviorPool pool, Signature signature, int interfaceId);
 
@@ -15,17 +17,21 @@ public class BehaviorRuntime {
         IEnumerable<BehaviorDescriptor>? descriptors = null,
         int initialPoolSize = 8,
         IServiceProvider? services = null) {
+        if (world is null) throw new ArgumentNullException(nameof(world));
+        if (initialPoolSize < 0) throw new ArgumentOutOfRangeException(nameof(initialPoolSize));
         World = world;
         Services = services;
         Resources = resources?? new Dictionary<Type, object>();
-        Descriptors = (descriptors ?? BehaviorCatalog.Descriptors).ToArray();
+        _configuration = new BehaviorConfiguration(descriptors ?? BehaviorCatalog.Descriptors, descriptors is null);
         Pools = new Dictionary<Archetype, ArchetypeBehaviorPool>();
         InitialPoolSize = initialPoolSize;
     }
 
     public World World { get; internal set; }
     private Dictionary<Archetype, ArchetypeBehaviorPool> Pools { get; }
-    public IReadOnlyList<BehaviorDescriptor> Descriptors { get; }
+    /// <summary>Detached declaration copies. Mutating these values cannot change execution metadata.</summary>
+    public IReadOnlyList<BehaviorDescriptor> Descriptors => _configuration.Export();
+    internal IReadOnlyList<FrozenBehaviorDescriptor> FrozenDescriptors => _configuration.Descriptors;
     public int InitialPoolSize { get; }
     public IReadOnlyDictionary<Type, object> Resources { get; }
 
@@ -41,6 +47,28 @@ public class BehaviorRuntime {
 
     internal void RaiseResolutionAmbiguity(ArchetypeBehaviorPool pool, Signature signature, int interfaceId) {
         ResolutionAmbiguity?.Invoke(pool, signature, interfaceId);
+    }
+
+    /// <summary>Compiles a read-only report without constructing behavior or service instances.</summary>
+    public BehaviorResolutionReport Explain(Archetype archetype) => GetResolutionPlan(archetype).Report;
+
+    internal BehaviorResolutionPlan GetResolutionPlan(Archetype archetype) {
+        ValidateArchetype(archetype);
+        if (_plans.TryGetValue(archetype, out var existing)) return existing;
+        var signature = archetype.Signature.Components;
+        var components = new FrozenRegisteredType[signature.Length];
+        for (var i = 0; i < signature.Length; i++)
+            components[i] = new FrozenRegisteredType(signature[i].Type, signature[i].Id);
+        var plan = BehaviorPlanCompiler.Compile(FrozenDescriptors, components);
+        _plans.Add(archetype, plan);
+        return plan;
+    }
+
+    private void ValidateArchetype(Archetype archetype) {
+        if (archetype is null) throw new ArgumentNullException(nameof(archetype));
+        foreach (var candidate in World.Archetypes.AsSpan())
+            if (ReferenceEquals(candidate, archetype)) return;
+        throw new ArgumentException("Archetype does not belong to this runtime's world.", nameof(archetype));
     }
 
     public ArchetypeBehaviorPool GetPool(Archetype archetype) {

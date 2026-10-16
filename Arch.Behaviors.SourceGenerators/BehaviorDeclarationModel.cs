@@ -28,6 +28,7 @@ internal sealed record BehaviorDeclarationModel {
     public required EquatableArray<ExternalInjectionFieldModel> ServiceInjections;
 
     public required int Priority;
+    public required bool AutoRegister;
 
     /// <summary>
     /// True if this impl resides in the same assembly as <c>BehaviorBase</c>. When true, the emitted
