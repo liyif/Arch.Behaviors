@@ -33,13 +33,17 @@ public sealed record RegisteredType {
     /// </summary>
     public required Type Type;
 
+    /// <summary>Generated strongly typed, read-only collection construction; no member reflection.</summary>
+    public Func<IBehavior[], object>? CollectionFactory;
+
     /// <summary>
     /// Creates a <see cref="RegisteredType"/> for a behavior interface, taking the id from the behavior registry for
     /// <typeparamref name="TContract"/>.
     /// </summary>
     /// <typeparam name="TContract">The behavior interface type.</typeparam>
     public static RegisteredType FromContract<TContract>() where TContract : IBehavior {
-        return new RegisteredType { Type = typeof(TContract), Id = BehaviorContract<TContract>.Id };
+        return new RegisteredType { Type = typeof(TContract), Id = BehaviorContract<TContract>.Id,
+            CollectionFactory = BehaviorContract<TContract>.CollectionFactory };
     }
 
     /// <summary>

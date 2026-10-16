@@ -104,6 +104,7 @@ internal sealed class BehaviorConfiguration {
 
     private static void ValidateContract(FrozenRegisteredType value, Type implementation, TypeIdentities identities) {
         ValidateIdentity(value, implementation, identities);
+        if (value.CollectionFactory is null) throw Invalid(implementation, "contract collection factory is required; use RegisteredType.FromContract<T>()");
         if (!BehaviorCatalog.MatchesContractIdentity(value.Type, value.Id))
             throw Invalid(implementation, $"contract '{value.Type}' does not match its registered id {value.Id}");
         if (!value.Type.IsInterface || value.Type == typeof(IBehavior) || !typeof(IBehavior).IsAssignableFrom(value.Type))

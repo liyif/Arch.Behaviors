@@ -9,7 +9,7 @@
         <!-- NuGet packaging — runtime library bundling the source generator as an analyzer DLL. -->
         <IsPackable>true</IsPackable>
         <PackageId>Arch.Behaviors</PackageId>
-        <Version>0.3.0-alpha1</Version>
+        <Version>0.3.0-alpha2</Version>
         <Authors>liyif</Authors>
         <Description>Dependency-injection layer for the Arch ECS: declare behavior implementations with [Behavior], inject collaborators with [FromBehavior], expose components with [FromComponent], gate by archetype with [RequiresComponent]/[ExcludesComponent]. The source generator emits the per-impl ctor/BindComponents/InjectDependencies/Descriptor boilerplate and auto-registers impls into the global BehaviorCatalog at assembly-load time via [ModuleInitializer].</Description>
         <PackageTags>arch;ecs;behavior;di;dependency-injection;source-generator</PackageTags>

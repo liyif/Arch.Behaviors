@@ -13,5 +13,11 @@ public struct ComponentRef<TComponent> {
         _binding = binding;
     }
 
-    public ref TComponent Value => ref _array[_binding.EntityIndex];
+    public ref TComponent Value {
+        get {
+            if (_binding is null) throw new InvalidOperationException("Component reference has not been bound.");
+            _binding.EnsureBound();
+            return ref _array[_binding.EntityIndex];
+        }
+    }
 }

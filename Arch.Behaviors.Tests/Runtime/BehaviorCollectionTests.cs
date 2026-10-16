@@ -1,0 +1,70 @@
+#region
+
+using Arch.Behaviors.Attributes;
+using Arch.Core;
+using FluentAssertions;
+using Xunit;
+
+#endregion
+
+namespace Arch.Behaviors.Tests.Runtime;
+
+public class BehaviorCollectionTests {
+    [Fact]
+    public void Many_views_are_cached_readonly_and_each_array_field_is_independent() {
+        using var world = World.Create();
+        var runtime = new BehaviorRuntime(world, descriptors: [ManyViewBehavior.Descriptor], initialPoolSize: 1);
+        var entity = world.Create();
+        using var lease = runtime.Borrow(entity);
+        var behavior = (ManyViewBehavior)lease.GetBehavior<IManyView>();
+        var view = lease.GetBehaviors<IManyView>();
+        view.Should().BeSameAs(lease.GetBehaviors<IManyView>());
+        view.Should().BeSameAs(behavior.List).And.BeSameAs(behavior.Enumerable);
+        view.Should().ContainSingle().Which.Should().BeSameAs(behavior);
+        Action mutate = () => ((IList<IManyView>)view).Clear();
+        mutate.Should().Throw<NotSupportedException>();
+        behavior.Array1.Should().NotBeSameAs(behavior.Array2);
+        behavior.Array1[0] = null!;
+        behavior.Array2[0].Should().BeSameAs(behavior);
+        view[0].Should().BeSameAs(behavior);
+        for (var i = 0; i < 10000; i++) lease.GetBehaviors<IManyView>();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100000; i++) lease.GetBehaviors<IManyView>();
+        (GC.GetAllocatedBytesForCurrentThread() - before).Should().Be(0);
+    }
+
+    [Fact]
+    public void Entity_and_component_reads_require_binding_and_return_clears_it() {
+        using var world = World.Create();
+        var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
+        var entity = world.Create(new ComponentA { V = 7 });
+        var archetype = world.GetEntityData(entity).Archetype;
+        var lease = runtime.Borrow(archetype);
+        var behavior = lease.GetBehavior<IComponentValue>();
+        Action entityRead = () => { var value = behavior.Binding.Entity; };
+        Action componentRead = () => { var value = behavior.V; };
+        entityRead.Should().Throw<InvalidOperationException>();
+        componentRead.Should().Throw<InvalidOperationException>();
+        lease.MoveTo(entity);
+        behavior.V.Should().Be(7);
+        lease.Dispose();
+        componentRead.Should().Throw<InvalidOperationException>();
+        using var fresh = runtime.Borrow(archetype);
+        componentRead.Should().Throw<InvalidOperationException>();
+        fresh.MoveTo(entity);
+        fresh.GetBehavior<IComponentValue>().V.Should().Be(7);
+    }
+}
+
+internal interface IManyView : IBehavior;
+[Behavior(AutoRegister = false)]
+internal sealed partial class ManyViewBehavior : BehaviorBase, IManyView {
+    [FromBehavior] private IReadOnlyList<IManyView> _list;
+    [FromBehavior] private IEnumerable<IManyView> _enumerable;
+    [FromBehavior] private IManyView[] _array1;
+    [FromBehavior] private IManyView[] _array2;
+    public IReadOnlyList<IManyView> List => _list;
+    public IEnumerable<IManyView> Enumerable => _enumerable;
+    public IManyView[] Array1 => _array1;
+    public IManyView[] Array2 => _array2;
+}

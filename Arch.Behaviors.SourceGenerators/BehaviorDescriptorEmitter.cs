@@ -23,7 +23,7 @@ internal static class BehaviorDescriptorEmitter {
 
         sb.Append(pad).Append("public static ").Append(GeneratedTypeNames.BehaviorDescriptor).AppendLine(" Descriptor => new() {");
 
-        sb.Append(pad1).AppendLine("SchemaVersion = 1,");
+        sb.Append(pad1).AppendLine("SchemaVersion = 2,");
         sb.Append(pad1).Append("Type = typeof(").Append(implementationTypeName).AppendLine("),");
         sb.Append(pad1).Append("Factory = ctx => new ").Append(implementationTypeName).AppendLine("(ctx),");
 

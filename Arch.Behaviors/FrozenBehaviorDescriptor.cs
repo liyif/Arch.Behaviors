@@ -4,9 +4,9 @@
 
 namespace Arch.Behaviors;
 
-internal readonly record struct FrozenRegisteredType(Type Type, int Id) {
-    internal static FrozenRegisteredType From(RegisteredType type) => new(type.Type, type.Id);
-    internal RegisteredType Export() => new() { Type = Type, Id = Id };
+internal readonly record struct FrozenRegisteredType(Type Type, int Id, Func<IBehavior[], object>? CollectionFactory = null) {
+    internal static FrozenRegisteredType From(RegisteredType type) => new(type.Type, type.Id, type.CollectionFactory);
+    internal RegisteredType Export() => new() { Type = Type, Id = Id, CollectionFactory = CollectionFactory };
 }
 
 internal readonly record struct FrozenComponentDependency(
