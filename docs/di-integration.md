@@ -32,7 +32,7 @@ using var provider = new ServiceCollection()
     });
 using var worldScope = provider.CreateScope();
 using var world = World.Create();
-var runtime = new BehaviorRuntime(world, services: worldScope.ServiceProvider);
+using var runtime = new BehaviorRuntime(world, services: worldScope.ServiceProvider);
 // Use runtime only while worldScope is alive.
 ```
 
@@ -67,3 +67,7 @@ Local evidence: `/tmp/arch-behaviors-service-di/results/service-injection.trx`, 
 0 material findings. Verified every implementation acceptance criterion against the complete `52bad33...f8a176e` change: required/optional exact-type lookup, provider exception propagation, once-per-graph injection, caller-owned scopes, collection/value-type semantics, independent legacy resources, and absence of Autofac/container construction in archetype resolution.
 
 Total findings: Standards 0; Spec 0. All implementation, verification and review checks for this change are complete.
+
+Runtime now implements IDisposable and IAsyncDisposable. Return all leases before closing; a close attempt with active leases fails without changing the runtime. Runtime disposes only its owned behavior instances, in reverse creation order per graph, and never the caller's World, provider, scope, services or resources. DisposeAsync prefers async disposal; sync Dispose rejects existing async-only graphs before closing. Close the runtime before its service scope and World.
+
+Prepare(archetype, count) tops up available graphs, not active rentals. Async-only behavior graphs require PrepareAsync; synchronous exhaustion asks for another async preparation. A failed preparation cleans only its newly constructed graphs and preserves earlier available graphs. Construction and cleanup reject reentrant runtime mutations; ordinary nested borrowing from business callbacks remains supported.

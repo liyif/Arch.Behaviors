@@ -6,7 +6,7 @@ using Arch.Core;
 
 namespace Arch.Behaviors;
 
-public class BehaviorRuntime {
+public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
     private readonly BehaviorConfiguration _configuration;
     private readonly Dictionary<Archetype, BehaviorResolutionPlan> _plans = new();
     public delegate void BehaviorPoolExhaustedHandler(ArchetypeBehaviorPool pool);
@@ -27,7 +27,7 @@ public class BehaviorRuntime {
         InitialPoolSize = initialPoolSize;
     }
 
-    public World World { get; internal set; }
+    public World World { get; }
     private Dictionary<Archetype, ArchetypeBehaviorPool> Pools { get; }
     /// <summary>Detached declaration copies. Mutating these values cannot change execution metadata.</summary>
     public IReadOnlyList<BehaviorDescriptor> Descriptors => _configuration.Export();
@@ -53,6 +53,7 @@ public class BehaviorRuntime {
     public BehaviorResolutionReport Explain(Archetype archetype) => GetResolutionPlan(archetype).Report;
 
     internal BehaviorResolutionPlan GetResolutionPlan(Archetype archetype) {
+        EnsureAvailable();
         ValidateArchetype(archetype);
         if (_plans.TryGetValue(archetype, out var existing)) return existing;
         var signature = archetype.Signature.Components;
@@ -71,17 +72,12 @@ public class BehaviorRuntime {
         throw new ArgumentException("Archetype does not belong to this runtime's world.", nameof(archetype));
     }
 
-    public ArchetypeBehaviorPool GetPool(Archetype archetype) {
-        if (!Pools.TryGetValue(archetype, out var pool))
-            Pools[archetype] = pool = new ArchetypeBehaviorPool(this, archetype, InitialPoolSize);
-        return pool;
-    }
-
     public BehaviorLease Borrow(Archetype archetype) {
         return GetPool(archetype).Rent();
     }
 
     public BehaviorLease Borrow(Entity entity) {
+        EnsureAvailable();
         ValidateEntity(World, entity);
         var data = World.GetEntityData(entity);
         var lease = Borrow(data.Archetype);
@@ -102,6 +98,7 @@ public class BehaviorRuntime {
     }
 
     public void ForEach<TContract>(Action<TContract> action) where TContract : IBehavior {
+        EnsureAvailable();
         if (action is null) throw new ArgumentNullException(nameof(action));
         var archetypes = World.Archetypes.AsSpan().ToArray();
         var contractId = BehaviorContract<TContract>.Id;

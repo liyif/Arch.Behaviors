@@ -7,18 +7,16 @@ using Arch.Core;
 namespace Arch.Behaviors;
 
 public class ArchetypeBehaviorPool {
-    public ArchetypeBehaviorPool(
+    internal ArchetypeBehaviorPool(
         BehaviorRuntime runtime,
-        Archetype archetype,
-        int initialPoolSize) {
+        Archetype archetype, BehaviorResolutionPlan plan) {
         Runtime = runtime;
         World = runtime.World;
         Archetype = archetype;
         Signature = archetype.Signature;
-        Buffer = new Queue<BehaviorGraph>(initialPoolSize);
+        Buffer = new Queue<BehaviorGraph>();
         Descriptors = runtime.FrozenDescriptors;
 
-        var plan = runtime.GetResolutionPlan(archetype);
         if (!plan.Report.CanInstantiate)
             throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
         Sparse = plan.Sparse;
@@ -31,13 +29,13 @@ public class ArchetypeBehaviorPool {
                 Runtime.RaiseResolutionAmbiguity(this, Signature, contractId);
             }
 
-        for (var i = 0; i < initialPoolSize; i++) Buffer.Enqueue(new BehaviorGraph(this));
+
     }
 
     public BehaviorRuntime Runtime { get; }
-    public World World { get; internal set; }
-    public Signature Signature { get; internal set; }
-    public Archetype Archetype { get; internal set; }
+    public World World { get; }
+    public Signature Signature { get; }
+    public Archetype Archetype { get; }
     internal Queue<BehaviorGraph> Buffer { get; }
 
     internal int[] Sparse { get; private set; }
@@ -54,11 +52,12 @@ public class ArchetypeBehaviorPool {
     internal FrozenBehaviorDescriptor[] SurvivingDescriptors { get; private set; } = Array.Empty<FrozenBehaviorDescriptor>();
 
 
-    public BehaviorLease Rent() {
-        if (Buffer.TryDequeue(out var graph)) return new BehaviorLease(this, graph);
-        Runtime.RaisePoolExhausted(this);
-        return new BehaviorLease(this, new BehaviorGraph(this));
-    }
+    internal List<BehaviorGraph> Graphs { get; } = new();
+    internal bool RequiresAsyncPreparation => SurvivingDescriptors.Any(x =>
+        typeof(IAsyncDisposable).IsAssignableFrom(x.Type) && !typeof(IDisposable).IsAssignableFrom(x.Type));
+
+    public int AvailableCount => Buffer.Count;
+    public BehaviorLease Rent() => Runtime.Rent(this);
 
     public bool HasUniqueBehavior(int contractId) {
         return (uint)contractId < (uint)SparseUnique.Length && SparseUnique[contractId];

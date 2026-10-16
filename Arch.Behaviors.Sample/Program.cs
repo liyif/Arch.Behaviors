@@ -232,7 +232,7 @@ internal static class Program {
         // both). It only matters for One-cardinality [FromBehavior], where the cascade relies
         // on a unique provider. We log it so the reader can see where the pipeline detects it.
         using var world = World.Create();
-        var runtime = new BehaviorRuntime(world);
+        using var runtime = new BehaviorRuntime(world);
         runtime.ResolutionAmbiguity += (pool, sig, interfId) =>
             Console.WriteLine($"    [ambiguity] interface id={interfId} has no unique impl on {sig} (harmless for Many consumers)");
 

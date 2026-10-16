@@ -4,7 +4,7 @@
 
 - Use a .NET 10 SDK. Run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj` from this repository root.
 - Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
-- The existing xUnit + FluentAssertions suite contains 113 tests, including strict resolution and Roslyn diagnostics. TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
+- The existing xUnit + FluentAssertions suite contains 130 tests, including strict resolution and Roslyn diagnostics. TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
 - Sample references the generator as an analyzer. Tests also reference it through GeneratorAssembly alias for direct Roslyn diagnostic tests (avoids polyfill name collisions). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
 - Runtime and generator each declare InternalsVisibleTo Arch.Behaviors.Tests. Generated consumer overrides use protected; same-assembly overrides use protected internal. The emitter bases this choice on the containing assembly.
 - Tests/sample materialize generated files under obj/Debug/net10.0/generated/Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.BehaviorGenerator/. Never edit generated or ignored build output.
@@ -34,7 +34,7 @@
 - Pools and pure resolution plans are per archetype, memoized by BehaviorRuntime. BehaviorPlanCompiler applies component conditions, then fixed-point mandatory dependency availability, then normalized required/excluded set dominance and frontier priority selection.
 - Explain validates archetype ownership and returns immutable component, dependency, exclusion and contract reports without creating a pool or invoking factories/events. Pools consume the same cached plan; ambiguity events remain pool-construction events.
 - SurvivingDescriptors contains all survivors, not just single-value winners. Sparse/SparseList indices refer to this dense survivor order. BehaviorGraph must construct only these descriptors; dropped implementations must never run InjectDependencies.
-- Construct every behavior first, build collection caches, then inject dependencies. InitialPoolSize is a prewarm count (default 8), not a maximum. Empty queues raise PoolExhausted and allocate another graph; Dispose returns it to the queue.
+- Construct every behavior first, validate exact type/binding/ownership, build collection caches, then inject dependencies. Only complete graphs are published. Failure cleans adopted behaviors in reverse creation order and aggregates cleanup errors. InitialPoolSize is a prewarm count (default 8), not a maximum. Empty sync-cleanable queues raise PoolExhausted and allocate another graph; Lease.Dispose only returns it to the queue. Async-only behavior graphs require PrepareAsync and do not expand synchronously.
 - Public GetBehavior throws on absence or ambiguity. TryGetBehavior returns null/false only on absence and throws on ambiguity. Many returns all survivors. One/Optional ambiguity makes the plan non-instantiable before factories run.
 - GetBehaviors returns cached read-only views per Graph/contract. Generated FromContract metadata carries a strongly typed collection factory. Each array injection receives a separate snapshot. Public Behaviors is read-only.
 - Pool, graph and lease uniqueness queries all use SparseUnique; ForEach preflights relevant archetypes and rejects ties before callbacks. Checked queries use unsigned bounds checks for negative/out-of-range IDs.
@@ -48,8 +48,16 @@
 
 - Runtime usings are wrapped in #region / #endregion, followed by file-scoped namespace Arch.Behaviors;. Preserve this style in renamed/new runtime files.
 - Nullable annotations are enabled; generated source uses #nullable enable and global-qualified names.
-- Full DI implementation progress is tracked in docs/di-implementation-plan.zh-CN.md. P1/P2 freeze metadata, add factory-free Explain and strict resolution/query semantics; resource/lifecycle/inheritance changes remain staged.
+- Full DI implementation progress is tracked in docs/di-implementation-plan.zh-CN.md. P1/P2 freeze metadata, add factory-free Explain and strict resolution/query semantics; strict resources and inheritance remain staged; Graph ownership, atomic preparation and Runtime IDisposable/IAsyncDisposable are implemented.
 - Standard external-service DI is documented in docs/di-integration.md. Keep container construction out of archetype resolution; Autofac graph takeover was explicitly rejected by the user.
 - The naming migration is complete. Correctness repairs are tracked in docs/runtime-correctness.md and have dedicated regression tests. Do not change resource semantics, tied One resolution policy, implementation inheritance, structural editing guarantees or threading as incidental cleanup.
 - The old runtime hand-written example was removed in favor of the generated sample. Do not restore it.
 - Do not reintroduce deleted CLAUDE.md, CONTEXT.md, docs/agents tracker scaffolding or assume a .scratch issue tracker. The user's naming strategy and this repository's direct documentation are the spec sources for this migration.
+
+## Runtime lifecycle
+
+- Prepare(count) tops up available graphs, excluding active leases. Prepare(0) currently validates the pure plan; static resource validation follows in S7. PrepareAsync waits for async cleanup when assembly fails. A failed batch only rolls back its new graphs.
+- Runtime owns only factory-delivered behaviors after exact type/current binding/unique instance checks. Rejected results remain factory-owned. Graph/pool constructors are internal; public handles are obtained from the runtime.
+- Activity count is generation based. Close refuses active leases, and synchronous close refuses existing async-only graphs before changing state. DisposeAsync prefers IAsyncDisposable; sync uses IDisposable. Cleanup continues, reports failures and closes once.
+- Construction/preparation/cleanup prevent same-runtime reentry. Normal business callbacks may nest Borrow. Runtime never disposes World, provider/scope, services or resources.
+- GraphConstruction errors preserve original failures as InnerException; failed factories' undelivered objects remain the factory's responsibility.

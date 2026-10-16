@@ -11,7 +11,7 @@ internal static class ServiceInjectionDemo {
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         using var scope = provider.CreateScope();
         using var world = World.Create();
-        var runtime = new BehaviorRuntime(world,
+        using var runtime = new BehaviorRuntime(world,
             descriptors: [VisitBehavior.Descriptor], initialPoolSize: 1, services: scope.ServiceProvider);
         var first = world.Create(new VisitTarget { Id = 1 });
         var second = world.Create(new VisitTarget { Id = 2 });

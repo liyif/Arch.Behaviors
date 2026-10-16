@@ -32,7 +32,7 @@ public class BehaviorPlanTests {
         poolEvents.Should().Be(0);
         runtime.Explain(archetype).Should().BeSameAs(report);
         Action borrow = () => { using var lease = runtime.Borrow(entity); };
-        borrow.Should().Throw<InvalidOperationException>().WithMessage("must not be constructed by Explain");
+        borrow.Should().Throw<InvalidOperationException>().WithMessage("*must not be constructed by Explain*");
         factoryCalls.Should().Be(1);
     }
 
