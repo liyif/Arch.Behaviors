@@ -174,9 +174,9 @@ Update diagnostic suppression/severity configuration to the new IDs. Historical 
 - `Arch.Behaviors.SourceGenerators/`: incremental generator, targeting `netstandard2.0`. No runtime assembly reference; fully qualified runtime names are kept explicitly in the generator.
 - `Arch.Behaviors.Tests/`: xUnit and FluentAssertions tests, targeting `net10.0`, with an analyzer-style generator reference.
 - `Arch.Behaviors.Tests.TemplateLibrary/`: independent net8/net10 assembly for hidden component/contract and private template-field regressions.
-- `Arch.Behaviors.Sample/`: console demo with the same analyzer-style reference, three component combinations and generated implementations throughout.
+- `Arch.Behaviors.Sample/`: runnable gameplay, services, resilience and async scenarios, with generated declarations and explicit composition roots. See the [sample guide](Arch.Behaviors.Sample/README.md).
 
-The sample demonstrates component-driven position polymorphism, multiple damage layers, priority selection, exclusions, batch access, scoped-service injection and effect-plugin degradation/recovery across entity movement and graph reuse. Both runtime and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
+Run the sample without arguments for all scenarios, or append `-- gameplay`, `-- services`, `-- resilience` or `-- async`. Each scenario checks its expected outcomes and can run independently. It covers component-driven polymorphism, One/Optional/Many/RequireAll, priority and exclusions, status traversal, template resources and scoped services, fault reports and explicit repair, and async-only preparation/cleanup. Both runtime and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
 
 ## Build and verify
 
