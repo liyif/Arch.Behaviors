@@ -4,8 +4,8 @@
 
 - Use a .NET 10 SDK. Run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj` from this repository root.
 - Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
-- The existing xUnit + FluentAssertions suite contains 82 tests (33 original, 20 correctness regressions, 13 service-injection and 16 configuration/plan cases). TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
-- Tests and sample reference the generator as an analyzer (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
+- The existing xUnit + FluentAssertions suite contains 109 tests, including strict resolution and Roslyn diagnostics. TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
+- Sample references the generator as an analyzer. Tests also reference it through GeneratorAssembly alias for direct Roslyn diagnostic tests (avoids polyfill name collisions). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
 - Runtime and generator each declare InternalsVisibleTo Arch.Behaviors.Tests. Generated consumer overrides use protected; same-assembly overrides use protected internal. The emitter bases this choice on the containing assembly.
 - Tests/sample materialize generated files under obj/Debug/net10.0/generated/Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.BehaviorGenerator/. Never edit generated or ignored build output.
 - Verify both packages with `dotnet pack` in Release. Runtime bundles the generator under analyzers/dotnet/cs/. Check a separate PackageReference consumer, not only the in-tree ProjectReferences.
@@ -23,7 +23,7 @@
 - Declare a top-level, non-generic partial class deriving BehaviorBase and declaring at least one IBehavior-derived interface. Existing implementations are sealed partial. Sealing is a convention, not a diagnostic currently enforced by the extractor.
 - Attributes: Behavior; FromComponent on ComponentRef<TComponent> fields; FromBehavior on collaborator fields; FromResource on external resource fields; FromService on container-managed services; RequiresComponent and ExcludesComponent (both allow multiple); BehaviorPriority for tiebreaks.
 - FromBehavior shapes: TI -> One, TI? -> Optional, IReadOnlyList<TI>/IEnumerable<TI>/TI[] -> Many. A nullable collection is still Many and is assigned a non-null empty/result collection. Preserve this pinned behavior unless a paired runtime change is explicitly requested.
-- Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Other diagnostics ARCHBEHAVIOR001–006 validate partial/base/concrete/contracts/component field/injection target.
+- Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Diagnostics ARCHBEHAVIOR001–013 also validate field mutability, exclusive sources, supported declarations, external behavior targets, reserved constructors and conflicting conditions.
 - BehaviorModelExtractor produces value-equatable models. BehaviorSourceEmitter emits a constructor, BindComponents, InjectDependencies, static Descriptor and a module initializer named RegisterBehaviorDescriptor, which calls BehaviorCatalog.Register.
 - Generated descriptors use metadata schema 1; legacy/mismatched schemas fail at Runtime construction. AutoRegister=false disables the module initializer while keeping a complete Descriptor.
 - Keep WellKnownSymbols and GeneratedTypeNames hardcoded metadata names aligned with runtime types, including generic arities and the top-level DependencyCardinality enum. The generator has no runtime assembly reference.
@@ -31,13 +31,13 @@
 
 ## Runtime invariants and known behavior
 
-- Pools and pure resolution plans are per archetype, memoized by BehaviorRuntime. BehaviorPlanCompiler applies component conditions, then fixed-point mandatory dependency availability, then specificity (RequiredComponents.Count + ExcludedComponents.Count) and priority selection.
+- Pools and pure resolution plans are per archetype, memoized by BehaviorRuntime. BehaviorPlanCompiler applies component conditions, then fixed-point mandatory dependency availability, then normalized required/excluded set dominance and frontier priority selection.
 - Explain validates archetype ownership and returns immutable component, dependency, exclusion and contract reports without creating a pool or invoking factories/events. Pools consume the same cached plan; ambiguity events remain pool-construction events.
 - SurvivingDescriptors contains all survivors, not just single-value winners. Sparse/SparseList indices refer to this dense survivor order. BehaviorGraph must construct only these descriptors; dropped implementations must never run InjectDependencies.
 - Construct every behavior first, then inject dependencies. InitialPoolSize is a prewarm count (default 8), not a maximum. Empty queues raise PoolExhausted and allocate another graph; Dispose returns it to the queue.
-- GetBehavior(int) and the generic single-value path intentionally omit absence/bounds checks. Mandatory dependencies of survivors have a provider. TryGetBehavior and GetBehaviors are checked paths; Optional/Many must tolerate missing providers and out-of-range contract IDs.
-- Keep the lookup asymmetry unless a runtime semantic change is explicitly requested. Non-empty GetBehaviors currently allocates arrays; caches are a separate change.
-- Pool, graph and lease uniqueness queries all use SparseUnique; ForEach skips tied winners. Checked queries use unsigned bounds checks to handle negative/out-of-range IDs. An ambiguity event still does not reject a One dependency; its existing availability semantics are unchanged.
+- Public GetBehavior throws on absence or ambiguity. TryGetBehavior returns null/false only on absence and throws on ambiguity. Many returns all survivors. One/Optional ambiguity makes the plan non-instantiable before factories run.
+- Non-empty GetBehaviors currently allocates arrays; caches are a separate change.
+- Pool, graph and lease uniqueness queries all use SparseUnique; ForEach preflights relevant archetypes and rejects ties before callbacks. Checked queries use unsigned bounds checks for negative/out-of-range IDs.
 - BehaviorLease is a copyable ref struct whose copies share a graph lease generation. Dispose ends that generation once; repeated/stale/default disposal is a no-op. Every lease access/move checks active generation and throws ObjectDisposedException otherwise. Escaped behavior/raw graph references are not protected. Ordinary instance fields are reused across entities.
 - Borrow(Entity) and graph MoveTo(Entity) validate world ownership and liveness. MoveTo requires the pool archetype and validates before changing bindings. A failed Borrow returns its rented graph, including when a callback changes the target entity before binding. BindChunk/MoveToIndex remain low-level operations whose valid indices and structural-change discipline are the caller’s responsibility.
 - Resource fields are injected once per graph construction, through Binding.GetResource<T>(). Exact dictionary type lookup, no assignability search, default on absence. Non-nullable fields do not enforce presence. The caller owns resource lifetime. The supplied dictionary is retained, not copied.
@@ -48,7 +48,7 @@
 
 - Runtime usings are wrapped in #region / #endregion, followed by file-scoped namespace Arch.Behaviors;. Preserve this style in renamed/new runtime files.
 - Nullable annotations are enabled; generated source uses #nullable enable and global-qualified names.
-- Full DI implementation progress is tracked in docs/di-implementation-plan.zh-CN.md. P1 freezes metadata and adds factory-free Explain; strict ranking/resource/lifecycle/inheritance changes remain staged.
+- Full DI implementation progress is tracked in docs/di-implementation-plan.zh-CN.md. P1/P2 freeze metadata, add factory-free Explain and strict resolution/query semantics; resource/lifecycle/inheritance changes remain staged.
 - Standard external-service DI is documented in docs/di-integration.md. Keep container construction out of archetype resolution; Autofac graph takeover was explicitly rejected by the user.
 - The naming migration is complete. Correctness repairs are tracked in docs/runtime-correctness.md and have dedicated regression tests. Do not change resource semantics, tied One resolution policy, implementation inheritance, structural editing guarantees or threading as incidental cleanup.
 - The old runtime hand-written example was removed in favor of the generated sample. Do not restore it.

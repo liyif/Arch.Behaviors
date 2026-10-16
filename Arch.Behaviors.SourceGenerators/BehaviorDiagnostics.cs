@@ -42,6 +42,30 @@ internal static class BehaviorDiagnostics {
         "'{0}' is not a component type; [RequiresComponent] and [ExcludesComponent] accept component types only",
         Category, DiagnosticSeverity.Error, true);
 
+    public static readonly DiagnosticDescriptor InvalidInjectionField = new(
+        "ARCHBEHAVIOR008", "Injected field must be writable",
+        "Injected field '{0}' must be a writable instance field", Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor MultipleInjectionSources = new(
+        "ARCHBEHAVIOR009", "Injected field has multiple sources",
+        "Injected field '{0}' must have exactly one injection source", Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor UnsupportedDeclaration = new(
+        "ARCHBEHAVIOR010", "Unsupported behavior declaration",
+        "Behavior '{0}' must be top-level and non-generic", Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor ExternalBehaviorDependency = new(
+        "ARCHBEHAVIOR011", "External dependency cannot be a behavior",
+        "External dependency '{0}' cannot target a behavior type", Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor ReservedConstructor = new(
+        "ARCHBEHAVIOR012", "Binding constructor is generated",
+        "Behavior '{0}' declares the reserved BehaviorBindingContext constructor", Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor ConflictingConditions = new(
+        "ARCHBEHAVIOR013", "Component conditions conflict",
+        "Behavior '{0}' both requires and excludes the same component", Category, DiagnosticSeverity.Error, true);
+
     public static DiagnosticDescriptor ById(string id) => id switch {
         "ARCHBEHAVIOR001" => NotPartial,
         "ARCHBEHAVIOR002" => NotBehaviorBase,
@@ -50,6 +74,12 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR005" => ComponentFieldNotComponentRef,
         "ARCHBEHAVIOR006" => InjectionTargetNotBehavior,
         "ARCHBEHAVIOR007" => ConditionTargetNotComponent,
+        "ARCHBEHAVIOR008" => InvalidInjectionField,
+        "ARCHBEHAVIOR009" => MultipleInjectionSources,
+        "ARCHBEHAVIOR010" => UnsupportedDeclaration,
+        "ARCHBEHAVIOR011" => ExternalBehaviorDependency,
+        "ARCHBEHAVIOR012" => ReservedConstructor,
+        "ARCHBEHAVIOR013" => ConflictingConditions,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
     };
 }

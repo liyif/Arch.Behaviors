@@ -1,0 +1,166 @@
+#region
+
+using Arch.Behaviors.Attributes;
+using Arch.Core;
+using FluentAssertions;
+using Xunit;
+
+#endregion
+
+namespace Arch.Behaviors.Tests.Runtime;
+
+public class StrictResolutionTests {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Implicit_requirements_dominate_unconstrained_priority_in_either_order(bool reverse) {
+        using var world = World.Create();
+        var general = UnconstrainedBehavior.Descriptor with { Priority = 100 };
+        var specific = ComponentSpecificBehavior.Descriptor with {
+            RequiredComponents = [],
+            ComponentDependencies = [new ComponentDependency { FieldName = "implicit", ComponentType = RegisteredType.FromComponent<ComponentC>() }]
+        };
+        // Metadata conditions are the source of applicability/ranking, independent of annotation spelling.
+        var runtime = new BehaviorRuntime(world, descriptors: reverse ? [specific, general] : [general, specific]);
+        var e = world.Create(new ComponentC());
+        using var lease = runtime.Borrow(e);
+        lease.GetBehavior<ITestBehaviorC>().Should().BeOfType<ComponentSpecificBehavior>();
+    }
+
+    [Fact]
+    public void Incomparable_conditions_do_not_rank_by_count_and_duplicates_do_not_help() {
+        using var world = World.Create();
+        var a = ComponentSpecificBehavior.Descriptor with {
+            RequiredComponents = [RegisteredType.FromComponent<ComponentC>(), RegisteredType.FromComponent<ComponentC>()] };
+        var b = UnconstrainedBehavior.Descriptor with {
+            RequiredComponents = [RegisteredType.FromComponent<ComponentA>(), RegisteredType.FromComponent<ComponentB>()] };
+        var e = world.Create(new ComponentA(), new ComponentB(), new ComponentC());
+        var runtime = new BehaviorRuntime(world, descriptors: [a,b], initialPoolSize: 0);
+        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        report.Contracts.Single(x => x.ContractType == typeof(ITestBehaviorC)).Status.Should().Be(BehaviorResolutionStatus.Ambiguous);
+        report.CanInstantiate.Should().BeTrue();
+        using var lease = runtime.Borrow(e);
+        lease.GetBehaviors<ITestBehaviorC>().Should().HaveCount(2);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Ambiguous_single_dependencies_invalidate_plan_before_any_service_resolution(bool optional) {
+        using var world = World.Create();
+        var provider = new CountingProvider();
+        var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor,
+            SecondAmbiguousBehavior.Descriptor, optional ? StrictOptionalBehavior.Descriptor : StrictOneBehavior.Descriptor], services: provider);
+        var e = world.Create(new ComponentA());
+        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        report.CanInstantiate.Should().BeFalse();
+        var problem = report.Problems.Should().ContainSingle().Which;
+        problem.ContractType.Should().Be(typeof(IAmbiguousBehavior));
+        problem.FieldName.Should().Be("_dependency");
+        problem.Candidates.Should().HaveCount(2);
+        Action create = () => runtime.GetPool(world.GetEntityData(e).Archetype);
+        create.Should().Throw<InvalidOperationException>().WithMessage("*_dependency*");
+        provider.Calls.Should().Be(0);
+    }
+
+    [Fact]
+    public void Safe_queries_distinguish_none_unique_and_ambiguous() {
+        using var world = World.Create();
+        var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor,
+            SecondAmbiguousBehavior.Descriptor, ComponentValueBehavior.Descriptor]);
+        var e = world.Create(new ComponentA { V = 8 });
+        using var lease = runtime.Borrow(e);
+        lease.TryGetBehavior<IUnprovidedBehavior>(out var absent).Should().BeFalse();
+        absent.Should().BeNull();
+        lease.TryGetBehavior<IComponentValue>(out var unique).Should().BeTrue();
+        unique!.V.Should().Be(8);
+        lease.HasUniqueBehavior<IComponentValue>().Should().BeTrue();
+        Exception? error = null;
+        try { lease.TryGetBehavior<IAmbiguousBehavior>(out _); } catch (Exception e1) { error = e1; }
+        error.Should().BeOfType<InvalidOperationException>().Which.Message.Should().Contain("ambiguous");
+        error = null;
+        try { lease.GetBehavior<IUnprovidedBehavior>(); } catch (Exception e1) { error = e1; }
+        error.Should().BeOfType<InvalidOperationException>().Which.Message.Should().Contain("No behavior");
+    }
+
+    [Fact]
+    public void ForEach_preflight_finds_later_ambiguity_before_earlier_unique_callbacks() {
+        using var world = World.Create();
+        world.Create(new ComponentA());
+        world.Create(new ComponentA(), new ComponentB());
+        var second = SecondAmbiguousBehavior.Descriptor with { RequiredComponents = [RegisteredType.FromComponent<ComponentB>()] };
+        var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor, second]);
+        var calls = 0;
+        Action visit = () => runtime.ForEach<IAmbiguousBehavior>(_ => calls++);
+        visit.Should().Throw<InvalidOperationException>();
+        calls.Should().Be(0);
+    }
+
+    [Fact]
+    public void Cyclic_unique_dependencies_are_wired_to_the_same_graph_instances() {
+        using var world = World.Create();
+        var runtime = new BehaviorRuntime(world, descriptors: [StrictCycleABehavior.Descriptor, StrictCycleBBehavior.Descriptor]);
+        var e = world.Create();
+        using var lease = runtime.Borrow(e);
+        var a = lease.GetBehavior<IStrictCycleA>();
+        var b = lease.GetBehavior<IStrictCycleB>();
+        a.Other.Should().BeSameAs(b);
+        b.Other.Should().BeSameAs(a);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Ambiguous_cycles_are_reported_without_dropping_consumers(bool reverse) {
+        using var world = World.Create();
+        var a = StrictCycleABehavior.Descriptor;
+        var b = StrictCycleBBehavior.Descriptor;
+        // Two distinct concrete peers implementing the same cycle contracts are generated below.
+        BehaviorDescriptor[] descriptors = [a, b, StrictCycleXBehavior.Descriptor, StrictCycleYBehavior.Descriptor];
+        var runtime = new BehaviorRuntime(world, descriptors: reverse ? descriptors.Reverse() : descriptors);
+        var e = world.Create();
+        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        report.Implementations.Should().OnlyContain(i => i.IsApplicable);
+        report.Problems.Should().HaveCount(2);
+        report.CanInstantiate.Should().BeFalse();
+    }
+
+    private sealed class CountingProvider : IServiceProvider {
+        public int Calls;
+        public object? GetService(Type t) { Calls++; return null; }
+    }
+}
+
+internal interface IStrictConsumer : IBehavior;
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictOneBehavior : BehaviorBase, IStrictConsumer {
+    [FromBehavior] private IAmbiguousBehavior _dependency;
+    [FromService] private IDisposable? _service;
+}
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictOptionalBehavior : BehaviorBase, IStrictConsumer {
+    [FromBehavior] private IAmbiguousBehavior? _dependency;
+    [FromService] private IDisposable? _service;
+}
+
+internal interface IStrictCycleA : IBehavior { IStrictCycleB Other { get; } }
+internal interface IStrictCycleB : IBehavior { IStrictCycleA Other { get; } }
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictCycleABehavior : BehaviorBase, IStrictCycleA {
+    [FromBehavior] private IStrictCycleB _other;
+    public IStrictCycleB Other => _other;
+}
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictCycleBBehavior : BehaviorBase, IStrictCycleB {
+    [FromBehavior] private IStrictCycleA _other;
+    public IStrictCycleA Other => _other;
+}
+
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictCycleXBehavior : BehaviorBase, IStrictCycleA {
+    public IStrictCycleB Other => throw new NotSupportedException();
+}
+[Behavior(AutoRegister = false)]
+internal sealed partial class StrictCycleYBehavior : BehaviorBase, IStrictCycleB {
+    public IStrictCycleA Other => throw new NotSupportedException();
+}

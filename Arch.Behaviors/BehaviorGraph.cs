@@ -48,15 +48,19 @@ public class BehaviorGraph {
         return Pool.HasUniqueBehavior(contractId);
     }
 
-    // Aligned with Arch's design: no security checks are performed here.
+    // Public single-value queries distinguish missing from ambiguous contracts.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IBehavior GetBehavior(int contractId) {
-        return Behaviors[Pool.Sparse[contractId]];
+        return TryGetBehavior(contractId) ?? throw new InvalidOperationException($"No behavior provides contract ID {contractId}.");
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IBehavior? TryGetBehavior(int contractId) {
-        if ((uint)contractId < (uint)Pool.Sparse.Length && Pool.Sparse[contractId] != -1) return Behaviors[Pool.Sparse[contractId]];
+        if ((uint)contractId < (uint)Pool.Sparse.Length && Pool.Sparse[contractId] != -1) {
+            if (!Pool.SparseUnique[contractId])
+                throw new InvalidOperationException($"Behavior contract ID {contractId} is ambiguous. Use Explain for candidates or GetBehaviors for all providers.");
+            return Behaviors[Pool.Sparse[contractId]];
+        }
         return null;
     }
 

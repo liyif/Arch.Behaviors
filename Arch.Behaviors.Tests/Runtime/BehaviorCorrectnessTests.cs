@@ -27,7 +27,7 @@ public class BehaviorResolutionRegressionTests {
     }
 
     [Fact]
-    public void ForEach_skips_tied_candidates() {
+    public void ForEach_rejects_tied_candidates_before_callbacks() {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [
             FirstAmbiguousBehavior.Descriptor,
@@ -36,7 +36,8 @@ public class BehaviorResolutionRegressionTests {
         world.Create(new ComponentA { V = 1 });
         var visits = 0;
 
-        runtime.ForEach<IAmbiguousBehavior>(_ => visits++);
+        Action visit = () => runtime.ForEach<IAmbiguousBehavior>(_ => visits++);
+        visit.Should().Throw<InvalidOperationException>().WithMessage("*ambiguous*");
 
         visits.Should().Be(0);
     }
@@ -290,7 +291,7 @@ public class BehaviorRegistrationSnapshotTests {
         using var world = World.Create();
         BehaviorCatalog.Descriptors.Should().NotContain(x => x.Type == typeof(LateRegistrationProbeBehavior));
         var runtime = new BehaviorRuntime(world, initialPoolSize: 1);
-        var firstEntity = world.Create(new ComponentA { V = 11 });
+        var firstEntity = world.Create(new RegistrationComponent());
         int initialCount;
         using (var first = runtime.Borrow(firstEntity)) {
             initialCount = first.GetBehaviors<IRegistrationProbe>().Count;
@@ -300,7 +301,7 @@ public class BehaviorRegistrationSnapshotTests {
 
         BehaviorCatalog.Register(lateDescriptor);
 
-        var otherArchetype = world.Create(new ComponentA { V = 22 }, new ComponentB { V = 1 });
+        var otherArchetype = world.Create(new RegistrationComponent(), new OtherRegistrationComponent());
         using var later = runtime.Borrow(otherArchetype);
         later.GetBehaviors<IRegistrationProbe>().Count.Should().Be(initialCount);
         runtime.Descriptors.Any(descriptor => descriptor.Type == typeof(LateRegistrationProbeBehavior)).Should().BeFalse();

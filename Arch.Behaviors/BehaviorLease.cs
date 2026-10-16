@@ -35,7 +35,16 @@ public ref struct BehaviorLease : IDisposable {
         return GetActiveGraph().HasUniqueBehavior(contractId);
     }
 
-    // Contract lookup remains unchecked; lease ownership is validated.
+    public bool HasUniqueBehavior<TContract>() where TContract : IBehavior => HasUniqueBehavior(BehaviorContract<TContract>.Id);
+
+    public TContract? TryGetBehavior<TContract>() where TContract : IBehavior => GetActiveGraph().TryGetBehavior<TContract>();
+
+    public bool TryGetBehavior<TContract>([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TContract? behavior)
+        where TContract : class, IBehavior {
+        behavior = GetActiveGraph().TryGetBehavior<TContract>();
+        return behavior is not null;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IBehavior GetBehavior(int contractId) {
         return GetActiveGraph().GetBehavior(contractId);

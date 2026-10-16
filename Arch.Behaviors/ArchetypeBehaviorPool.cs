@@ -19,6 +19,8 @@ public class ArchetypeBehaviorPool {
         Descriptors = runtime.FrozenDescriptors;
 
         var plan = runtime.GetResolutionPlan(archetype);
+        if (!plan.Report.CanInstantiate)
+            throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
         Sparse = plan.Sparse;
         SparseList = plan.SparseList;
         SparseUnique = plan.SparseUnique;

@@ -42,7 +42,7 @@ internal static class BehaviorPlanCompiler {
             var candidates = entry.Value.Where(i => !dropped[i]).ToArray();
             if (candidates.Length == 0) continue;
             lists[entry.Key] = candidates.Select(i => dense[i]).ToArray();
-            var best = SelectLegacyWinner(descriptors, candidates, out var hasTie);
+            var best = SelectWinner(descriptors, candidates, out var hasTie);
             sparse[entry.Key] = dense[best];
             unique[entry.Key] = !hasTie;
         }
@@ -60,25 +60,29 @@ internal static class BehaviorPlanCompiler {
                 return new BehaviorContractReport(contract.Type, status, selected,
                     candidates.Select(i => implementationReports[i]), original.Select(i => descriptors[i].Type));
             }).ToArray();
-        var report = new BehaviorResolutionReport(components.Select(x => x.Type), implementationReports, contracts);
+        var problems = survivors.SelectMany(descriptor => descriptor.BehaviorDependencies
+            .Where(dependency => dependency.Cardinality != DependencyCardinality.Many &&
+                (uint)dependency.InterfaceType.Id < (uint)unique.Length &&
+                sparse[dependency.InterfaceType.Id] >= 0 && !unique[dependency.InterfaceType.Id])
+            .Select(dependency => new BehaviorResolutionProblem(descriptor.Type, dependency.DeclaringType,
+                dependency.FieldName, dependency.InterfaceType.Type,
+                contracts.First(x => x.ContractType == dependency.InterfaceType.Type).Candidates.Select(x => x.ImplementationType))));
+        var report = new BehaviorResolutionReport(components.Select(x => x.Type), implementationReports, contracts, problems);
         return new BehaviorResolutionPlan(survivors, sparse, unique, lists, report);
     }
 
-    private static int SelectLegacyWinner(IReadOnlyList<FrozenBehaviorDescriptor> descriptors,
+    private static int SelectWinner(IReadOnlyList<FrozenBehaviorDescriptor> descriptors,
         int[] candidates, out bool hasTie) {
-        var best = candidates[0];
-        var count = 1;
-        foreach (var candidate in candidates.Skip(1)) {
-            var left = descriptors[candidate];
-            var right = descriptors[best];
-            var comparison = (left.RequiredComponents.Count + left.ExcludedComponents.Count)
-                .CompareTo(right.RequiredComponents.Count + right.ExcludedComponents.Count);
-            if (comparison == 0) comparison = left.Priority.CompareTo(right.Priority);
-            if (comparison > 0) { best = candidate; count = 1; }
-            else if (comparison == 0) count++;
-        }
-        hasTie = count > 1;
-        return best;
+        var required = candidates.ToDictionary(i => i, i => descriptors[i].RequiredComponents
+            .Concat(descriptors[i].ComponentDependencies.Select(x => x.ComponentType)).Select(x => x.Id).ToHashSet());
+        var excluded = candidates.ToDictionary(i => i, i => descriptors[i].ExcludedComponents.Select(x => x.Id).ToHashSet());
+        var frontier = candidates.Where(i => !candidates.Any(j => j != i &&
+            required[j].IsSupersetOf(required[i]) && excluded[j].IsSupersetOf(excluded[i]) &&
+            (required[j].Count > required[i].Count || excluded[j].Count > excluded[i].Count))).ToArray();
+        var priority = frontier.Max(i => descriptors[i].Priority);
+        var winners = frontier.Where(i => descriptors[i].Priority == priority).ToArray();
+        hasTie = winners.Length != 1;
+        return winners[0];
     }
 
     private static IEnumerable<BehaviorExclusionReport> Exclusions(FrozenBehaviorDescriptor descriptor,

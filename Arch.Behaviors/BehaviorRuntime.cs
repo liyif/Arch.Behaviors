@@ -102,7 +102,19 @@ public class BehaviorRuntime {
     }
 
     public void ForEach<TContract>(Action<TContract> action) where TContract : IBehavior {
-        foreach (var archetype in World.Archetypes.AsSpan()) {
+        if (action is null) throw new ArgumentNullException(nameof(action));
+        var archetypes = World.Archetypes.AsSpan().ToArray();
+        var contractId = BehaviorContract<TContract>.Id;
+        foreach (var archetype in archetypes) {
+            if (archetype.EntityCount == 0) continue;
+            var plan = GetResolutionPlan(archetype);
+            if (!plan.Report.CanInstantiate)
+                throw new InvalidOperationException("Invalid behavior plan: " + string.Join("; ", plan.Report.Problems));
+            if ((uint)contractId < (uint)plan.Sparse.Length && plan.Sparse[contractId] >= 0 && !plan.SparseUnique[contractId])
+                throw new InvalidOperationException($"Behavior contract '{typeof(TContract)}' is ambiguous. Use Explain for candidates.");
+        }
+        foreach (var archetype in archetypes) {
+            if (archetype.EntityCount == 0) continue;
             var pool = GetPool(archetype);
             if (!pool.HasUniqueBehavior(BehaviorContract<TContract>.Id)) continue;
             using var lease = pool.Rent();

@@ -123,3 +123,6 @@ internal sealed partial class DiamondValueBehavior : BehaviorBase, IDiamondValue
 
 [Behavior(AutoRegister = false)]
 internal sealed partial class LateRegistrationProbeBehavior : BehaviorBase, IRegistrationProbe;
+
+internal struct RegistrationComponent;
+internal struct OtherRegistrationComponent;

@@ -31,6 +31,12 @@ internal static class BehaviorModelExtractor {
         if (!DerivesFrom(type, known.BehaviorBase))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.NotBehaviorBase.Id, declLocation, type.Name));
 
+        if (type.ContainingType is not null || type.IsGenericType)
+            diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.UnsupportedDeclaration.Id, declLocation, type.Name));
+        if (type.InstanceConstructors.Any(ctor => !ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
+            ctor.Parameters[0].Type.ToDisplayString() == "Arch.Behaviors.BehaviorBindingContext"))
+            diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.ReservedConstructor.Id, declLocation, type.Name));
+
         // Include parents of declared contracts, excluding the common marker itself.
         var contracts = type.Interfaces
             .SelectMany(contract => contract.AllInterfaces.Concat(new[] { contract }))
@@ -53,27 +59,37 @@ internal static class BehaviorModelExtractor {
             ct.ThrowIfCancellationRequested();
             if (member is not IFieldSymbol field) continue;
 
+            var sources = new[] { known.FromComponentAttribute, known.FromBehaviorAttribute, known.FromResourceAttribute, known.FromServiceAttribute }
+                .Count(attribute => HasAttribute(field, attribute));
+            if (sources == 0) continue;
+            var fieldLocation = SourceLocationModel.From(field.Locations.FirstOrDefault() ?? Location.None);
+            if (sources != 1)
+                diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.MultipleInjectionSources.Id, fieldLocation, field.Name));
+            if (field.IsStatic || field.IsReadOnly || field.IsConst)
+                diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InvalidInjectionField.Id, fieldLocation, field.Name));
             if (HasAttribute(field, known.FromComponentAttribute)) {
                 var loc = SourceLocationModel.From(field.Locations.FirstOrDefault() ?? Location.None);
                 if (TryGetRefElement(field.Type, known.ComponentRefT, out var componentTypeName))
-                    components.Add(new ComponentFieldModel(field.Name, componentTypeName));
+                    components.Add(new ComponentFieldModel("@" + field.Name, componentTypeName));
                 else
                     diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.ComponentFieldNotComponentRef.Id, loc, field.Name));
             }
             else if (HasAttribute(field, known.FromBehaviorAttribute)) {
                 var loc = SourceLocationModel.From(field.Locations.FirstOrDefault() ?? Location.None);
                 if (TryResolveBehaviorInjection(field.Type, known, out var contractTypeName, out var cardinality, out var isArray))
-                    behaviorInjections.Add(new BehaviorInjectionFieldModel(field.Name, contractTypeName, cardinality, isArray));
+                    behaviorInjections.Add(new BehaviorInjectionFieldModel("@" + field.Name, contractTypeName, cardinality, isArray));
                 else
                     diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InjectionTargetNotBehavior.Id, loc, field.Name));
             }
             else if (HasAttribute(field, known.FromResourceAttribute) || HasAttribute(field, known.FromServiceAttribute)) {
+                if (ImplementsIBehavior(field.Type, known.IBehavior))
+                    diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.ExternalBehaviorDependency.Id, fieldLocation, field.Name));
                 var typeFq = field.Type
                     .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
                     .ToDisplayString(FullyQualified);
                 var isNullable = field.Type.NullableAnnotation == NullableAnnotation.Annotated;
                 var target = HasAttribute(field, known.FromServiceAttribute) ? services : resources;
-                target.Add(new ExternalInjectionFieldModel(field.Name, typeFq, isNullable));
+                target.Add(new ExternalInjectionFieldModel("@" + field.Name, typeFq, isNullable));
             }
         }
 
@@ -82,6 +98,9 @@ internal static class BehaviorModelExtractor {
             type, known.RequiresComponentAttribute, known, declLocation, diagnostics);
         var except = CollectConditionComponents(
             type, known.ExcludesComponentAttribute, known, declLocation, diagnostics);
+
+        if (require.Concat(components.Select(x => x.ComponentTypeName)).Intersect(except).Any())
+            diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.ConflictingConditions.Id, declLocation, type.Name));
 
         // --- [BehaviorPriority(n)] independent attribute ---
         var priority = ReadPriority(type, known.BehaviorPriorityAttribute);
@@ -119,7 +138,7 @@ internal static class BehaviorModelExtractor {
             SameAssemblyAsBehaviorBase = sameAssemblyAsBehaviorBase,
         };
 
-        return new BehaviorExtractionResult(model, diagnostics.ToImmutable().ToEquatableArray());
+        return new BehaviorExtractionResult(diagnostics.Count == 0 ? model : null, diagnostics.ToImmutable().ToEquatableArray());
     }
 
     // --- condition collection (components only) ---
@@ -186,7 +205,7 @@ internal static class BehaviorModelExtractor {
     private static bool TryGetRefElement(ITypeSymbol fieldType, INamedTypeSymbol? refT, out string componentTypeName) {
         componentTypeName = "";
         if (refT is null) return false;
-        if (fieldType is INamedTypeSymbol { IsGenericType: true } named &&
+        if (fieldType.NullableAnnotation != NullableAnnotation.Annotated && fieldType is INamedTypeSymbol { IsGenericType: true } named &&
             SymbolEqualityComparer.Default.Equals(named.ConstructedFrom, refT)) {
             componentTypeName = named.TypeArguments[0].ToDisplayString(FullyQualified);
             return true;
@@ -209,7 +228,7 @@ internal static class BehaviorModelExtractor {
 
         // Many: array of a behavior interface.
         if (fieldType is IArrayTypeSymbol array) {
-            if (!ImplementsIBehavior(array.ElementType, known.IBehavior)) return false;
+            if (array.Rank != 1 || !IsBusinessInterface(array.ElementType, known) || array.ElementType.NullableAnnotation == NullableAnnotation.Annotated) return false;
             contractTypeName = array.ElementType
                 .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
                 .ToDisplayString(FullyQualified);
@@ -226,7 +245,7 @@ internal static class BehaviorModelExtractor {
                 (known.IReadOnlyListT is not null && SymbolEqualityComparer.Default.Equals(def, known.IReadOnlyListT));
             if (isCollection) {
                 var element = generic.TypeArguments[0];
-                if (!ImplementsIBehavior(element, known.IBehavior)) return false;
+                if (!IsBusinessInterface(element, known) || element.NullableAnnotation == NullableAnnotation.Annotated) return false;
                 contractTypeName = element
                     .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
                     .ToDisplayString(FullyQualified);
@@ -236,7 +255,7 @@ internal static class BehaviorModelExtractor {
         }
 
         // One / Optional: a direct behavior interface.
-        if (ImplementsIBehavior(fieldType, known.IBehavior)) {
+        if (IsBusinessInterface(fieldType, known)) {
             contractTypeName = fieldType.WithNullableAnnotation(NullableAnnotation.NotAnnotated)
                 .ToDisplayString(FullyQualified);
             cardinality = isOptional ? DependencyCardinalityModel.Optional : DependencyCardinalityModel.One;
@@ -245,6 +264,10 @@ internal static class BehaviorModelExtractor {
 
         return false;
     }
+
+    private static bool IsBusinessInterface(ITypeSymbol type, WellKnownSymbols known) =>
+        type.TypeKind == TypeKind.Interface && !SymbolEqualityComparer.Default.Equals(type, known.IBehavior)
+        && ImplementsIBehavior(type, known.IBehavior);
 
     private static string AccessibilityKeyword(Accessibility a) => a switch {
         Accessibility.Public => "public",

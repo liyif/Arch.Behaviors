@@ -10,15 +10,19 @@ public enum BehaviorExclusionReason { MissingComponent, ExcludedComponentPresent
 /// <summary>A factory-free, immutable explanation of one archetype's behavior resolution.</summary>
 public sealed class BehaviorResolutionReport {
     internal BehaviorResolutionReport(IEnumerable<Type> components,
-        IEnumerable<BehaviorImplementationReport> implementations, IEnumerable<BehaviorContractReport> contracts) {
+        IEnumerable<BehaviorImplementationReport> implementations, IEnumerable<BehaviorContractReport> contracts,
+        IEnumerable<BehaviorResolutionProblem> problems) {
         Components = Array.AsReadOnly(components.ToArray());
         Implementations = Array.AsReadOnly(implementations.ToArray());
         Contracts = Array.AsReadOnly(contracts.ToArray());
+        Problems = Array.AsReadOnly(problems.ToArray());
     }
 
     public IReadOnlyList<Type> Components { get; }
     public IReadOnlyList<BehaviorImplementationReport> Implementations { get; }
     public IReadOnlyList<BehaviorContractReport> Contracts { get; }
+    public IReadOnlyList<BehaviorResolutionProblem> Problems { get; }
+    public bool CanInstantiate => Problems.Count == 0;
     public bool HasAmbiguities => Contracts.Any(x => x.Status == BehaviorResolutionStatus.Ambiguous);
 }
 
@@ -94,4 +98,21 @@ public sealed class BehaviorContractReport {
     public Type? SelectedImplementationType { get; }
     public IReadOnlyList<BehaviorImplementationReport> Candidates { get; }
     public IReadOnlyList<Type> RegisteredProviders { get; }
+}
+
+public sealed class BehaviorResolutionProblem {
+    internal BehaviorResolutionProblem(Type implementation, Type declaringType, string field, Type contract,
+        IEnumerable<Type> candidates) {
+        ImplementationType = implementation;
+        DeclaringType = declaringType;
+        FieldName = field;
+        ContractType = contract;
+        Candidates = Array.AsReadOnly(candidates.ToArray());
+    }
+    public Type ImplementationType { get; }
+    public Type DeclaringType { get; }
+    public string FieldName { get; }
+    public Type ContractType { get; }
+    public IReadOnlyList<Type> Candidates { get; }
+    public override string ToString() => $"{ImplementationType}: {DeclaringType}.{FieldName} requires unique {ContractType}; candidates: {string.Join(", ", Candidates.Select(x => x.FullName))}";
 }

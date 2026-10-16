@@ -45,9 +45,14 @@ internal sealed class BehaviorConfiguration {
                 if (!ComponentRegistry.TryGet(component.Type, out var actual) || actual.Id != component.Id)
                     throw Invalid(descriptor.Type, $"component '{component.Type}' does not match its registered id {component.Id}");
             }
+            if (descriptor.RequiredComponents.Concat(descriptor.ComponentDependencies.Select(x => x.ComponentType))
+                .Any(x => descriptor.ExcludedComponents.Contains(x)))
+                throw Invalid(descriptor.Type, "component is both required and excluded");
             foreach (var dependency in descriptor.ExternalDependencies)
                 if (dependency.Source is not DependencySource.Service and not DependencySource.Resource)
                     throw Invalid(descriptor.Type, "invalid external dependency source");
+                else if (typeof(IBehavior).IsAssignableFrom(dependency.DependencyType))
+                    throw Invalid(descriptor.Type, "external dependency cannot target a behavior type");
         }
         if (automaticOrder) {
             descriptors = descriptors.OrderBy(x => x.Type.Assembly.FullName, StringComparer.Ordinal)
