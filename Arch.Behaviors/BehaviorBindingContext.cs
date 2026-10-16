@@ -24,6 +24,21 @@ public class BehaviorBindingContext {
         EntityIndex = 0;
     }
 
+    /// <summary>Resolves an optional external service when the graph is created.</summary>
+    public T? GetService<T>() {
+        var value = Runtime.Services?.GetService(typeof(T));
+        return value is null ? default : (T)value;
+    }
+
+    /// <summary>Resolves a required external service; a missing registration is a configuration error.</summary>
+    public T GetRequiredService<T>() where T : notnull {
+        var services = Runtime.Services ?? throw new InvalidOperationException(
+            $"No service provider was supplied to BehaviorRuntime while resolving required service '{typeof(T)}'.");
+        var value = services.GetService(typeof(T)) ?? throw new InvalidOperationException(
+            $"No service for type '{typeof(T)}' has been registered.");
+        return (T)value;
+    }
+
     public T? GetResource<T>() {
         return Runtime.Resources.TryGetValue(typeof(T), out var value)  ? (T?)value : default;
     }

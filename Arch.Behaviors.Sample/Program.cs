@@ -297,6 +297,8 @@ internal static class Program {
         Console.WriteLine();
         Console.WriteLine("=== ForEach<IRenderable> across every archetype with a unique surviving render impl ===");
         runtime.ForEach<IRenderable>(r => r.Render());
+
+        ServiceInjectionDemo.Run();
     }
 
     private static void ReportAndHit(string name, BehaviorRuntime runtime, Entity entity, int amount) {

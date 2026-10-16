@@ -46,7 +46,8 @@ internal static class BehaviorModelExtractor {
         // --- fields: [FromComponent] and [FromBehavior] ---
         var components = ImmutableArray.CreateBuilder<ComponentFieldModel>();
         var behaviorInjections = ImmutableArray.CreateBuilder<BehaviorInjectionFieldModel>();
-        var resources = ImmutableArray.CreateBuilder<ResourceInjectionFieldModel>();
+        var resources = ImmutableArray.CreateBuilder<ExternalInjectionFieldModel>();
+        var services = ImmutableArray.CreateBuilder<ExternalInjectionFieldModel>();
 
         foreach (var member in type.GetMembers()) {
             ct.ThrowIfCancellationRequested();
@@ -65,12 +66,14 @@ internal static class BehaviorModelExtractor {
                     behaviorInjections.Add(new BehaviorInjectionFieldModel(field.Name, contractTypeName, cardinality, isArray));
                 else
                     diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InjectionTargetNotBehavior.Id, loc, field.Name));
-            }else if (HasAttribute(field, known.FromResourceAttribute)) {
+            }
+            else if (HasAttribute(field, known.FromResourceAttribute) || HasAttribute(field, known.FromServiceAttribute)) {
                 var typeFq = field.Type
                     .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
                     .ToDisplayString(FullyQualified);
                 var isNullable = field.Type.NullableAnnotation == NullableAnnotation.Annotated;
-                resources.Add(new ResourceInjectionFieldModel(field.Name, typeFq, isNullable));
+                var target = HasAttribute(field, known.FromServiceAttribute) ? services : resources;
+                target.Add(new ExternalInjectionFieldModel(field.Name, typeFq, isNullable));
             }
         }
 
@@ -106,6 +109,7 @@ internal static class BehaviorModelExtractor {
             ComponentBindings = components.ToImmutable().ToEquatableArray(),
             BehaviorInjections = behaviorInjections.ToImmutable().ToEquatableArray(),
             ResourceInjections = resources.ToImmutable().ToEquatableArray(),
+            ServiceInjections = services.ToImmutable().ToEquatableArray(),
             RequiredComponents = require,
             ExcludedComponents = except,
             Priority = priority,

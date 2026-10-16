@@ -70,6 +70,7 @@ A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the c
 | `[FromComponent]` | Binds a `ComponentRef<TComponent>` field to the current chunk's component array. Missing components exclude the implementation. |
 | `[FromBehavior]` | Injects another behavior contract as one, optional or many dependencies. |
 | `[FromResource]` | Injects an externally supplied object by its exact registered type. |
+| `[FromService]` | Resolves an external service through a caller-supplied IServiceProvider; non-nullable fields require registration. |
 | `[RequiresComponent(typeof(T))]` | Requires the archetype to contain component T. Multiple declarations aggregate. |
 | `[ExcludesComponent(typeof(T))]` | Excludes the implementation when the archetype contains component T. |
 | `[BehaviorPriority(n)]` | Chooses the higher priority among equally specific implementations. |
@@ -83,6 +84,30 @@ A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the c
 | `IReadOnlyList<TI>`, `IEnumerable<TI>`, `TI[]` | `Many` | Injects an empty collection. |
 
 A nullable collection declaration, such as `TI[]?`, still means `Many` and receives a non-null collection. Required dependency availability currently means that a provider survives; tied winners are not rejected by the cascade.
+
+## Standard DI services
+
+Pass a built provider or a scope's provider through `services:`. The runtime accepts the BCL `IServiceProvider` interface and adds no dependency on a DI container. The sample uses `Microsoft.Extensions.DependencyInjection`:
+
+```csharp
+using var provider = new ServiceCollection()
+    .AddScoped<VisitCounter>()
+    .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+using var scope = provider.CreateScope();
+using var world = World.Create();
+var runtime = new BehaviorRuntime(world, services: scope.ServiceProvider);
+```
+
+In a `[Behavior]` implementation:
+
+```csharp
+[FromService] private VisitCounter _counter;       // Required; missing registration throws.
+[FromService] private IVisitObserver? _observer;    // Optional; absent registration yields null.
+```
+
+The provider constructs ordinary services and owns their disposal. Service fields resolve once per graph, including prewarming; moving entities or returning/rerenting a graph does not resolve again. A transient service is therefore retained by its graph, not recreated per entity or borrow. Keep the provider scope alive throughout all runtime use. The runtime does not create or dispose scopes, and field injection cannot automatically validate every captured lifetime. Provider errors propagate, including failures from optional-service factories.
+
+Collections such as `IEnumerable<T>` use the provider's normal semantics. Arch.Behaviors does not convert arrays or IReadOnlyList<T> into provider collections. Resource dictionary entries and service registrations are independent. See `docs/di-integration.md` for the design decision and verification.
 
 ## Resources
 
@@ -128,7 +153,7 @@ Update diagnostic suppression/severity configuration to the new IDs. Historical 
 - `Arch.Behaviors.Tests/`: xUnit and FluentAssertions tests, targeting `net10.0`, with an analyzer-style generator reference.
 - `Arch.Behaviors.Sample/`: console demo with the same analyzer-style reference, three component combinations and generated implementations throughout.
 
-The sample demonstrates component-driven position polymorphism, multiple damage layers, priority selection, exclusions and batch access. Both runtime and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
+The sample demonstrates component-driven position polymorphism, multiple damage layers, priority selection, exclusions, batch access and scoped-service injection across entity movement and graph reuse. Both runtime and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
 
 ## Build and verify
 
@@ -142,7 +167,7 @@ dotnet pack Arch.Behaviors/Arch.Behaviors.csproj -c Release
 dotnet pack Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj -c Release
 ```
 
-The 53 tests include the original 33 cases and 20 correctness regressions covering ambiguity, checked IDs, copied/stale leases, entity binding, membership snapshots and interface inheritance. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Implementation class inheritance and inherited fields remain unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Descriptor objects are still mutable, and the runtime is not synchronized for concurrent use.
+The 66 tests include 13 standard-service integration cases, the original 33 cases and 20 correctness regressions covering ambiguity, checked IDs, copied/stale leases, entity binding, membership snapshots and interface inheritance. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Implementation class inheritance and inherited fields remain unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Descriptor objects are still mutable, and the runtime is not synchronized for concurrent use.
 
 The full type/member migration reference is in `docs/naming-strategy.zh-CN.md`; the retained test scope is in `docs/testing-targets.md`.
 

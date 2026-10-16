@@ -15,6 +15,7 @@ internal sealed class WellKnownSymbols {
     public required INamedTypeSymbol? FromComponentAttribute;
     public required INamedTypeSymbol? FromBehaviorAttribute;
     public required INamedTypeSymbol? FromResourceAttribute;
+    public required INamedTypeSymbol? FromServiceAttribute;
 
     // Collection interfaces used to detect Many-cardinality autowiring.
     public required INamedTypeSymbol? IEnumerableT;
@@ -31,6 +32,7 @@ internal sealed class WellKnownSymbols {
         FromComponentAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.FromComponentAttribute"),
         FromBehaviorAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.FromBehaviorAttribute"),
         FromResourceAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.FromResourceAttribute"),
+        FromServiceAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.FromServiceAttribute"),
         IEnumerableT = c.GetTypeByMetadataName("System.Collections.Generic.IEnumerable`1"),
         IReadOnlyListT = c.GetTypeByMetadataName("System.Collections.Generic.IReadOnlyList`1"),
     };

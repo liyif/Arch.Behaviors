@@ -24,7 +24,8 @@ internal sealed record BehaviorDeclarationModel {
     /// <summary>Fully-qualified component type names from [ExcludesComponent] (components only).</summary>
     public required EquatableArray<string> ExcludedComponents;
 
-    public required EquatableArray<ResourceInjectionFieldModel> ResourceInjections;
+    public required EquatableArray<ExternalInjectionFieldModel> ResourceInjections;
+    public required EquatableArray<ExternalInjectionFieldModel> ServiceInjections;
 
     public required int Priority;
 
@@ -47,11 +48,11 @@ internal readonly record struct BehaviorInjectionFieldModel(
     DependencyCardinalityModel Cardinality,
     bool IsArray);   // Many + array target → needs .ToArray() at the assignment site
 
-/// <summary>A <c>[FromResource]</c> field pulling a world-scoped object from the BehaviorRuntime resource store.</summary>
-internal readonly record struct ResourceInjectionFieldModel(
+/// <summary>A resource or service field assigned once during graph construction.</summary>
+internal readonly record struct ExternalInjectionFieldModel(
     string FieldName,
-    string ResourceTypeName,
-    bool IsNullable);   // drives whether a null-forgiving '!' is emitted
+    string TypeName,
+    bool IsNullable);
 
 /// <summary>An equatable source location, kept out of the model's hot path but usable for diagnostics.</summary>
 internal readonly record struct SourceLocationModel(string FilePath, int StartLine, int StartChar, int Length) {

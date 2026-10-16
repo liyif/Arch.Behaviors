@@ -4,7 +4,7 @@
 
 - Use a .NET 10 SDK. Run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj` from this repository root.
 - Runtime targets `net6.0;net8.0;net10.0`; generator targets `netstandard2.0`; tests and sample target `net10.0`. PolySharp supplies required-member attributes on net6.0 and generator models on netstandard2.0.
-- The existing xUnit + FluentAssertions suite contains 53 tests (33 original and 20 correctness regressions). TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
+- The existing xUnit + FluentAssertions suite contains 66 tests (33 original, 20 correctness regressions and 13 service-injection cases). TestTile.X can emit CS0649; generated constructors suppress the known CS8618 pattern locally. No separate lint/format configuration.
 - Tests and sample reference the generator as an analyzer (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`). Runtime references it only to establish build order for packaging, without loading it as an analyzer.
 - Runtime and generator each declare InternalsVisibleTo Arch.Behaviors.Tests. Generated consumer overrides use protected; same-assembly overrides use protected internal. The emitter bases this choice on the containing assembly.
 - Tests/sample materialize generated files under obj/Debug/net10.0/generated/Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.BehaviorGenerator/. Never edit generated or ignored build output.
@@ -21,7 +21,7 @@
 ## Generator authoring contract
 
 - Declare a top-level, non-generic partial class deriving BehaviorBase and declaring at least one IBehavior-derived interface. Existing implementations are sealed partial. Sealing is a convention, not a diagnostic currently enforced by the extractor.
-- Attributes: Behavior; FromComponent on ComponentRef<TComponent> fields; FromBehavior on collaborator fields; FromResource on external resource fields; RequiresComponent and ExcludesComponent (both allow multiple); BehaviorPriority for tiebreaks.
+- Attributes: Behavior; FromComponent on ComponentRef<TComponent> fields; FromBehavior on collaborator fields; FromResource on external resource fields; FromService on container-managed services; RequiresComponent and ExcludesComponent (both allow multiple); BehaviorPriority for tiebreaks.
 - FromBehavior shapes: TI -> One, TI? -> Optional, IReadOnlyList<TI>/IEnumerable<TI>/TI[] -> Many. A nullable collection is still Many and is assigned a non-null empty/result collection. Preserve this pinned behavior unless a paired runtime change is explicitly requested.
 - Component conditions accept component types; behavior types trigger ARCHBEHAVIOR007. Other diagnostics ARCHBEHAVIOR001–006 validate partial/base/concrete/contracts/component field/injection target.
 - BehaviorModelExtractor produces value-equatable models. BehaviorSourceEmitter emits a constructor, BindComponents, InjectDependencies, static Descriptor and a module initializer named RegisterBehaviorDescriptor, which calls BehaviorCatalog.Register.
@@ -39,12 +39,14 @@
 - BehaviorLease is a copyable ref struct whose copies share a graph lease generation. Dispose ends that generation once; repeated/stale/default disposal is a no-op. Every lease access/move checks active generation and throws ObjectDisposedException otherwise. Escaped behavior/raw graph references are not protected. Ordinary instance fields are reused across entities.
 - Borrow(Entity) and graph MoveTo(Entity) validate world ownership and liveness. MoveTo requires the pool archetype and validates before changing bindings. A failed Borrow returns its rented graph, including when a callback changes the target entity before binding. BindChunk/MoveToIndex remain low-level operations whose valid indices and structural-change discipline are the caller’s responsibility.
 - Resource fields are injected once per graph construction, through Binding.GetResource<T>(). Exact dictionary type lookup, no assignability search, default on absence. Non-nullable fields do not enforce presence. The caller owns resource lifetime. The supplied dictionary is retained, not copied.
+- FromService fields resolve through the caller-supplied IServiceProvider once per graph. Non-nullable fields require registration; nullable fields allow absence. Provider exceptions propagate. The runtime owns no provider/scope and adds no DI package dependency. Scope lifetimes must cover all runtime use; transient fields are retained across rentals. Collections and nullable value types use the provider's exact requested-type semantics, not FromBehavior cardinality rules.
 - Registration is process-global and mutable; each Runtime snapshots membership from either supplied descriptors or the catalog. Late registrations affect only new runtimes. Descriptor objects themselves remain mutable, and concurrent catalog mutation/runtime creation is not supported. Resource lifetime/disposal remains caller-owned.
 
 ## Style and scope
 
 - Runtime usings are wrapped in #region / #endregion, followed by file-scoped namespace Arch.Behaviors;. Preserve this style in renamed/new runtime files.
 - Nullable annotations are enabled; generated source uses #nullable enable and global-qualified names.
+- Standard external-service DI is documented in docs/di-integration.md. Keep container construction out of archetype resolution; Autofac graph takeover was explicitly rejected by the user.
 - The naming migration is complete. Correctness repairs are tracked in docs/runtime-correctness.md and have dedicated regression tests. Do not change resource semantics, tied One resolution policy, implementation inheritance, structural editing guarantees or threading as incidental cleanup.
 - The old runtime hand-written example was removed in favor of the generated sample. Do not restore it.
 - Do not reintroduce deleted CLAUDE.md, CONTEXT.md, docs/agents tracker scaffolding or assume a .scratch issue tracker. The user's naming strategy and this repository's direct documentation are the spec sources for this migration.

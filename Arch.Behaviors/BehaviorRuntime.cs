@@ -13,8 +13,10 @@ public class BehaviorRuntime {
     public BehaviorRuntime(World world,
         IReadOnlyDictionary<Type, object>? resources = null,
         IEnumerable<BehaviorDescriptor>? descriptors = null,
-        int initialPoolSize = 8) {
+        int initialPoolSize = 8,
+        IServiceProvider? services = null) {
         World = world;
+        Services = services;
         Resources = resources?? new Dictionary<Type, object>();
         Descriptors = (descriptors ?? BehaviorCatalog.Descriptors).ToArray();
         Pools = new Dictionary<Archetype, ArchetypeBehaviorPool>();
@@ -26,6 +28,9 @@ public class BehaviorRuntime {
     public IReadOnlyList<BehaviorDescriptor> Descriptors { get; }
     public int InitialPoolSize { get; }
     public IReadOnlyDictionary<Type, object> Resources { get; }
+
+    /// <summary>Caller-owned service provider. It must remain valid throughout all use of this runtime and its graphs.</summary>
+    public IServiceProvider? Services { get; }
 
     public event BehaviorPoolExhaustedHandler? PoolExhausted;
     public event BehaviorAmbiguityHandler? ResolutionAmbiguity;

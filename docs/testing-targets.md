@@ -1,6 +1,6 @@
 # Original Testing Targets and Correctness Regressions
 
-This document records the original 33-case testing scope and the subsequent 20 correctness regressions. The current behavioral acceptance criteria are in docs/runtime-correctness.md; they supersede historical scope cuts for lease safety, checked IDs, uniqueness and interface inheritance below.
+This document records the original 33-case testing scope and the subsequent 20 correctness regressions. Standard-service integration adds 13 cases, specified in docs/di-integration.md. The current behavioral acceptance criteria are in docs/runtime-correctness.md; they supersede historical scope cuts for lease safety, checked IDs, uniqueness and interface inheritance below.
 
 ## Test harness
 

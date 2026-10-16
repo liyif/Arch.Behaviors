@@ -17,20 +17,26 @@ internal static class DependencyInjectionEmitter {
         sb.Append(pad).Append(wireAccess).Append(" void InjectDependencies(")
             .Append(GeneratedTypeNames.BehaviorGraph).AppendLine(" graph) {");
 
-        var empty = model.BehaviorInjections.Count == 0 && model.ResourceInjections.Count == 0;
+        var empty = model.BehaviorInjections.Count == 0 && model.ResourceInjections.Count == 0 && model.ServiceInjections.Count == 0;
         if (empty) {
-            sb.Append(pad1).AppendLine("// No [FromBehavior] or [FromResource] fields on this impl.");
+            sb.Append(pad1).AppendLine("// No behavior, resource or service fields on this impl.");
         }
         else {
             foreach (var dep in model.BehaviorInjections)
                 sb.Append(pad1).Append(dep.FieldName).Append(" = ")
                     .Append(Accessor(dep)).AppendLine(";");
 
+            foreach (var service in model.ServiceInjections) {
+                var accessor = service.IsNullable ? "GetService" : "GetRequiredService";
+                sb.Append(pad1).Append(service.FieldName).Append(" = Binding.").Append(accessor)
+                    .Append('<').Append(service.TypeName).AppendLine(">();");
+            }
+
             foreach (var res in model.ResourceInjections) {
                 // Binding.GetResource<T>() returns T?; add ! for non-nullable fields.
                 var bang = res.IsNullable ? "" : "!";
                 sb.Append(pad1).Append(res.FieldName).Append(" = Binding.GetResource<")
-                    .Append(res.ResourceTypeName).Append(">()").Append(bang).AppendLine(";");
+                    .Append(res.TypeName).Append(">()").Append(bang).AppendLine(";");
             }
         }
 

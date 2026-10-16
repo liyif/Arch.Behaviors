@@ -1,0 +1,45 @@
+# Standard service injection and container experiment
+
+Baseline: `52bad33`. The user requested continuing standard DI integration, then rejected Autofac graph takeover because archetype-specific registration and adaptation would retain too much complexity. This change integrates external services only.
+
+## Implementation acceptance
+
+- BehaviorRuntime accepts a caller-owned IServiceProvider through the optional `services` argument. IServiceProvider is a BCL interface, so the core adds no DI package dependency; callers choose the container implementation.
+- `[FromService] T` resolves a required registration and fails during graph construction when missing. `[FromService] T?` allows absence. A provider exception is never converted into an optional absence.
+- Collection service fields are resolved by the external provider; IEnumerable<T> follows its normal container semantics, independently of FromBehavior cardinality.
+- Service injection happens once per graph construction, never on entity movement or pooled reuse. Multiple contracts for one behavior retain the same behavior instance.
+- Provider scopes own their services and must remain alive throughout all use of the runtime and its retained graphs. The runtime does not create or dispose providers/scopes, and does not claim validation of provider lifetime relationships hidden by generated factory calls.
+- Existing FromResource dictionary lookup and default-on-absence behavior remain unchanged. Resource entries and DI service registrations have separate sources, without fallback or precedence rules.
+- Existing behavior resolution, circular wiring, entity binding and lease ownership remain unchanged.
+- Demonstrate Microsoft DI with a runnable sample and real-provider integration tests. Build all runtime targets, run the full test suite, and validate the packaged generator/runtime in a separate consumer.
+
+## Decision: retain generated behavior graph assembly
+
+Autofac graph takeover was considered and rejected following the user's feedback. Although one builder per archetype is not mandatory, an adapter would still need to preserve component filtering, dependency cascades, priority/ambiguity policy, Many membership, binding and whole-graph pooling. No Autofac prototype or production dependency is added, and no benchmark conclusions are claimed.
+
+The runtime accepts IServiceProvider so the caller can use Microsoft DI or another compatible provider without introducing a container builder into archetype resolution. The generated graph continues to own behavior instances and their mutable entity binding. External DI owns external service instances and disposal.
+
+## Usage
+
+```csharp
+using var provider = new ServiceCollection()
+    .AddScoped<VisitCounter>()
+    .BuildServiceProvider(new ServiceProviderOptions {
+        ValidateScopes = true,
+        ValidateOnBuild = true
+    });
+using var worldScope = provider.CreateScope();
+using var world = World.Create();
+var runtime = new BehaviorRuntime(world, services: worldScope.ServiceProvider);
+// Use runtime only while worldScope is alive.
+```
+
+`[FromService]` resolves the field's declared service type. Register interfaces explicitly. `IEnumerable<T>` receives the provider's collection behavior; arrays and IReadOnlyList<T> are not automatically converted by Arch.Behaviors. A nullable value-type field requests Nullable<T>, not its underlying T. Transient registrations produce an instance per field resolution during graph construction, which the graph retains across rentals. They are not transient per entity or per borrow.
+
+Each graph stores the resolved service fields once. Direct Binding.GetService<T>() calls remain ordinary provider lookups and can resolve a new transient each time. A missing required registration or factory exception propagates from pool construction/prewarming; services already created remain owned and tracked by their provider scope.
+
+Scope validation is preserved when a provider rejects root resolution of scoped services. The bridge cannot prove that a caller keeps its scope alive, and does not automatically detect dependencies captured for too long inside custom/generated factories.
+
+## Verification
+
+Pending full-suite, package and review checks. The focused service integration suite currently passes all 13 cases.
