@@ -2,7 +2,7 @@
 
 Composable behavior objects over the [Arch](https://github.com/genaray/Arch) ECS. Define business contracts such as `IPosition` or `IDamageable`, implement them with `[Behavior]`, and compose collaborators with `[FromBehavior]`. Implementations are selected per archetype from component requirements and exclusions.
 
-**Status: `0.3.0-alpha4` (DI implementation in progress).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Strict resolution, resource validation and deterministic behavior cleanup are implemented; abstract implementation templates are implemented. The source is prepared for packaging; this repository does not establish that the new package has been published.
+**Status: `0.3.0-alpha4` (complete DI strategy implemented).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Strict resolution, resource validation and deterministic behavior cleanup are implemented; abstract implementation templates are implemented. The source is prepared for packaging; this repository does not establish that the new package has been published.
 
 ## Install
 
@@ -50,7 +50,7 @@ The generator emits the `BehaviorBindingContext` constructor, `BindComponents`, 
 
 ```csharp
 using var world = World.Create();
-var runtime = new BehaviorRuntime(world);
+using var runtime = new BehaviorRuntime(world);
 var entity = world.Create(new GridPosition { X = 1, Y = 2 });
 
 using (var lease = runtime.Borrow(entity)) {
@@ -66,14 +66,14 @@ A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the c
 
 | Attribute | Purpose |
 |---|---|
-| `[Behavior]` | Marks a generated concrete `partial` implementation deriving `BehaviorBase`. Use top-level, non-generic classes. |
+| `[Behavior]` | Marks a sealed partial implementation or abstract partial template deriving BehaviorBase. Types are top-level and non-generic. |
 | `[FromComponent]` | Binds a `ComponentRef<TComponent>` field to the current chunk's component array. Missing components exclude the implementation. |
 | `[FromBehavior]` | Injects another behavior contract as one, optional or many dependencies. |
 | `[FromResource]` | Injects an externally supplied object by its exact registered type. |
 | `[FromService]` | Resolves an external service through a caller-supplied IServiceProvider; non-nullable fields require registration. |
 | `[RequiresComponent(typeof(T))]` | Requires the archetype to contain component T. Multiple declarations aggregate. |
 | `[ExcludesComponent(typeof(T))]` | Excludes the implementation when the archetype contains component T. |
-| `[BehaviorPriority(n)]` | Chooses the higher priority among equally specific implementations. |
+| `[BehaviorPriority(n)]` | Chooses the higher priority on the undominated condition frontier. |
 
 `[FromBehavior]` supports these shapes:
 
@@ -83,7 +83,7 @@ A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the c
 | `TI?` | `Optional` | Injects null. |
 | `IReadOnlyList<TI>`, `IEnumerable<TI>`, `TI[]` | `Many` | Injects an empty collection. |
 
-A nullable collection declaration, such as `TI[]?`, still means `Many` and receives a non-null collection. Required dependency availability currently means that a provider survives; tied winners are not rejected by the cascade.
+A nullable collection declaration, such as `TI[]?`, still means `Many` and receives a non-null collection. Required dependency availability currently means that a provider survives; ties are not removed by the cascade; the later single-value validation reports them as plan errors.
 
 ## Standard DI services
 
@@ -95,7 +95,7 @@ using var provider = new ServiceCollection()
     .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 using var scope = provider.CreateScope();
 using var world = World.Create();
-var runtime = new BehaviorRuntime(world, services: scope.ServiceProvider);
+using var runtime = new BehaviorRuntime(world, services: scope.ServiceProvider);
 ```
 
 In a `[Behavior]` implementation:
@@ -125,7 +125,7 @@ Descriptors is a compatibility export that allocates detached copies; use Explai
 
 ## Resolution and pooling
 
-On first access to an archetype, `ArchetypeBehaviorPool`:
+On first access to an archetype, BehaviorRuntime compiles a reusable pure plan; ArchetypeBehaviorPool consumes it:
 
 1. Excludes implementations whose component dependencies, requirements or exclusions are unsatisfied.
 2. Repeatedly excludes implementations with unavailable mandatory behavior dependencies.
@@ -161,6 +161,7 @@ Update diagnostic suppression/severity configuration to the new IDs. Historical 
 - `Arch.Behaviors/`: runtime, targeting `net6.0;net8.0;net10.0`. References Arch 2.1.0 and PolySharp. It has a build-order-only generator reference; the generator does not run on the runtime's own compilation.
 - `Arch.Behaviors.SourceGenerators/`: incremental generator, targeting `netstandard2.0`. No runtime assembly reference; fully qualified runtime names are kept explicitly in the generator.
 - `Arch.Behaviors.Tests/`: xUnit and FluentAssertions tests, targeting `net10.0`, with an analyzer-style generator reference.
+- `Arch.Behaviors.Tests.TemplateLibrary/`: independent net8/net10 assembly for hidden component/contract and private template-field regressions.
 - `Arch.Behaviors.Sample/`: console demo with the same analyzer-style reference, three component combinations and generated implementations throughout.
 
 The sample demonstrates component-driven position polymorphism, multiple damage layers, priority selection, exclusions, batch access and scoped-service injection across entity movement and graph reuse. Both runtime and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
@@ -177,13 +178,13 @@ dotnet pack Arch.Behaviors/Arch.Behaviors.csproj -c Release
 dotnet pack Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj -c Release
 ```
 
-The 82 tests include 16 configuration/plan cases, 13 standard-service integration cases, the original 33 cases and 20 correctness regressions covering ambiguity, checked IDs, copied/stale leases, entity binding, membership snapshots and interface inheritance. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Implementation class inheritance and inherited fields remain unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Execution metadata is deep-frozen; public Descriptors returns detached declaration copies. Duplicate concrete implementation registrations and inconsistent type/ID metadata are rejected. The runtime is not synchronized for concurrent use.
+The 162 tests cover configuration/plan isolation, strict resolution, services/resources, immutable collections, lifetimes, copied/stale leases, entity identity and same-/cross-assembly templates, plus generator diagnostics. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Abstract implementation templates and inherited private fields are supported through generated composition; generic/nested templates and deriving from concrete behaviors are unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Execution metadata is deep-frozen; public Descriptors returns detached declaration copies. Duplicate concrete implementation registrations and inconsistent type/ID metadata are rejected. The runtime is not synchronized for concurrent use.
 
 The full type/member migration reference is in `docs/naming-strategy.zh-CN.md`; the retained test scope is in `docs/testing-targets.md`.
 
 The current correctness fixes and acceptance criteria are recorded in `docs/runtime-correctness.md`.
 
-The proposed complete DI strategy is in [docs/di-strategy.zh-CN.md](docs/di-strategy.zh-CN.md). It separates the implemented baseline from future strict resolution, metadata freezing, ownership and inheritance changes; those proposals are not current runtime guarantees.
+The complete DI strategy is in [docs/di-strategy.zh-CN.md](docs/di-strategy.zh-CN.md). Current breaking changes and the complete acceptance mapping are in [docs/di-migration.zh-CN.md](docs/di-migration.zh-CN.md).
 
 Implementation progress and per-stage gates are recorded in [docs/di-implementation-plan.zh-CN.md](docs/di-implementation-plan.zh-CN.md).
 

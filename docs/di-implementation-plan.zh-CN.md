@@ -100,7 +100,7 @@ S1→S2→S3→S4；S5 需要 S2 和 S4；S6 为 S8 的前置；S7 依赖 S1/S6�
 - [x] S7 严格资源；138 项通过，Standards 0 / Spec 0。
 - [x] S8 同步/异步生命周期；130 项通过，Standards 0 / Spec 0。
 - [x] S9/S10 实现模板与跨程序集；155项初验通过，Standards 0 / Spec 0；独立包消费按S11继续。
-- [ ] S11 最终包、示例、迁移与验收。
+- [x] S11 最终包、示例、迁移与验收；162项及四个实际包消费者通过。
 
 ## 八、P1 实施证据
 
@@ -188,4 +188,11 @@ Standards 1、Spec 1，均指向公开可替换集合工厂可能捕获整数缓
 - 全套162项通过（0失败/跳过），/tmp/arch-behaviors-di-final/results/final.trx。
 - 新增 di-migration.zh-CN.md，逐项映射策略验收矩阵；README/设计稿明确区分历史基线与现行规则。
 - 示例的服务复用层改为抽象模板，私有服务字段在基类注入，具体行为只绑定实体组件；Runtime使用using关闭。
-- 最终包、两个路径的跨程序集DLL消费者与版本不兼容验证进行中；最终审查待记录。
+- 两个最终0.3.0-alpha4包路径各在net8/net10执行成功，引用独立已编译模板DLL，验证私有/隐藏字段、契约、Priority、3个服务声明及移动不重注入。
+- 100,000次预热借用/移动/读取/归还为0线程分配，作用域服务只构造1次、scope释放1次，Runtime不释放它；集合查询缓存身份也通过。
+- 最终运行库包包含net6/net8/net10和单份analyzer，独立生成器只有analyzer；无核心DI框架依赖。nupkg SHA与隔离缓存一致。
+- 实际旧0.2生成器+最终运行库在net8/net10明确拒绝schema0；旧schema模板DLL在两TFM编译时明确ARCHBEHAVIOR014。关闭生成器的包开关也真实验证。
+- 示例运行成功，基类2个服务声明、访问计数1/2/3、最终3。
+- 最终Spec审查0新增问题。Standards发现README历史82项/不支持继承/未来能力的旧说明1项，已更新为当前162项及已实现规则，入门代码使用using Runtime；历史测试/正确性文档标明基线与现行规则。
+- 最终证据 /tmp/arch-behaviors-di-final/results/verification.json、final.trx、四个消费者stdout、sample.stdout、incompatible-template.stdout及两个legacy-schema stdout。net6仅构建/打包，没有安装运行时。
+- S1–S11全部实现与验证完成。未推送远端、未发布NuGet。

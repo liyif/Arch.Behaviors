@@ -2,7 +2,9 @@
 
 This document records the original 33-case testing scope and the subsequent 20 correctness regressions. Standard-service integration adds 13 cases, specified in docs/di-integration.md. The current behavioral acceptance criteria are in docs/runtime-correctness.md; they supersede historical scope cuts for lease safety, checked IDs, uniqueness and interface inheritance below.
 
-## Test harness
+The sections below describe the historical harness and scope cuts. Current DI acceptance supersedes them: tests also use a GeneratorAssembly alias for Roslyn diagnostic/emitted-assembly checks and an independent TemplateLibrary project for cross-assembly templates. See [di-migration.zh-CN.md](di-migration.zh-CN.md) and AGENTS.md for the current 162-case scope.
+
+## Historical test harness
 
 - **One project**, `Arch.Behaviors.Tests`, targeting `net10.0`. No separate generator test project.
 - **Framework**: xUnit + FluentAssertions.

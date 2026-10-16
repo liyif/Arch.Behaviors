@@ -2,7 +2,9 @@
 
 Scope: follow-up bug fixes after the naming migration at `292e3fd`. The user requested that bug fixing proceed in the real Arch.Behaviors repository. This change addresses reproduced correctness failures; it does not redesign resources, add implementation class inheritance, or claim thread safety.
 
-## Acceptance criteria
+This is the historical correctness baseline. The full DI strategy intentionally supersedes the old unchecked single-value lookup and ForEach-skip policies, and adds resources, ownership and implementation templates. Current rules and acceptance evidence are in [di-migration.zh-CN.md](di-migration.zh-CN.md); lease/entity safety regressions below remain in force.
+
+## Historical acceptance criteria
 
 | Area | Required behavior |
 |---|---|
