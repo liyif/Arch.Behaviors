@@ -34,6 +34,17 @@ public class BehaviorCollectionTests {
     }
 
     [Fact]
+    public void Explicit_metadata_cannot_substitute_a_mutable_or_array_capturing_collection_factory() {
+        using var world = World.Create();
+        var descriptor = ManyViewBehavior.Descriptor;
+        var called = false;
+        descriptor.Contracts[0].CollectionFactory = values => { called = true; return values; };
+        Action configure = () => new BehaviorRuntime(world, descriptors: [descriptor]);
+        configure.Should().Throw<ArgumentException>().WithMessage("*canonical*collection*");
+        called.Should().BeFalse();
+    }
+
+    [Fact]
     public void Entity_and_component_reads_require_binding_and_return_clears_it() {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
