@@ -2,7 +2,7 @@
   "layouts": [
     {
       "package": "Arch.Behaviors",
-      "sha256": "2db9a7126b653593807aae891b599fdd55b5e2b51de1911adf7ef0db2847f2ae",
+      "sha256": "1e038535c7d7e12d199b3a8afe74ce3617e19fceb3915180fde3f6da0c6c0447",
       "analyzers": [
         "analyzers/dotnet/cs/Arch.Behaviors.SourceGenerators.dll"
       ],
@@ -14,7 +14,7 @@
     },
     {
       "package": "Arch.Behaviors.SourceGenerators",
-      "sha256": "d964abab43017d83567015aaac524c9420d0d8a0bd37f82801209dc1d421228f",
+      "sha256": "58fb2f281a672947774e5dc37313cdbdae2bc854566eef20b354a848d9e7ad35",
       "analyzers": [
         "analyzers/dotnet/cs/Arch.Behaviors.SourceGenerators.dll"
       ],

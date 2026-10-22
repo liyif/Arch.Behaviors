@@ -24,6 +24,17 @@ JSONL contains environment, source SHA-256 fingerprints (runtime, generator, har
 
 The benchmark exits with an error on incomplete traversal, changed business results, unexpected factory/provider calls, wrong borrow reasons, or incorrect lifecycle counts. Original and optimized runs must both pass these controls.
 
+## Cold traversal and pooled retention
+
+```sh
+python3 benchmarks/cold-traversal.py --ref 0d651ea --output benchmarks/results/cold-traversal-baseline.jsonl
+python3 benchmarks/cold-traversal.py --output benchmarks/results/cold-traversal-optimized.jsonl
+```
+
+Every archetype count (1/128/512) is observed three times, each in a fresh process with tiering disabled. The separate startup project references the same generated probe but never invokes the steady-state harness. World/Runtime preparation and the caller delegate are outside measurement. It records the first traversal (including JIT and the first snapshot rental), the immediate second traversal, per-thread allocations, and full-GC retained-heap differences while reports remain alive. After the observation helper returns and disposes its World/Runtime, weak references report whether any archetypes remain rooted. It does not pretend that the first-call duration isolates ArrayPool alone.
+
+The candidate deliberately pays a larger first-call allocation and retains a reusable cleared buffer; second-call report allocation is constant. Raw cold results expose that tradeoff independently of warmed throughput. Process-wide retained deltas remain approximate, and this is not a concurrent or structural-edit safety claim.
+
 ## Package consumers
 
 ```sh

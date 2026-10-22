@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the same generated-workload harness against the working tree or a Git snapshot."""
 import argparse
+from contextlib import contextmanager
 import io
 import os
 from pathlib import Path
@@ -42,18 +43,25 @@ def main():
     arguments = parser.parse_args()
     arguments.output = arguments.output.resolve()
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
-    if arguments.ref:
-        ref = git("rev-parse", "--verify", arguments.ref + "^{commit}")
+    with source_root(arguments.ref, [PROJECT.parent]) as (root, ref):
+        run(root, arguments, ref)
+
+
+@contextmanager
+def source_root(ref, projects):
+    if ref:
+        ref = git("rev-parse", "--verify", ref + "^{commit}")
         archive = subprocess.check_output(["git", "archive", ref], cwd=ROOT)
         with tempfile.TemporaryDirectory(prefix="arch-behaviors-benchmark-") as directory:
             root = Path(directory)
             with tarfile.open(fileobj=io.BytesIO(archive)) as contents:
                 contents.extractall(root, filter="data")
-            shutil.copytree(ROOT / PROJECT.parent, root / PROJECT.parent,
-                ignore=shutil.ignore_patterns("bin", "obj"), dirs_exist_ok=True)
-            run(root, arguments, ref)
+            for project in projects:
+                shutil.copytree(ROOT / project, root / project,
+                    ignore=shutil.ignore_patterns("bin", "obj"), dirs_exist_ok=True)
+            yield root, ref
     else:
-        run(ROOT, arguments, git("rev-parse", "HEAD") + "+working-tree")
+        yield ROOT, git("rev-parse", "HEAD") + "+working-tree"
 
 
 if __name__ == "__main__":
