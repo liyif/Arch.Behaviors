@@ -1,5 +1,6 @@
 #region
 
+using System.Buffers;
 using Arch.Core;
 
 #endregion
@@ -85,8 +86,8 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
 
     private void ValidateArchetype(Archetype archetype) {
         if (archetype is null) throw new ArgumentNullException(nameof(archetype));
-        foreach (var candidate in World.Archetypes.AsSpan())
-            if (ReferenceEquals(candidate, archetype)) return;
+        var signature = archetype.Signature;
+        if (World.TryGetArchetype(in signature, out var current) && ReferenceEquals(current, archetype)) return;
         throw new ArgumentException("Archetype does not belong to this runtime's world.", nameof(archetype));
     }
 
@@ -119,26 +120,34 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
         EnsureAvailable();
         if (action is null) throw new ArgumentNullException(nameof(action));
         var processed = 0;
-        var skips = new List<BehaviorIterationSkip>();
-        foreach (var archetype in World.Archetypes.AsSpan().ToArray()) {
-            if (archetype.EntityCount == 0) continue;
-            if (!TryBorrow<TContract>(archetype, out var lease, out var reason)) {
-                skips.Add(new BehaviorIterationSkip(archetype, reason));
-                continue;
-            }
-            using (lease) {
-                var behavior = lease.GetBehavior<TContract>();
-                for (var i = 0; i < archetype.ChunkCount; i++) {
-                    lease.BindChunk(i);
-                    ref var chunk = ref archetype.Chunks[i];
-                    for (var j = 0; j < chunk.Count; j++) {
-                        lease.MoveToIndex(j);
-                        action(behavior);
-                        processed++;
+        List<BehaviorIterationSkip>? skips = null;
+        var count = World.Archetypes.Count;
+        if (count == 0) return new BehaviorIterationReport(0, null);
+        var snapshot = ArrayPool<Archetype>.Shared.Rent(count);
+        try {
+            World.Archetypes.AsSpan().CopyTo(snapshot);
+            for (var index = 0; index < count; index++) {
+                var archetype = snapshot[index];
+                if (archetype.EntityCount == 0) continue;
+                if (!TryBorrow<TContract>(archetype, out var lease, out var reason)) {
+                    (skips ??= new List<BehaviorIterationSkip>()).Add(new BehaviorIterationSkip(archetype, reason));
+                    continue;
+                }
+                using (lease) {
+                    var behavior = lease.GetBehavior<TContract>();
+                    for (var i = 0; i < archetype.ChunkCount; i++) {
+                        lease.BindChunk(i);
+                        ref var chunk = ref archetype.Chunks[i];
+                        for (var j = 0; j < chunk.Count; j++) {
+                            lease.MoveToIndex(j);
+                            action(behavior);
+                            processed++;
+                        }
                     }
                 }
             }
+            return new BehaviorIterationReport(processed, skips);
         }
-        return new BehaviorIterationReport(processed, skips);
+        finally { ArrayPool<Archetype>.Shared.Return(snapshot, clearArray: true); }
     }
 }

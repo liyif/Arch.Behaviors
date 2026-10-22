@@ -222,3 +222,9 @@ public sealed partial class ReadablePositionBehavior : PositionedBehavior, IRead
 Required/excluded conditions compose as sets. Priority comes from the nearest explicit declaration. Inherited conditions that conflict are diagnosed. Cross-assembly templates export immutable schema-2 Template metadata and a generated interoperability attribute; incompatible or incomplete bases produce ARCHBEHAVIOR014, requiring a rebuild with the matching generator. Private ancestor component types and contracts stay in the ancestor's metadata; downstream source need not name them. Deriving from a concrete behavior, generic templates and nested declarations is unsupported.
 
 Authoring errors ARCHBEHAVIOR008–015 cover unwritable fields, multiple injection sources, unsupported declarations, external behavior targets, reserved binding constructors, conflicting conditions incompatible template bases and RequireAll on non-collection fields. Nullable FromBehavior collection elements are invalid; nullable outer collections still mean Many.
+
+## Runtime performance
+
+Warm capability borrowing has a constant-time path when the queue head is Ready. Mixed-health queues retain ordered scanning. Archetype ownership uses the current World's signature lookup and reference identity. ForEach uses a per-call pooled snapshot; fully matching warmed traversal allocates only its immutable report, while skipped-archetype data has an additional result cost. These changes preserve the alpha5 resolution and lifetime rules.
+
+See the [benchmark guide](benchmarks/README.md) for reproducible workloads and both source snapshots, and the [optimization implementation record](docs/optimization-implementation.zh-CN.md) for measured results and remaining limits.

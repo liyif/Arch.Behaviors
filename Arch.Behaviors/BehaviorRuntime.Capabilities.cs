@@ -28,7 +28,13 @@ public partial class BehaviorRuntime {
         var id = BehaviorContract<TContract>.Id;
         if ((uint)id >= (uint)plan.Sparse.Length || plan.Sparse[id] < 0) { reason = BehaviorBorrowFailure.Missing; return false; }
         if (!plan.SparseUnique[id]) { reason = BehaviorBorrowFailure.Ambiguous; return false; }
-        var pool = GetPool(archetype);
+        var pool = GetPool(archetype, plan);
+        if (pool.Buffer.TryPeek(out var first) && first.GetBehaviorStatus(id) == BehaviorAvailability.Ready) {
+            pool.Buffer.Dequeue();
+            reason = BehaviorBorrowFailure.None;
+            lease = new BehaviorLease(pool, first);
+            return true;
+        }
         BehaviorGraph? selected = null;
         var count = pool.Buffer.Count;
         for (var i = 0; i < count; i++) {

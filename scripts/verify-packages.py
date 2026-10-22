@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Pack and execute independent net8/net10 consumers of both supported analyzer delivery paths."""
+import argparse
+import hashlib
+from html import escape
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import zipfile
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = ET.parse(ROOT / "Arch.Behaviors/Arch.Behaviors.csproj").findtext("PropertyGroup/Version")
+assert VERSION == ET.parse(ROOT / "Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj").findtext("PropertyGroup/Version")
+
+TEMPLATE = '''using Arch.Behaviors;
+using Arch.Behaviors.Attributes;
+using Arch.Core;
+namespace ConsumerTemplates;
+internal struct Position { public int X; }
+internal interface IHidden : IBehavior { int Number { get; } }
+[Behavior(AutoRegister = false)]
+internal sealed partial class HiddenBehavior : BehaviorBase, IHidden { public int Number => 3; }
+public sealed class Options { public int Offset => 5; }
+public sealed class ScopeProbe : IDisposable {
+    public bool Disposed { get; private set; }
+    public int Number => 2;
+    public void Dispose() => Disposed = true;
+}
+[Behavior(AutoRegister = false)]
+public abstract partial class BaseTemplate : BehaviorBase {
+    [FromComponent] private ComponentRef<Position> _position;
+    [FromBehavior] private IHidden _hidden;
+    [FromService] private ScopeProbe _scope;
+    [FromResource] private Options _options;
+    protected int Read() => _position.Value.X + _hidden.Number + _scope.Number + _options.Offset;
+    public ScopeProbe Scope => _scope;
+    public static Entity Spawn(World world) => world.Create(new Position { X = 7 });
+    public static BehaviorDescriptor HiddenDescriptor => HiddenBehavior.Descriptor;
+}
+'''
+
+CONSUMER = '''using Arch.Behaviors;
+using Arch.Behaviors.Attributes;
+using Arch.Core;
+using ConsumerTemplates;
+using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
+
+var offline = true;
+var backendAttempts = 0;
+using var provider = new ServiceCollection().AddScoped<ScopeProbe>().AddScoped<Backend>(_ => {
+    backendAttempts++;
+    return offline ? throw new InvalidOperationException("Backend offline") : new Backend();
+}).BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+using var scope = provider.CreateScope();
+using var world = World.Create();
+var entity = BaseTemplate.Spawn(world);
+var archetype = world.GetArchetype(entity);
+var scoped = scope.ServiceProvider.GetRequiredService<ScopeProbe>();
+using var runtime = new BehaviorRuntime(world, initialPoolSize: 0, services: scope.ServiceProvider,
+    resources: new Dictionary<Type, object> { [typeof(Options)] = new Options() },
+    descriptors: [ReadingBehavior.Descriptor, BaseTemplate.HiddenDescriptor, HealthyEffect.Descriptor, RecoverableEffect.Descriptor, CollectorBehavior.Descriptor]);
+Check(ReadingBehavior.Descriptor.SchemaVersion == 5 && BaseTemplate.Template.SchemaVersion == 2, "schema");
+runtime.Explain(archetype);
+Check(backendAttempts == 0, "Explain invoked provider");
+runtime.Prepare(archetype, 1);
+Check(backendAttempts == 1, "Initial provider attempts");
+using (var lease = runtime.Borrow<IReading>(entity)) {
+    Check(lease.GetBehavior<IReading>().Value == 17, "Hidden external template fields");
+    Check(ReferenceEquals(((ReadingBehavior)lease.GetBehavior<IReading>()).Scope, scoped), "Scoped injection");
+    Check(lease.GetBehaviors<IEffect>().Count == 1 && lease.GetBehavior<ICollector>().Count == 1, "Many isolation");
+    Check(lease.GetBehaviorStatus<IEffect>() == BehaviorAvailability.Ambiguous && lease.TryGetBehavior<IEffect>() is null, "Frozen ambiguity");
+}
+Check(backendAttempts == 1, "Borrow implicitly retried");
+offline = false;
+var repair = runtime.RepairAsync(archetype).GetAwaiter().GetResult();
+Check(repair.ReplacedCount == 1 && backendAttempts == 2, "Explicit repair");
+using (var lease = runtime.Borrow<IReading>(entity)) {
+    Check(lease.GetBehavior<ICollector>().Count == 2 && lease.GetBehaviors<IEffect>().Count == 2, "Recovered collections");
+    Check(lease.GetBehaviorStatus<IEffect>() == BehaviorAvailability.Ambiguous, "Repair changed frozen selection");
+}
+for (var i = 0; i < 1000; i++) { using var lease = runtime.Borrow<IReading>(entity); _ = lease.GetBehavior<IReading>().Value; }
+var before = GC.GetAllocatedBytesForCurrentThread();
+for (var i = 0; i < 100000; i++) { using var lease = runtime.Borrow<IReading>(entity); _ = lease.GetBehavior<IReading>().Value; }
+var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+Check(allocated == 0, "Warm borrow allocations");
+runtime.Dispose();
+Check(!scoped.Disposed, "Runtime disposed caller scope");
+scope.Dispose();
+Check(scoped.Disposed, "Scope not disposed");
+var asyncRuntime = new BehaviorRuntime(world, descriptors: [AsyncAsset.Descriptor], initialPoolSize: 0);
+asyncRuntime.PrepareAsync(archetype, 1).GetAwaiter().GetResult();
+using (var lease = asyncRuntime.Borrow<IAsyncAsset>(entity)) {
+    Check(!asyncRuntime.TryBorrow<IAsyncAsset>(entity, out var unavailable, out var reason) && reason == BehaviorBorrowFailure.Busy, "Prepared async Busy");
+    unavailable.Dispose();
+}
+asyncRuntime.DisposeAsync().GetAwaiter().GetResult();
+Check(AsyncAsset.Cleaned == 1, "Async cleanup count");
+Console.WriteLine(JsonSerializer.Serialize(new { status = "passed", allocated, backendAttempts, scopeDisposed = scoped.Disposed, asyncCleaned = AsyncAsset.Cleaned }));
+static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
+public interface IReading : IBehavior { int Value { get; } }
+[Behavior(AutoRegister = false)]
+public sealed partial class ReadingBehavior : BaseTemplate, IReading { public int Value => Read(); }
+public interface IEffect : IBehavior;
+public interface IRecoverable : IBehavior;
+public sealed class Backend;
+[Behavior(AutoRegister = false)]
+public sealed partial class HealthyEffect : BehaviorBase, IEffect;
+[Behavior(AutoRegister = false)]
+public sealed partial class RecoverableEffect : BehaviorBase, IEffect, IRecoverable { [FromService] private Backend _backend; }
+public interface ICollector : IBehavior { int Count { get; } }
+[Behavior(AutoRegister = false)]
+public sealed partial class CollectorBehavior : BehaviorBase, ICollector {
+    [FromBehavior] private IReadOnlyList<IEffect> _effects;
+    public int Count => _effects.Count;
+}
+public interface IAsyncAsset : IBehavior;
+[Behavior(AutoRegister = false)]
+public sealed partial class AsyncAsset : BehaviorBase, IAsyncAsset, IAsyncDisposable {
+    public static int Cleaned;
+    public ValueTask DisposeAsync() { Cleaned++; return default; }
+}
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="New or empty output directory; an existing package cache is rejected")
+    arguments = parser.parse_args()
+    output = (arguments.output or Path(tempfile.mkdtemp(prefix="arch-behaviors-package-verification-"))).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    if any(output.iterdir()):
+        raise ValueError(f"Choose a new or empty output directory to avoid stale NuGet packages: {output}")
+    feed = output / "feed"
+    feed.mkdir(exist_ok=True)
+    env = os.environ.copy()
+    env["DOTNET_TieredCompilation"] = "0"
+    for project in ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]:
+        subprocess.run(["dotnet", "pack", f"{project}/{project}.csproj", "-c", "Release", "--no-restore", "-o", str(feed), "--verbosity", "quiet"], cwd=ROOT, env=env, check=True)
+    layouts = []
+    for name in ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]:
+        path = feed / f"{name}.{VERSION}.nupkg"
+        with zipfile.ZipFile(path) as package:
+            analyzers = [p for p in package.namelist() if p.startswith("analyzers/") and p.endswith(".dll")]
+            libs = [p for p in package.namelist() if p.startswith("lib/") and p.endswith(".dll")]
+            assert analyzers == ["analyzers/dotnet/cs/Arch.Behaviors.SourceGenerators.dll"], analyzers
+            expected = {f"lib/{tfm}/Arch.Behaviors.dll" for tfm in ["net6.0", "net8.0", "net10.0"]} if name == "Arch.Behaviors" else set()
+            assert set(libs) == expected, libs
+            nuspec = package.read(next(p for p in package.namelist() if p.endswith(".nuspec"))).decode()
+            assert "Microsoft.Extensions.DependencyInjection" not in nuspec
+        layouts.append(dict(package=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), analyzers=analyzers, libs=libs))
+    # The standalone path compiles a fresh runtime ProjectReference, never a copied binary.
+    snapshot = output / "source"
+    snapshot.mkdir(exist_ok=True)
+    for directory in ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]:
+        shutil.copytree(ROOT / directory, snapshot / directory, ignore=shutil.ignore_patterns("bin", "obj"), dirs_exist_ok=True)
+    shutil.copy2(ROOT / "README.md", snapshot / "README.md")
+    config = output / "NuGet.Config"
+    config.write_text(f'''<configuration><packageSources><clear />
+      <add key="candidate" value="{escape(str(feed))}" />
+      <add key="cached-dependencies" value="{escape(str(Path.home() / '.nuget/packages'))}" />
+    </packageSources></configuration>''')
+    cache = output / "packages"
+    results = []
+    for kind in ["runtime-package", "standalone-generator"]:
+        for framework in ["net8.0", "net10.0"]:
+            case = output / kind / framework
+            template = case / "TemplateLibrary"
+            consumer = case / "Consumer"
+            template.mkdir(parents=True, exist_ok=True)
+            consumer.mkdir(parents=True, exist_ok=True)
+            if kind == "runtime-package":
+                references = f'<PackageReference Include="Arch.Behaviors" Version="{VERSION}" />'
+            else:
+                runtime_project = escape(str(snapshot / "Arch.Behaviors/Arch.Behaviors.csproj"))
+                references = f'<PackageReference Include="Arch.Behaviors.SourceGenerators" Version="{VERSION}" /><ProjectReference Include="{runtime_project}" />'
+            properties = f'<TargetFramework>{framework}</TargetFramework><LangVersion>latest</LangVersion><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>'
+            (template / "TemplateLibrary.csproj").write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>{properties}</PropertyGroup><ItemGroup>{references}</ItemGroup></Project>')
+            (template / "Template.cs").write_text(TEMPLATE)
+            (consumer / "Consumer.csproj").write_text(f'''<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>{properties}<OutputType>Exe</OutputType><UseAppHost>false</UseAppHost></PropertyGroup>
+              <ItemGroup>{references}<ProjectReference Include="../TemplateLibrary/TemplateLibrary.csproj" /><PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9" /></ItemGroup></Project>''')
+            (consumer / "Program.cs").write_text(CONSUMER)
+            project = consumer / "Consumer.csproj"
+            log = case / "verification.log"
+            try:
+                with log.open("w") as stream:
+                    subprocess.run(["dotnet", "restore", str(project), "--configfile", str(config), "--packages", str(cache), "--verbosity", "minimal"], cwd=output, env=env, check=True, stdout=stream, stderr=subprocess.STDOUT)
+                    subprocess.run(["dotnet", "run", "--project", str(project), "-c", "Release", "--no-restore"], cwd=output, env=env, check=True, stdout=stream, stderr=subprocess.STDOUT)
+            except subprocess.CalledProcessError:
+                print(log.read_text(), file=sys.stderr)
+                raise
+            result = json.loads(next(line for line in reversed(log.read_text().splitlines()) if line.startswith('{"status"')))
+            results.append(dict(kind=kind, framework=framework, **result))
+            print(kind, framework, result, flush=True)
+    for layout in layouts:
+        name = layout["package"].lower()
+        cached = cache / name / VERSION / f"{name}.{VERSION}.nupkg"
+        assert hashlib.sha256(cached.read_bytes()).hexdigest() == layout["sha256"], "Consumer restored a different package"
+    (output / "verification.json").write_text(json.dumps(dict(layouts=layouts, consumers=results), indent=2) + "\n")
+    print(f"Package verification: {output}")
+
+
+if __name__ == "__main__":
+    main()

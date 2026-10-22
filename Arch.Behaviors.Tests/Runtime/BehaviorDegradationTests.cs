@@ -364,10 +364,14 @@ public class BehaviorDegradationTests {
         lease.Report.ResolvedOptionalExternalFields.Should().Contain(x => x.FieldName == "_number");
     }
 
-    [Fact]
-    public void Warm_capability_borrow_and_query_do_not_allocate() {
+    [Theory]
+    [InlineData(1)]
+    [InlineData(8)]
+    [InlineData(128)]
+    [InlineData(1024)]
+    public void Warm_capability_borrow_and_query_do_not_allocate(int poolSize) {
         using var world = World.Create();
-        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
+        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: poolSize);
         var entity = world.Create(new ComponentA());
         for (var i = 0; i < 1000; i++) { using var lease = runtime.Borrow<IComponentValue>(entity); lease.GetBehavior<IComponentValue>(); }
         var before = GC.GetAllocatedBytesForCurrentThread();

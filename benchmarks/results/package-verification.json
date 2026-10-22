@@ -1,0 +1,62 @@
+{
+  "layouts": [
+    {
+      "package": "Arch.Behaviors",
+      "sha256": "2db9a7126b653593807aae891b599fdd55b5e2b51de1911adf7ef0db2847f2ae",
+      "analyzers": [
+        "analyzers/dotnet/cs/Arch.Behaviors.SourceGenerators.dll"
+      ],
+      "libs": [
+        "lib/net10.0/Arch.Behaviors.dll",
+        "lib/net6.0/Arch.Behaviors.dll",
+        "lib/net8.0/Arch.Behaviors.dll"
+      ]
+    },
+    {
+      "package": "Arch.Behaviors.SourceGenerators",
+      "sha256": "d964abab43017d83567015aaac524c9420d0d8a0bd37f82801209dc1d421228f",
+      "analyzers": [
+        "analyzers/dotnet/cs/Arch.Behaviors.SourceGenerators.dll"
+      ],
+      "libs": []
+    }
+  ],
+  "consumers": [
+    {
+      "kind": "runtime-package",
+      "framework": "net8.0",
+      "status": "passed",
+      "allocated": 0,
+      "backendAttempts": 2,
+      "scopeDisposed": true,
+      "asyncCleaned": 1
+    },
+    {
+      "kind": "runtime-package",
+      "framework": "net10.0",
+      "status": "passed",
+      "allocated": 0,
+      "backendAttempts": 2,
+      "scopeDisposed": true,
+      "asyncCleaned": 1
+    },
+    {
+      "kind": "standalone-generator",
+      "framework": "net8.0",
+      "status": "passed",
+      "allocated": 0,
+      "backendAttempts": 2,
+      "scopeDisposed": true,
+      "asyncCleaned": 1
+    },
+    {
+      "kind": "standalone-generator",
+      "framework": "net10.0",
+      "status": "passed",
+      "allocated": 0,
+      "backendAttempts": 2,
+      "scopeDisposed": true,
+      "asyncCleaned": 1
+    }
+  ]
+}

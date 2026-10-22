@@ -9,9 +9,9 @@ namespace Arch.Behaviors;
 public enum BehaviorBorrowFailure { None, Missing, Ambiguous, Unavailable, Busy, AsyncPreparationRequired }
 public sealed record BehaviorIterationSkip(Archetype Archetype, BehaviorBorrowFailure Reason);
 public sealed class BehaviorIterationReport {
-    internal BehaviorIterationReport(int processed, IEnumerable<BehaviorIterationSkip> skips) {
+    internal BehaviorIterationReport(int processed, IEnumerable<BehaviorIterationSkip>? skips) {
         ProcessedEntityCount = processed;
-        SkippedArchetypes = Array.AsReadOnly(skips.ToArray());
+        SkippedArchetypes = skips is null ? Array.Empty<BehaviorIterationSkip>() : Array.AsReadOnly(skips.ToArray());
     }
     public int ProcessedEntityCount { get; }
     public IReadOnlyList<BehaviorIterationSkip> SkippedArchetypes { get; }

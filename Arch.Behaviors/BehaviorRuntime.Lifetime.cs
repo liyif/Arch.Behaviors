@@ -22,8 +22,9 @@ public partial class BehaviorRuntime {
     internal void LeaseStarted() => ActiveLeaseCount++;
     internal void LeaseEnded() => ActiveLeaseCount--;
 
-    public ArchetypeBehaviorPool GetPool(Archetype archetype) {
-        var plan = GetResolutionPlan(archetype);
+    public ArchetypeBehaviorPool GetPool(Archetype archetype) => GetPool(archetype, GetResolutionPlan(archetype));
+
+    private ArchetypeBehaviorPool GetPool(Archetype archetype, BehaviorResolutionPlan plan) {
         if (Pools.TryGetValue(archetype, out var pool)) return pool;
         _operationInProgress = true;
         try {
