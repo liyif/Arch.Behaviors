@@ -1,5 +1,21 @@
 # Behavior runtime benchmarks
 
+## Damage settlement with BenchmarkDotNet
+
+The [business benchmark](../docs/damage-benchmark.zh-CN.md) compares the same ordered damage pipeline across one branching Arch query, ten ordered Arch systems, generated specialized Arch queries and prefilled Behavior graphs. It has an independent scalar oracle. Run from the repository root with .NET 10 and Python 3.12+ on PATH. The build generates strongly typed callbacks in the project's intermediate directory.
+
+```sh
+project=benchmarks/Arch.Behaviors.DamageBenchmarks
+dotnet run -c Release --project "$project" -- --verify
+dotnet run -c Release --project "$project" -- --filter '*'
+dotnet run -c Release --project "$project" -- --startup --filter '*'
+DAMAGE_MATRIX=1 dotnet run -c Release --project "$project" -- --filter '*Mixed-4096-128x1*'
+```
+
+The default steady run covers 3 layouts × 4 implementations. Each operation processes a whole frame. Use `DAMAGE_MATRIX=1` with `--filter '*'` for all 13 steady scenarios. The startup suite measures fresh World creation through disposal, including the first hit per target. Both use a four-second prewarm before BenchmarkDotNet calibration. Run the verifier separately to include all 256 capability masks. No benchmarks are included in the product packages.
+
+## Runtime microbenchmarks and profiling
+
 Run from the repository root with Python 3.12+ and a .NET 10 SDK. The harness uses ordinary ProjectReference dependencies and real generated declarations; no absolute binary paths, prebuilt test assemblies, test framework, or global behavior registrations are required.
 
 ```sh

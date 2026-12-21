@@ -14,3 +14,6 @@ Thumbs.db
 
 ## Python tooling output
 __pycache__/
+
+## BenchmarkDotNet local runs
+BenchmarkDotNet.Artifacts/

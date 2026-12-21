@@ -1,0 +1,14 @@
+Full-4096-32x1: branch 1/4096, systems 10/32768, specialized 1/4096, behaviors 1/4096 ... OK
+Mixed-4096-32x1: branch 1/4096, systems 10/20480, specialized 32/4096, behaviors 1/4096 ... OK
+Sparse-4096-32x1: branch 1/4096, systems 10/8960, specialized 9/4096, behaviors 1/4096 ... OK
+Bare-4096-32x1: branch 1/4096, systems 10/8192, specialized 1/4096, behaviors 1/4096 ... OK
+Pair-4096-32x1: branch 1/4096, systems 10/12288, specialized 1/4096, behaviors 1/4096 ... OK
+Quartet-4096-32x1: branch 1/4096, systems 10/20480, specialized 1/4096, behaviors 1/4096 ... OK
+Mixed-4096-1x1: branch 1/4096, systems 10/16384, specialized 1/4096, behaviors 1/4096 ... OK
+Mixed-4096-8x1: branch 1/4096, systems 10/20480, specialized 8/4096, behaviors 1/4096 ... OK
+Mixed-4096-128x1: branch 1/4096, systems 10/20480, specialized 128/4096, behaviors 1/4096 ... OK
+Mixed-65536-32x1: branch 1/65536, systems 10/327680, specialized 32/65536, behaviors 1/65536 ... OK
+Mixed-262144-32x1: branch 1/262144, systems 10/1310720, specialized 32/262144, behaviors 1/262144 ... OK
+Mixed-4096-32x4: branch 1/4096, systems 10/20480, specialized 32/4096, behaviors 1/4096 ... OK
+Mixed-4096-32x16: branch 1/4096, systems 10/20480, specialized 32/4096, behaviors 1/4096 ... OK
+AllMasks-8192-256x4: branch 1/8192, systems 10/40960, specialized 256/8192, behaviors 1/8192 ... OK
