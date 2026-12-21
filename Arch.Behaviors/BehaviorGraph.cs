@@ -8,8 +8,7 @@ using Arch.Core;
 namespace Arch.Behaviors;
 
 public class BehaviorGraph {
-    private ulong _leaseGeneration;
-    private bool _isLeased, _canQuery, _destroyed, _resolvingExternal;
+    private bool _canQuery, _destroyed, _resolvingExternal;
     private int _constructingIndex = -1;
     private readonly BehaviorBase?[] _slots;
     private readonly bool[] _unavailable;
@@ -134,10 +133,9 @@ public class BehaviorGraph {
                 if (optional) return default;
                 throw new InvalidOperationException($"Required {source} '{typeof(T)}' is missing or null.");
             }
-            if (!typeof(T).IsInstanceOfType(value))
-                throw new InvalidOperationException($"{source} requested '{typeof(T)}' but received '{value.GetType()}'.");
+            var resolved = (T)value;
             if (optional) _resolvedOptional.Add(new BehaviorExternalField(descriptor.Type, declaringType!, fieldName!));
-            return (T)value;
+            return resolved;
         }
         catch (Exception error) when (IsLocalFailure(error)) {
             var contextual = new BehaviorInjectionException(descriptor.Type, declaringType, fieldName, source, typeof(T),
@@ -243,25 +241,15 @@ public class BehaviorGraph {
         if (!_canQuery) throw new InvalidOperationException("Behavior factories cannot query a graph before all instances are created and prepared.");
     }
 
-    internal ulong BeginLease() {
+    internal void BeginLease() {
         Binding.ClearBinding();
         Pool.Runtime.LeaseStarted();
-        _isLeased = true;
-        return ++_leaseGeneration;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal bool IsLeaseActive(ulong generation) {
-        return _isLeased && _leaseGeneration == generation;
-    }
-
-    internal bool TryEndLease(ulong generation) {
-        if (!IsLeaseActive(generation)) return false;
+    internal void EndLease() {
         Pool.Runtime.EnsureAvailable();
         Binding.ClearBinding();
         Pool.Runtime.LeaseEnded();
-        _isLeased = false;
-        return true;
     }
 
     private BehaviorAvailability GetStatus(int id) {
@@ -277,11 +265,15 @@ public class BehaviorGraph {
     public IBehavior GetBehavior(int contractId) => TryGetBehavior(contractId) ?? throw new BehaviorQueryException(contractId, GetStatus(contractId), Pool.Report, _report);
     public TContract GetBehavior<TContract>() where TContract : IBehavior => (TContract)GetBehavior(BehaviorContract<TContract>.Id);
 
+    // Only used immediately after capability borrowing has established Ready on this graph.
+    internal TContract GetReadyBehavior<TContract>(int contractId) where TContract : IBehavior =>
+        (TContract)(object)_slots[Pool.Sparse[contractId]]!;
+
     private void BuildCollections() {
         foreach (var contract in Pool.Descriptors.SelectMany(x => x.Contracts).GroupBy(x => x.Id).Select(x => x.First())) {
             if ((uint)contract.Id >= (uint)Pool.SparseList.Length || Pool.SparseList[contract.Id] is not { } indices) continue;
             var values = indices.Where(i => !_unavailable[i]).Select(i => (IBehavior)_slots[i]!).ToArray();
-            _collections.Add(contract.Id, Array.AsReadOnly(values));
+            _collections.Add(contract.Id, new BehaviorCollection<IBehavior>(values));
             _typedCollections.Add(contract.Id, contract.CollectionFactory!(values));
         }
     }
@@ -298,7 +290,6 @@ public class BehaviorGraph {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void BindChunk(int chunkIndex) {
         EnsureQueryable();
-        if (!_isLeased) throw new InvalidOperationException("Binding requires an active lease.");
         Binding.ClearBinding();
         Binding.ChunkIndex = chunkIndex;
         Binding.EntityIndex = 0;
@@ -309,7 +300,6 @@ public class BehaviorGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void MoveToIndex(int entityIndex) {
-        Binding.EnsureBound();
         Binding.EntityIndex = entityIndex;
     }
 

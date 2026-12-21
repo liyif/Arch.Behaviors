@@ -1,0 +1,24 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 4K of event 'cycles:u'
+# Event count (approx.): 20537168732
+#
+# Overhead  Symbol                                                                                                                                                                                                                 IPC   [IPC Coverage]
+# ........  .....................................................................................................................................................................................................................  ....................
+#
+    64.15%  [.] instance void [Arch.Behaviors.Benchmarks] Arch.Behaviors.Benchmarks.CompositeBehavior::Touch()[OptimizedTier1]                                                                                                     -      -            
+    19.94%  [.] instance class Arch.Behaviors.BehaviorIterationReport [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::ForEach(class [System.Runtime]System.Action`1<!!0>)[OptimizedTier1]                                         -      -            
+     7.28%  [.] stub ReportStubBlock<VSD_DispatchStub>                                                                                                                                                                             -      -            
+     2.80%  [.] instance bool [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::TryBorrow(class [Arch]Arch.Core.Archetype,valuetype Arch.Behaviors.BehaviorLease&,valuetype Arch.Behaviors.BehaviorBorrowFailure&)[OptimizedTier1]  -      -            
+     2.05%  [.] instance class Arch.Behaviors.BehaviorResolutionPlan [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::GetResolutionPlan(class [Arch]Arch.Core.Archetype)[OptimizedTier1]                                           -      -            
+     1.02%  [.] instance void [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::ValidateArchetype(class [Arch]Arch.Core.Archetype)[OptimizedTier1]                                                                                  -      -            
+     0.95%  [.] instance class Arch.Behaviors.ArchetypeBehaviorPool [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::GetPool(class [Arch]Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)[OptimizedTier1]          -      -            
+     0.37%  [.] instance void [Arch.Behaviors.Benchmarks] Arch.Behaviors.Benchmarks.CompositeBehavior::BindComponents(valuetype [Arch]Arch.Core.Chunk&)[OptimizedTier1]                                                            -      -            
+
+
+#
+# (Tip: For parallelism histogram, try: perf report --hierarchy --sort latency,parallelism,comm,symbol)
+#

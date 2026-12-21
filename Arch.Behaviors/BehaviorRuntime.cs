@@ -74,6 +74,11 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
     internal BehaviorResolutionPlan GetResolutionPlan(Archetype archetype) {
         EnsureAvailable();
         ValidateArchetype(archetype);
+        return GetResolutionPlanCore(archetype);
+    }
+
+    // For public entrypoints after validation, or archetypes obtained from this World's snapshot.
+    private BehaviorResolutionPlan GetResolutionPlanCore(Archetype archetype) {
         if (_plans.TryGetValue(archetype, out var existing)) return existing;
         var signature = archetype.Signature.Components;
         var components = new FrozenRegisteredType[signature.Length];
@@ -123,18 +128,20 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
         List<BehaviorIterationSkip>? skips = null;
         var count = World.Archetypes.Count;
         if (count == 0) return new BehaviorIterationReport(0, null);
+        var contractId = BehaviorContract<TContract>.Id;
         var snapshot = ArrayPool<Archetype>.Shared.Rent(count);
         try {
             World.Archetypes.AsSpan().CopyTo(snapshot);
             for (var index = 0; index < count; index++) {
                 var archetype = snapshot[index];
                 if (archetype.EntityCount == 0) continue;
-                if (!TryBorrow<TContract>(archetype, out var lease, out var reason)) {
+                var plan = GetResolutionPlanCore(archetype);
+                if (!TryBorrow(archetype, plan, contractId, out var lease, out var reason)) {
                     (skips ??= new List<BehaviorIterationSkip>()).Add(new BehaviorIterationSkip(archetype, reason));
                     continue;
                 }
                 using (lease) {
-                    var behavior = lease.GetBehavior<TContract>();
+                    var behavior = lease.Graph.GetReadyBehavior<TContract>(contractId);
                     for (var i = 0; i < archetype.ChunkCount; i++) {
                         lease.BindChunk(i);
                         ref var chunk = ref archetype.Chunks[i];

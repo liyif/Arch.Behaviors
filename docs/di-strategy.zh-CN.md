@@ -290,17 +290,17 @@ stateDiagram-v2
     Constructing --> Ready: 全部装配成功
     Constructing --> Faulted: 工厂或注入失败
     Faulted --> Destroyed: 清理自有实例
-    Ready --> Leased: 借出并开始新代次
-    Leased --> Ready: 归还并结束代次
+    Ready --> Leased: 借出
+    Leased --> Ready: 归还
     Ready --> Destroyed: Runtime 关闭
     Destroyed --> [*]
 ~~~
 
-Ready 但尚未绑定实体的 Graph，不允许读取 Entity 或组件值。Borrow(archetype) 得到未绑定 Lease；MoveTo 或低层 chunk/index 操作完成绑定后才可访问组件。归还清除“已绑定”状态；再次借出不会沿用上次实体位置作为有效绑定。
+Ready 但尚未绑定实体的 Graph，不允许读取 Entity 或组件值。Borrow(archetype) 得到未绑定 Lease；MoveTo 或 BindChunk 完成绑定后才可访问组件；这些是调用前提，getter 不主动检查。MoveToIndex 只写索引，不完成绑定。归还清除“已绑定”状态；再次借出不会沿用上次实体位置作为有效绑定。
 
 保持实体归属、存活及 archetype 检查。低层 BindChunk/MoveToIndex 仍要求调用方保证合法位置；DI 不赋予结构性修改安全或并行安全。
 
-代次校验继续保护 Lease，但无法区分同一复用实例上的新旧裸行为引用。禁止跨移动或归还保留行为用于实体访问；即使添加未绑定检查，也不能声称引用逃逸已经被解决。异步业务不得捕获可移动 Behavior 或 ComponentRef 并在 Lease 结束后继续访问；先复制所需输入交给外部异步服务，返回结果后重新借用并验证目标实体。
+Lease 不再维护或校验代次；每次借用仅归还一次，任何副本归还后均不得继续使用或再次归还。运行库无法区分同一复用实例上的新旧裸行为引用。禁止跨移动或归还保留行为用于实体访问；即使添加未绑定检查，也不能声称引用逃逸已经被解决。异步业务不得捕获可移动 Behavior 或 ComponentRef 并在 Lease 结束后继续访问；先复制所需输入交给外部异步服务，返回结果后重新借用并验证目标实体。
 
 ### 8.3 Runtime 关闭
 
@@ -379,7 +379,7 @@ Prepare(archetype, count) 将当前可用 Graph 数补足至 count，只增加�
       provider result: no registration
       behavior was applicable; this is not an archetype exclusion
 
-服务工厂异常保留为 InnerException，并保留原始调用栈。MissingBehavior、AmbiguousBehavior、GraphConstruction 和 InvalidBinding 是不同失败原因，不用 null 或“无行为”统一掩盖。
+服务工厂异常保留为 InnerException，并保留原始调用栈。MissingBehavior、AmbiguousBehavior 和 GraphConstruction 保持不同失败原因。绑定有效性属于调用前提，Entity/组件 getter 不再主动抛 InvalidBinding。
 
 编译期诊断负责注入形状、字段可写性、来源冲突、条件矛盾、保留标记、模板版本和不支持的类型。运行期负责冻结配置冲突、archetype 解析、外部服务和工厂失败。新增诊断 ID 按正式实现统一分配，不在设计稿虚构已发布编号。
 
@@ -477,8 +477,8 @@ P1 可先提取模块而保留旧排名策略。P2 后才宣称严格 DI 解析�
 | 外部 World 的 Archetype 传入高级入口 | 拒绝，不访问另一个世界的组件数组 |
 | 预热部分成功后失败 | 所有已创建自有行为清理；无半成品池缓存 |
 | Graph 中途注入失败且清理也失败 | 继续清理，保留原始错误并聚合清理错误 |
-| Borrow(archetype) 后未绑定 | Entity/组件访问有清晰错误 |
-| 归还副本、旧代次副本、默认 Lease | 保持现有代次安全回归 |
+| Borrow(archetype) 后未绑定 | IsBound=false；调用方先绑定再读 Entity/组件，不承诺主动异常 |
+| Lease 生命周期 | 验证正常归还、池复用、同时借用隔离；默认 Dispose 无操作。副本归还后再用违反调用契约 |
 | 活动 Lease 时关闭 Runtime | 拒绝关闭，不偷偷归还或取消 |
 | 同步关闭遇到 async-only 行为 | 修改状态前拒绝；异步关闭成功 |
 | Runtime 正常或异常关闭 | 自有行为各释放一次；provider/World/Resource 不被释放 |

@@ -1,0 +1,15 @@
+--- Behaviors.cs:current
++++ Behaviors.cs:arrays
+@@ -42,9 +42,9 @@
+ public sealed partial class CompositeBehavior : PositionedTemplate, IProbe {
+     [FromBehavior] private ILeaf _one;
+     [FromBehavior] private IAbsent? _optional;
+-    [FromBehavior] private IReadOnlyList<IEffect> _many;
+-    [FromBehavior(RequireAll = true)] private IReadOnlyList<IEffect> _all;
+-    public void Touch() => Advance(Delta + _one.Step + (_optional?.Step ?? 0) + _many.Count + _all.Count);
++    [FromBehavior] private IEffect[] _many;
++    [FromBehavior(RequireAll = true)] private IEffect[] _all;
++    public void Touch() => Advance(Delta + _one.Step + (_optional?.Step ?? 0) + _many.Length + _all.Length);
+     // References remain valid only while the caller holds this graph's lease.
+     internal CompositeArchQuery CreateArchQuery() => new(Options, Service, (LeafBehavior)_one, _optional,
+         _many.ToArray(),

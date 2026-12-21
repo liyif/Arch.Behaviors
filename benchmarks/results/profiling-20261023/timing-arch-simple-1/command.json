@@ -1,0 +1,21 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "4",
+    "dotnet",
+    "/home/liyif/\u9879\u76ee/SomeConcepts/Arch.Behaviors/benchmarks/Arch.Behaviors.Benchmarks/bin/Release/net10.0/Arch.Behaviors.Benchmarks.dll",
+    "--suite",
+    "profile",
+    "--scenario",
+    "arch-inline-simple",
+    "--duration-ms",
+    "4000",
+    "--warmup-ms",
+    "4000",
+    "--output",
+    "/tmp/arch-behaviors-profiling-20261023/timing-arch-simple-1/result.jsonl"
+  ],
+  "cpu": 4,
+  "mode": "timing"
+}

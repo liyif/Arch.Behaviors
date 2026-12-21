@@ -1,0 +1,89 @@
+{
+  "checks": [
+    {
+      "requirement": "正常满池循环与公平 Arch 对照",
+      "evidence": [
+        "timing-simple-1/result.jsonl",
+        "timing-composite-1/result.jsonl",
+        "timing-arch-composite-1/result.jsonl",
+        "original-warm-unprofiled.jsonl"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "正常运行的 CPU 归因、调用历史与最终 JIT 代码",
+      "evidence": [
+        "record-composite-valid/perf-report.txt",
+        "record-composite-after-simple-final/perf-report.txt",
+        "record-sparse-final/perf-report.txt",
+        "jit-warm-type-map/foreach-tier1.asm",
+        "jit-warm-type-map/touch-tier1.asm",
+        "jit-warm-type-map/result.jsonl.delegates.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "硬件计数器与采样质量",
+      "evidence": [
+        "stat-composite-valid/perf-stat.json",
+        "stat-sparse-final/perf-stat.json",
+        "summary.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "分配、GC 与正常不匹配路径",
+      "evidence": [
+        "trace-composite-fixed/summary.json",
+        "skip-probe.jsonl"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "冷构造及修复成本与计量范围",
+      "evidence": [
+        "cold-pool-0/result.jsonl",
+        "cold-pool-1/result.jsonl",
+        "timing-cold-graph-1/result.jsonl",
+        "timing-cold-repair-1/result.jsonl",
+        "trace-cold-graph-final/summary.json",
+        "trace-cold-repair-final/summary.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "优化假设的单变量验证",
+      "evidence": [
+        "many-array-variant.diff",
+        "many-array-validation.jsonl",
+        "arrays-composite-1/result.jsonl",
+        "arrays-composite-2/result.jsonl",
+        "arrays-original-repeat/many-array-original-warm.jsonl"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "运行库与生成器未在本轮分析中变更，功能保持",
+      "evidence": [
+        "verification/results.json",
+        "verification/test.log",
+        "verification/sample.log",
+        "verification/packages.log"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "可复现工具、完整分析、优化优先级和边界",
+      "evidence": [
+        "../../profile.py",
+        "../../ablate-many.py",
+        "../../Arch.Behaviors.TraceAnalysis/Program.cs",
+        "../../Arch.Behaviors.ProfilingHost/Program.cs",
+        "../../../docs/performance-profile.zh-CN.md"
+      ],
+      "status": "passed"
+    }
+  ],
+  "scope": "单机合成工作负载的完整性能诊断；限制及未外推场景见报告",
+  "timingAssertionsInUnitTests": false
+}

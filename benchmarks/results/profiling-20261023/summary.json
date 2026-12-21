@@ -1,0 +1,2857 @@
+{
+  "timing": [
+    {
+      "path": "arrays-composite-1/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 326400,
+      "nsPerOp": 12257.74693627451,
+      "bytesPerOp": 32.00132352941176,
+      "gcPauseMs": 1.628,
+      "gcPausePercent": 0.04069055368796134,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "arrays-composite-2/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 322560,
+      "nsPerOp": 12405.706845238095,
+      "bytesPerOp": 32.00133928571429,
+      "gcPauseMs": 1.88,
+      "gcPausePercent": 0.04698138597487675,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "arrays-composite-after-simple-1/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "simple-first",
+      "operations": 249344,
+      "nsPerOp": 16044.016298767967,
+      "bytesPerOp": 32.00173254620123,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "arrays-composite-after-simple-2/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "simple-first",
+      "operations": 260864,
+      "nsPerOp": 15334.862610402355,
+      "bytesPerOp": 32.00165603532875,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "arrays-jit-composite/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 162560,
+      "nsPerOp": 12306.898991141732,
+      "bytesPerOp": 32.00265748031496,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "cold-pool-0/result.jsonl",
+      "scenario": "cold-graph",
+      "history": null,
+      "operations": 195840,
+      "nsPerOp": 20442.166564542484,
+      "bytesPerOp": 98442.66147875816,
+      "gcPauseMs": 86.592,
+      "gcPausePercent": 2.1629647784595964,
+      "collections": [
+        1152,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "cold-pool-1/result.jsonl",
+      "scenario": "cold-graph",
+      "history": null,
+      "operations": 197888,
+      "nsPerOp": 20218.794469598964,
+      "bytesPerOp": 103967.69227037516,
+      "gcPauseMs": 87.434,
+      "gcPausePercent": 2.185272650965615,
+      "collections": [
+        1230,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "jit-arch-composite/result.jsonl",
+      "scenario": "arch-inline-composite",
+      "history": "isolated",
+      "operations": 172032,
+      "nsPerOp": 11648.131742931548,
+      "bytesPerOp": 0.0025111607142857145,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "jit-composite/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 138240,
+      "nsPerOp": 14468.61183449074,
+      "bytesPerOp": 32.003125,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "jit-composite-after-simple/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "simple-first",
+      "operations": 109824,
+      "nsPerOp": 18222.820148601397,
+      "bytesPerOp": 32.00393356643357,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "jit-simple/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 347648,
+      "nsPerOp": 5757.551028626657,
+      "bytesPerOp": 32.00124263622975,
+      "gcPauseMs": 2.144,
+      "gcPausePercent": 0.10711424968741276,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "jit-sparse/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 41984,
+      "nsPerOp": 47785.6826410061,
+      "bytesPerOp": 32.01028963414634,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "record-composite-after-simple-final/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "simple-first",
+      "operations": 226048,
+      "nsPerOp": 17710.784877548132,
+      "bytesPerOp": 32.00191109852775,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "record-composite-valid/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 274176,
+      "nsPerOp": 14599.69654528478,
+      "bytesPerOp": 32.0015756302521,
+      "gcPauseMs": 1.966,
+      "gcPausePercent": 0.04911455893427304,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "record-sparse-final/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 87040,
+      "nsPerOp": 46062.62178308824,
+      "bytesPerOp": 32.00496323529412,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "stat-arch-composite-final/result.jsonl",
+      "scenario": "arch-inline-composite",
+      "history": "isolated",
+      "operations": 344320,
+      "nsPerOp": 11618.958526951672,
+      "bytesPerOp": 0.001254646840148699,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "stat-borrow-final/result.jsonl",
+      "scenario": "borrow-ready",
+      "history": "isolated",
+      "operations": 84350720,
+      "nsPerOp": 47.42108425393405,
+      "bytesPerOp": 5.1214737704669264e-06,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "stat-composite-after-simple-final/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "simple-first",
+      "operations": 221184,
+      "nsPerOp": 18104.40628616898,
+      "bytesPerOp": 32.001953125,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "stat-composite-valid/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 414976,
+      "nsPerOp": 14464.276970234423,
+      "bytesPerOp": 32.00104102405922,
+      "gcPauseMs": 1.873,
+      "gcPausePercent": 0.031204560337407764,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "stat-simple-final/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 694272,
+      "nsPerOp": 5761.703626244469,
+      "bytesPerOp": 32.00062223451327,
+      "gcPauseMs": 3.401,
+      "gcPausePercent": 0.08502097213144527,
+      "collections": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "path": "stat-sparse-final/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 86016,
+      "nsPerOp": 46525.0732421875,
+      "bytesPerOp": 32.00502232142857,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-arch-composite-1/result.jsonl",
+      "scenario": "arch-inline-composite",
+      "history": "isolated",
+      "operations": 336640,
+      "nsPerOp": 11884.629574619772,
+      "bytesPerOp": 0.0012832699619771864,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-arch-composite-2/result.jsonl",
+      "scenario": "arch-inline-composite",
+      "history": "isolated",
+      "operations": 344320,
+      "nsPerOp": 11619.883828996282,
+      "bytesPerOp": 0.001254646840148699,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-arch-query-composite-1/result.jsonl",
+      "scenario": "arch-query-composite",
+      "history": "isolated",
+      "operations": 336128,
+      "nsPerOp": 11905.971832159177,
+      "bytesPerOp": 0.0012852246763137853,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-arch-simple-1/result.jsonl",
+      "scenario": "arch-inline-simple",
+      "history": "isolated",
+      "operations": 1817088,
+      "nsPerOp": 2201.6329974112427,
+      "bytesPerOp": 0.00023774302620456467,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-bindings16-1/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 364544,
+      "nsPerOp": 10973.938674069523,
+      "bytesPerOp": 32.00118504213483,
+      "gcPauseMs": 2.141,
+      "gcPausePercent": 0.05351853094757172,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-borrow-1/result.jsonl",
+      "scenario": "borrow-ready",
+      "history": "isolated",
+      "operations": 84822528,
+      "nsPerOp": 47.15733772990119,
+      "bytesPerOp": 5.092986617894718e-06,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-cold-graph-1/result.jsonl",
+      "scenario": "cold-graph",
+      "history": null,
+      "operations": 67584,
+      "nsPerOp": 59192.28367660985,
+      "bytesPerOp": 138139.97135416666,
+      "gcPauseMs": 57.997,
+      "gcPausePercent": 1.449761430666585,
+      "collections": [
+        558,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-cold-repair-1/result.jsonl",
+      "scenario": "cold-repair",
+      "history": null,
+      "operations": 33792,
+      "nsPerOp": 118390.10712594698,
+      "bytesPerOp": 186734.56463068182,
+      "gcPauseMs": 44.696,
+      "gcPausePercent": 1.117221663491965,
+      "collections": [
+        378,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-composite-1/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 278016,
+      "nsPerOp": 14391.796515308471,
+      "bytesPerOp": 32.00155386740332,
+      "gcPauseMs": 1.824,
+      "gcPausePercent": 0.045586897186076294,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-composite-2/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 276736,
+      "nsPerOp": 14467.135103492137,
+      "bytesPerOp": 32.00156105457909,
+      "gcPauseMs": 1.888,
+      "gcPausePercent": 0.04715782793342484,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-composite-after-simple-1/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "simple-first",
+      "operations": 221184,
+      "nsPerOp": 18090.703667534723,
+      "bytesPerOp": 32.001953125,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-composite-after-simple-2/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "simple-first",
+      "operations": 223744,
+      "nsPerOp": 17878.579537328376,
+      "bytesPerOp": 32.00193077803203,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-composite-validation-first-1/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 277760,
+      "nsPerOp": 14404.148905529953,
+      "bytesPerOp": 32.00155529953917,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-noop-1/result.jsonl",
+      "scenario": "behavior-noop",
+      "history": "isolated",
+      "operations": 1101312,
+      "nsPerOp": 3632.59793773245,
+      "bytesPerOp": 32.00039225941423,
+      "gcPauseMs": 1.735,
+      "gcPausePercent": 0.04336823780751987,
+      "collections": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "path": "timing-simple-1/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 695552,
+      "nsPerOp": 5751.033567583732,
+      "bytesPerOp": 32.000621089436876,
+      "gcPauseMs": 3.488,
+      "gcPausePercent": 0.08719688489128725,
+      "collections": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "path": "timing-simple-2/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 696576,
+      "nsPerOp": 5742.702016721793,
+      "bytesPerOp": 32.00062017640573,
+      "gcPauseMs": 3.331,
+      "gcPausePercent": 0.08327024526899514,
+      "collections": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "path": "timing-sparse-1/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 86016,
+      "nsPerOp": 46597.79575892857,
+      "bytesPerOp": 32.00502232142857,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "timing-sparse-2/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 86528,
+      "nsPerOp": 46271.000138683434,
+      "bytesPerOp": 32.0049926035503,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "trace-cold-graph-final/result.jsonl",
+      "scenario": "cold-graph",
+      "history": null,
+      "operations": 91648,
+      "nsPerOp": 43689.64079958101,
+      "bytesPerOp": 137907.57891061454,
+      "gcPauseMs": 93.146,
+      "gcPausePercent": 2.3262840528040956,
+      "collections": [
+        755,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "trace-cold-repair-final/result.jsonl",
+      "scenario": "cold-repair",
+      "history": null,
+      "operations": 15616,
+      "nsPerOp": 256600.2369364754,
+      "bytesPerOp": 187260.72848360657,
+      "gcPauseMs": 30.501,
+      "gcPausePercent": 0.7611797480018626,
+      "collections": [
+        175,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "trace-composite-fixed/result.jsonl",
+      "scenario": "behavior-composite",
+      "history": "isolated",
+      "operations": 385024,
+      "nsPerOp": 15588.288522273937,
+      "bytesPerOp": 32.00112200797872,
+      "gcPauseMs": 1.961,
+      "gcPausePercent": 0.03267317633191762,
+      "collections": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "trace-simple-final/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 665600,
+      "nsPerOp": 6010.82421875,
+      "bytesPerOp": 32.00064903846154,
+      "gcPauseMs": 2.619,
+      "gcPausePercent": 0.06546183235242233,
+      "collections": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "path": "trace-sparse-final/result.jsonl",
+      "scenario": "behavior-simple",
+      "history": "isolated",
+      "operations": 81920,
+      "nsPerOp": 48923.677978515625,
+      "bytesPerOp": 32.0052734375,
+      "gcPauseMs": 0,
+      "gcPausePercent": 0.0,
+      "collections": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "hardware": [
+    {
+      "path": "stat-arch-composite-final/perf-stat.json",
+      "nsPerOp": 11618.958526951672,
+      "cyclesPerOp": 60344.910243378254,
+      "instructionsPerOp": 219353.350084224,
+      "ipc": 3.634993393801493,
+      "branchMissPercent": 0.028031499621981676,
+      "cacheMissPercent": 0.3172381315420446,
+      "operations": 344320
+    },
+    {
+      "path": "stat-borrow-final/perf-stat.json",
+      "nsPerOp": 47.42108425393405,
+      "cyclesPerOp": 246.5423953701877,
+      "instructionsPerOp": 828.5022966016177,
+      "ipc": 3.3604861158163364,
+      "branchMissPercent": 0.009386849877921656,
+      "cacheMissPercent": 5.003487052418983,
+      "operations": 84350720
+    },
+    {
+      "path": "stat-composite-after-simple-final/perf-stat.json",
+      "nsPerOp": 18104.40628616898,
+      "cyclesPerOp": 93043.49701153791,
+      "instructionsPerOp": 396104.43683539494,
+      "ipc": 4.257196360389118,
+      "branchMissPercent": 0.03459635996048007,
+      "cacheMissPercent": 0.9409082378789414,
+      "operations": 221184
+    },
+    {
+      "path": "stat-composite-valid/perf-stat.json",
+      "nsPerOp": 14464.276970234423,
+      "cyclesPerOp": 74386.22323218692,
+      "instructionsPerOp": 305503.82595860964,
+      "ipc": 4.106994718699714,
+      "branchMissPercent": 0.013348123940488132,
+      "cacheMissPercent": 1.187844343186687,
+      "operations": 414976
+    },
+    {
+      "path": "stat-simple-final/perf-stat.json",
+      "nsPerOp": 5761.703626244469,
+      "cyclesPerOp": 29906.23423960638,
+      "instructionsPerOp": 94188.05670400074,
+      "ipc": 3.149445562064869,
+      "branchMissPercent": 0.04623418105458745,
+      "cacheMissPercent": 0.257700260814098,
+      "operations": 694272
+    },
+    {
+      "path": "stat-sparse-final/perf-stat.json",
+      "nsPerOp": 46525.0732421875,
+      "cyclesPerOp": 246410.6426013765,
+      "instructionsPerOp": 383652.6209542411,
+      "ipc": 1.556964491890408,
+      "branchMissPercent": 0.021906308235527073,
+      "cacheMissPercent": 38.739755456915276,
+      "operations": 86016
+    }
+  ],
+  "traces": [
+    {
+      "path": "trace-composite-fixed/summary.json",
+      "samples": 3476,
+      "unresolved": 0,
+      "durationMs": 6001.9059910000005,
+      "allocationSamples": [
+        {
+          "type": "Arch.Behaviors.BehaviorIterationReport",
+          "estimatedBytes": 12334608,
+          "samples": 116
+        }
+      ],
+      "exclusive": [
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.ForEach(class System.Action`1<!!0>)",
+          "samples": 3255,
+          "percent": 93.64211737629459
+        },
+        {
+          "method": "System.Threading.Thread.<PollGC>g__PollGCWorker|67_0()",
+          "samples": 56,
+          "percent": 1.6110471806674338
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.GetResolutionPlan(class Arch.Core.Archetype)",
+          "samples": 55,
+          "percent": 1.5822784810126582
+        },
+        {
+          "method": "System.Runtime.CompilerServices.CastHelpers.ChkCastAny(void*,class System.Object)",
+          "samples": 40,
+          "percent": 1.1507479861910241
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.ValidateArchetype(class Arch.Core.Archetype)",
+          "samples": 34,
+          "percent": 0.9781357882623706
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.GetPool(class Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)",
+          "samples": 18,
+          "percent": 0.5178365937859609
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.TryBorrow(class Arch.Core.Archetype,value class Arch.Behaviors.BehaviorLease&,value class Arch.Behaviors.BehaviorBorrowFailure&)",
+          "samples": 12,
+          "percent": 0.34522439585730724
+        },
+        {
+          "method": "System.Runtime.CompilerServices.CastHelpers.StelemRef(class System.Object[],int,class System.Object)",
+          "samples": 5,
+          "percent": 0.14384349827387802
+        },
+        {
+          "method": "System.Runtime.CompilerServices.StaticsHelpers.GetNonGCStaticBase(value class System.Runtime.CompilerServices.MethodTable*)",
+          "samples": 1,
+          "percent": 0.028768699654775604
+        }
+      ]
+    },
+    {
+      "path": "trace-simple-final/summary.json",
+      "samples": 2316,
+      "unresolved": 0,
+      "durationMs": 4000.823718999999,
+      "allocationSamples": [
+        {
+          "type": "Arch.Behaviors.BehaviorIterationReport",
+          "estimatedBytes": 21313936,
+          "samples": 200
+        }
+      ],
+      "exclusive": [
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.ForEach(class System.Action`1<!!0>)",
+          "samples": 1983,
+          "percent": 85.62176165803109
+        },
+        {
+          "method": "System.Threading.Thread.<PollGC>g__PollGCWorker|67_0()",
+          "samples": 76,
+          "percent": 3.2815198618307426
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.GetResolutionPlan(class Arch.Core.Archetype)",
+          "samples": 76,
+          "percent": 3.2815198618307426
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.ValidateArchetype(class Arch.Core.Archetype)",
+          "samples": 68,
+          "percent": 2.936096718480138
+        },
+        {
+          "method": "System.Runtime.CompilerServices.CastHelpers.ChkCastAny(void*,class System.Object)",
+          "samples": 36,
+          "percent": 1.5544041450777202
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.GetPool(class Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)",
+          "samples": 28,
+          "percent": 1.2089810017271156
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.TryBorrow(class Arch.Core.Archetype,value class Arch.Behaviors.BehaviorLease&,value class Arch.Behaviors.BehaviorBorrowFailure&)",
+          "samples": 26,
+          "percent": 1.1226252158894645
+        },
+        {
+          "method": "System.Runtime.CompilerServices.CastHelpers.StelemRef(class System.Object[],int,class System.Object)",
+          "samples": 18,
+          "percent": 0.7772020725388601
+        },
+        {
+          "method": "System.Runtime.CompilerServices.StaticsHelpers.GetNonGCStaticBase(value class System.Runtime.CompilerServices.MethodTable*)",
+          "samples": 5,
+          "percent": 0.2158894645941278
+        }
+      ]
+    },
+    {
+      "path": "trace-sparse-final/summary.json",
+      "samples": 2318,
+      "unresolved": 0,
+      "durationMs": 4007.8561739999996,
+      "allocationSamples": [
+        {
+          "type": "Arch.Behaviors.BehaviorIterationReport",
+          "estimatedBytes": 2654672,
+          "samples": 25
+        }
+      ],
+      "exclusive": [
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.ForEach(class System.Action`1<!!0>)",
+          "samples": 1765,
+          "percent": 76.14322691975842
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.ValidateArchetype(class Arch.Core.Archetype)",
+          "samples": 138,
+          "percent": 5.9534081104400345
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.GetResolutionPlan(class Arch.Core.Archetype)",
+          "samples": 138,
+          "percent": 5.9534081104400345
+        },
+        {
+          "method": "System.Runtime.CompilerServices.CastHelpers.ChkCastAny(void*,class System.Object)",
+          "samples": 80,
+          "percent": 3.4512510785159622
+        },
+        {
+          "method": "System.Threading.Thread.<PollGC>g__PollGCWorker|67_0()",
+          "samples": 77,
+          "percent": 3.3218291630716132
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.GetPool(class Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)",
+          "samples": 60,
+          "percent": 2.5884383088869716
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorRuntime.TryBorrow(class Arch.Core.Archetype,value class Arch.Behaviors.BehaviorLease&,value class Arch.Behaviors.BehaviorBorrowFailure&)",
+          "samples": 41,
+          "percent": 1.7687661777394306
+        },
+        {
+          "method": "System.Runtime.CompilerServices.CastHelpers.StelemRef(class System.Object[],int,class System.Object)",
+          "samples": 9,
+          "percent": 0.3882657463330457
+        },
+        {
+          "method": "System.Runtime.CompilerServices.StaticsHelpers.GetNonGCStaticBase(value class System.Runtime.CompilerServices.MethodTable*)",
+          "samples": 7,
+          "percent": 0.30198446937014667
+        },
+        {
+          "method": "System.SpanHelpers.ClearWithReferences(int&,unsigned int)",
+          "samples": 3,
+          "percent": 0.12942191544434858
+        }
+      ]
+    },
+    {
+      "path": "trace-cold-graph-final/summary.json",
+      "samples": 2212,
+      "unresolved": 0,
+      "durationMs": 4004.083971,
+      "allocationSamples": [
+        {
+          "type": "Arch.Core.EntityData[]",
+          "estimatedBytes": 2974444176,
+          "samples": 27706
+        },
+        {
+          "type": "Arch.Core.Entity[]",
+          "estimatedBytes": 1381365792,
+          "samples": 12759
+        },
+        {
+          "type": "System.Int32[]",
+          "estimatedBytes": 414723536,
+          "samples": 3982
+        },
+        {
+          "type": "Arch.Behaviors.Benchmarks.Value[]",
+          "estimatedBytes": 340959256,
+          "samples": 3149
+        },
+        {
+          "type": "System.Func`2[System.Int32,System.Boolean]",
+          "estimatedBytes": 317079384,
+          "samples": 3023
+        },
+        {
+          "type": "Entry[Arch.Behaviors.BehaviorBase][]",
+          "estimatedBytes": 217810536,
+          "samples": 2049
+        },
+        {
+          "type": "Arch.Behaviors.BehaviorGraph",
+          "estimatedBytes": 203533232,
+          "samples": 1929
+        },
+        {
+          "type": "IListSelectIterator`2[Arch.Behaviors.RegisteredType,Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 174838256,
+          "samples": 1678
+        },
+        {
+          "type": "Arch.Behaviors.Benchmarks.CompositeBehavior",
+          "estimatedBytes": 171502648,
+          "samples": 1632
+        },
+        {
+          "type": "System.Func`2[Arch.Behaviors.RegisteredType,Arch.Behaviors.RegisteredType]",
+          "estimatedBytes": 148055632,
+          "samples": 1421
+        },
+        {
+          "type": "ReverseIterator`1[System.Int32]",
+          "estimatedBytes": 137537648,
+          "samples": 1336
+        },
+        {
+          "type": "ArrayWhereIterator`1[System.Int32]",
+          "estimatedBytes": 135595632,
+          "samples": 1293
+        },
+        {
+          "type": "Arch.Core.Events.EntityCreatedHandler[]",
+          "estimatedBytes": 132753040,
+          "samples": 1295
+        },
+        {
+          "type": "System.Func`2[System.Int32,Arch.Behaviors.IBehavior]",
+          "estimatedBytes": 124009520,
+          "samples": 1186
+        },
+        {
+          "type": "Arch.Core.Events.Events[]",
+          "estimatedBytes": 115838560,
+          "samples": 1130
+        },
+        {
+          "type": "Arch.Behaviors.Benchmarks.Auxiliary[]",
+          "estimatedBytes": 114341752,
+          "samples": 1056
+        },
+        {
+          "type": "System.Collections.Generic.HashSet`1[Arch.Behaviors.BehaviorExternalField]",
+          "estimatedBytes": 113971488,
+          "samples": 1084
+        },
+        {
+          "type": "System.SZGenericArrayEnumerator`1[Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 113599656,
+          "samples": 1086
+        },
+        {
+          "type": "Concat2Iterator`1[Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 110964480,
+          "samples": 1065
+        },
+        {
+          "type": "Arch.Behaviors.FrozenRegisteredType[]",
+          "estimatedBytes": 110368248,
+          "samples": 1047
+        },
+        {
+          "type": "Entry[Arch.Behaviors.FrozenRegisteredType][]",
+          "estimatedBytes": 109505792,
+          "samples": 1051
+        },
+        {
+          "type": "DistinctIterator`1[Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 101274656,
+          "samples": 972
+        },
+        {
+          "type": "Arch.Behaviors.RegisteredType",
+          "estimatedBytes": 99190784,
+          "samples": 952
+        },
+        {
+          "type": "System.Collections.Generic.Dictionary`2[System.Int32,System.Collections.Generic.IReadOnlyList`1[Arch.Behaviors.IBehavior]]",
+          "estimatedBytes": 96507992,
+          "samples": 918
+        },
+        {
+          "type": "System.Type[]",
+          "estimatedBytes": 96068640,
+          "samples": 921
+        },
+        {
+          "type": "IListSelectIterator`2[Arch.Behaviors.BehaviorDependency,Arch.Behaviors.FrozenBehaviorDependency]",
+          "estimatedBytes": 94919896,
+          "samples": 911
+        },
+        {
+          "type": "Arch.Behaviors.IBehavior[]",
+          "estimatedBytes": 92977432,
+          "samples": 883
+        },
+        {
+          "type": "IEnumerableWhereIterator`1[System.Int32]",
+          "estimatedBytes": 92770448,
+          "samples": 879
+        },
+        {
+          "type": "System.Collections.Generic.Dictionary`2[System.Int32,System.Object]",
+          "estimatedBytes": 92709000,
+          "samples": 880
+        },
+        {
+          "type": "System.Collections.Generic.List`1[System.Int32]",
+          "estimatedBytes": 92631744,
+          "samples": 889
+        }
+      ],
+      "exclusive": [
+        {
+          "method": "System.Threading.Thread.<PollGC>g__PollGCWorker|67_0()",
+          "samples": 871,
+          "percent": 39.37613019891501
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.Create(class Arch.Behaviors.ArchetypeBehaviorPool)",
+          "samples": 101,
+          "percent": 4.566003616636528
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.BuildCollections()",
+          "samples": 93,
+          "percent": 4.204339963833634
+        },
+        {
+          "method": "Arch.Core.Chunk..ctor(int32,int32[],value class System.Span`1<value class Arch.Core.ComponentType>)",
+          "samples": 71,
+          "percent": 3.209764918625678
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.Connect()",
+          "samples": 63,
+          "percent": 2.848101265822785
+        },
+        {
+          "method": "Arch.Core.ArrayRegistry.GetArray(value class Arch.Core.ComponentType,int32)",
+          "samples": 49,
+          "percent": 2.2151898734177213
+        },
+        {
+          "method": "System.Runtime.CompilerServices.RuntimeHelpers.<GetHashCode>g__GetHashCodeWorker|15_0(class System.Object)",
+          "samples": 43,
+          "percent": 1.9439421338155516
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorConfiguration..ctor(class System.Collections.Generic.IEnumerable`1<class Arch.Behaviors.BehaviorDescriptor>,bool)",
+          "samples": 39,
+          "percent": 1.7631103074141048
+        },
+        {
+          "method": "Fixture..ctor(int32,int32,int32,bool,int32,bool,int32,int32,int32)",
+          "samples": 38,
+          "percent": 1.7179023508137432
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.ConstructCandidates()",
+          "samples": 37,
+          "percent": 1.6726943942133816
+        }
+      ]
+    },
+    {
+      "path": "trace-cold-repair-final/summary.json",
+      "samples": 2097,
+      "unresolved": 0,
+      "durationMs": 4007.0872580000005,
+      "allocationSamples": [
+        {
+          "type": "Arch.Core.EntityData[]",
+          "estimatedBytes": 604786104,
+          "samples": 5593
+        },
+        {
+          "type": "System.Int32[]",
+          "estimatedBytes": 126512720,
+          "samples": 1201
+        },
+        {
+          "type": "System.Func`2[System.Int32,System.Boolean]",
+          "estimatedBytes": 97179712,
+          "samples": 921
+        },
+        {
+          "type": "Arch.Behaviors.Benchmarks.Value[]",
+          "estimatedBytes": 86937496,
+          "samples": 803
+        },
+        {
+          "type": "Arch.Behaviors.Benchmarks.Auxiliary[]",
+          "estimatedBytes": 82182088,
+          "samples": 760
+        },
+        {
+          "type": "Arch.Core.Entity[]",
+          "estimatedBytes": 76613488,
+          "samples": 708
+        },
+        {
+          "type": "System.String",
+          "estimatedBytes": 68155240,
+          "samples": 648
+        },
+        {
+          "type": "Entry[Arch.Behaviors.BehaviorBase][]",
+          "estimatedBytes": 63579888,
+          "samples": 604
+        },
+        {
+          "type": "Arch.Behaviors.FrozenRegisteredType[]",
+          "estimatedBytes": 57604240,
+          "samples": 544
+        },
+        {
+          "type": "System.SZGenericArrayEnumerator`1[Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 51573608,
+          "samples": 491
+        },
+        {
+          "type": "ArrayWhereSelectIterator`2[System.Int32,Arch.Behaviors.IBehavior]",
+          "estimatedBytes": 51509936,
+          "samples": 489
+        },
+        {
+          "type": "System.Func`2[System.Int32,Arch.Behaviors.IBehavior]",
+          "estimatedBytes": 39804928,
+          "samples": 378
+        },
+        {
+          "type": "ArrayWhereIterator`1[System.Int32]",
+          "estimatedBytes": 38761336,
+          "samples": 369
+        },
+        {
+          "type": "Arch.Behaviors.Benchmarks.CompositeBehavior",
+          "estimatedBytes": 36195304,
+          "samples": 345
+        },
+        {
+          "type": "Concat2Iterator`1[Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 33862400,
+          "samples": 325
+        },
+        {
+          "type": "Arch.Core.Events.EntityCreatedHandler[]",
+          "estimatedBytes": 33355072,
+          "samples": 313
+        },
+        {
+          "type": "ReverseIterator`1[System.Int32]",
+          "estimatedBytes": 32599824,
+          "samples": 308
+        },
+        {
+          "type": "System.Collections.Generic.Dictionary`2[System.Int32,System.Object]",
+          "estimatedBytes": 30371392,
+          "samples": 289
+        },
+        {
+          "type": "System.Linq.Grouping`2[System.Int32,Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 28227960,
+          "samples": 267
+        },
+        {
+          "type": "IEnumerableWhereIterator`1[System.Int32]",
+          "estimatedBytes": 27937896,
+          "samples": 264
+        },
+        {
+          "type": "Arch.Core.Events.Events[]",
+          "estimatedBytes": 27191584,
+          "samples": 255
+        },
+        {
+          "type": "Arch.Behaviors.BehaviorBase[]",
+          "estimatedBytes": 26231472,
+          "samples": 249
+        },
+        {
+          "type": "Entry[System.Int32,System.Collections.Generic.IReadOnlyList`1[Arch.Behaviors.IBehavior]][]",
+          "estimatedBytes": 25705520,
+          "samples": 243
+        },
+        {
+          "type": "System.Collections.Generic.Queue`1[System.Int32]",
+          "estimatedBytes": 25361056,
+          "samples": 240
+        },
+        {
+          "type": "Arch.Behaviors.RegisteredType",
+          "estimatedBytes": 25004976,
+          "samples": 240
+        },
+        {
+          "type": "CastICollectionIterator`1[Arch.Behaviors.Benchmarks.ILeaf]",
+          "estimatedBytes": 24648752,
+          "samples": 234
+        },
+        {
+          "type": "Arch.Behaviors.BehaviorGraph",
+          "estimatedBytes": 23330072,
+          "samples": 223
+        },
+        {
+          "type": "Arch.Core.Events.EntityDestroyedHandler[]",
+          "estimatedBytes": 22975656,
+          "samples": 216
+        },
+        {
+          "type": "System.SByte[]",
+          "estimatedBytes": 22315992,
+          "samples": 212
+        },
+        {
+          "type": "DistinctIterator`1[Arch.Behaviors.FrozenRegisteredType]",
+          "estimatedBytes": 20838400,
+          "samples": 200
+        }
+      ],
+      "exclusive": [
+        {
+          "method": "System.Runtime.EH.DispatchEx(value class System.Runtime.StackFrameIterator&,value class ExInfo&)",
+          "samples": 601,
+          "percent": 28.65999046256557
+        },
+        {
+          "method": "System.Runtime.CompilerServices.RuntimeHelpers.<GetHashCode>g__GetHashCodeWorker|15_0(class System.Object)",
+          "samples": 492,
+          "percent": 23.4620886981402
+        },
+        {
+          "method": "System.Threading.Thread.<PollGC>g__PollGCWorker|67_0()",
+          "samples": 321,
+          "percent": 15.30758226037196
+        },
+        {
+          "method": "System.Runtime.EH.FindFirstPassHandler(class System.Object,unsigned int32,value class System.Runtime.StackFrameIterator&,unsigned int32&,unsigned int8*&)",
+          "samples": 114,
+          "percent": 5.436337625178827
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.BuildCollections()",
+          "samples": 32,
+          "percent": 1.525989508822127
+        },
+        {
+          "method": "System.Object.MemberwiseClone()",
+          "samples": 19,
+          "percent": 0.9060562708631378
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.Connect()",
+          "samples": 19,
+          "percent": 0.9060562708631378
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.Create(class Arch.Behaviors.ArchetypeBehaviorPool)",
+          "samples": 19,
+          "percent": 0.9060562708631378
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorGraph.ConstructCandidates()",
+          "samples": 19,
+          "percent": 0.9060562708631378
+        },
+        {
+          "method": "Arch.Behaviors.BehaviorConfiguration..ctor(class System.Collections.Generic.IEnumerable`1<class Arch.Behaviors.BehaviorDescriptor>,bool)",
+          "samples": 17,
+          "percent": 0.8106819265617549
+        }
+      ]
+    }
+  ],
+  "warm": [
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=False",
+        "iterations": 4096,
+        "warmup": 69888,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5935.44921875,
+        "minNs": 5773.3154296875,
+        "maxNs": 7518.4326171875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          5935.44921875,
+          5776.220703125,
+          7518.4326171875,
+          7108.4716796875,
+          5773.3154296875
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=False",
+        "iterations": 4096,
+        "warmup": 340224,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5718.45703125,
+        "minNs": 5717.578125,
+        "maxNs": 7343.2373046875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          7343.2373046875,
+          5751.1474609375,
+          5718.45703125,
+          5717.578125,
+          5717.87109375
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 240128,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 11634.6435546875,
+        "minNs": 10309.7412109375,
+        "maxNs": 12597.412109375,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          11375.048828125,
+          12064.8681640625,
+          11634.6435546875,
+          10309.7412109375,
+          12597.412109375
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 115200,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 2121.533203125,
+        "minNs": 2105.615234375,
+        "maxNs": 8082.5439453125,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          8082.5439453125,
+          2130.078125,
+          2119.3359375,
+          2121.533203125,
+          2105.615234375
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=False",
+        "iterations": 4096,
+        "warmup": 305152,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 10625.732421875,
+        "minNs": 10334.2041015625,
+        "maxNs": 11258.837890625,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          10500.87890625,
+          11258.837890625,
+          11028.3935546875,
+          10625.732421875,
+          10334.2041015625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=True",
+        "iterations": 4096,
+        "warmup": 59904,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 15144.873046875,
+        "minNs": 15124.6337890625,
+        "maxNs": 15297.16796875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          15124.6337890625,
+          15140.2587890625,
+          15144.873046875,
+          15160.693359375,
+          15297.16796875
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=True",
+        "iterations": 4096,
+        "warmup": 124416,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 15728.759765625,
+        "minNs": 15718.408203125,
+        "maxNs": 25199.7314453125,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          25199.7314453125,
+          15724.51171875,
+          15718.408203125,
+          15748.876953125,
+          15728.759765625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 122112,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 8168.408203125,
+        "minNs": 8153.0029296875,
+        "maxNs": 9650.0244140625,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          9650.0244140625,
+          8168.408203125,
+          8153.0029296875,
+          8153.8818359375,
+          8175.9033203125
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 70400,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 9616.845703125,
+        "minNs": 9602.9541015625,
+        "maxNs": 16261.0595703125,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          16261.0595703125,
+          9614.1357421875,
+          9602.9541015625,
+          9637.59765625,
+          9616.845703125
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "arrays-original-repeat/many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=True",
+        "iterations": 4096,
+        "warmup": 123648,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 16202.001953125,
+        "minNs": 15978.3935546875,
+        "maxNs": 18526.5380859375,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          15978.3935546875,
+          18526.5380859375,
+          16183.3251953125,
+          16202.001953125,
+          16206.640625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=False",
+        "iterations": 4096,
+        "warmup": 69376,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5863.3056640625,
+        "minNs": 5861.865234375,
+        "maxNs": 6016.162109375,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          6016.162109375,
+          5862.841796875,
+          5872.021484375,
+          5861.865234375,
+          5863.3056640625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=False",
+        "iterations": 4096,
+        "warmup": 332032,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5739.84375,
+        "minNs": 5734.130859375,
+        "maxNs": 5745.703125,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          5745.6787109375,
+          5745.703125,
+          5737.2314453125,
+          5734.130859375,
+          5739.84375
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 233216,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 12533.6181640625,
+        "minNs": 11328.2470703125,
+        "maxNs": 12923.486328125,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          12923.486328125,
+          12533.6181640625,
+          11328.2470703125,
+          11364.3798828125,
+          12631.4208984375
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 128256,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 2130.2490234375,
+        "minNs": 2121.4111328125,
+        "maxNs": 3356.689453125,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          3356.689453125,
+          2130.2490234375,
+          2132.7392578125,
+          2122.8759765625,
+          2121.4111328125
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=False",
+        "iterations": 4096,
+        "warmup": 311040,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 11208.6181640625,
+        "minNs": 10780.6396484375,
+        "maxNs": 11449.4873046875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          10828.22265625,
+          11208.6181640625,
+          11449.4873046875,
+          10780.6396484375,
+          11221.7529296875
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=True",
+        "iterations": 4096,
+        "warmup": 35072,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 28848.291015625,
+        "minNs": 28828.1494140625,
+        "maxNs": 28908.642578125,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          28834.814453125,
+          28828.1494140625,
+          28898.779296875,
+          28848.291015625,
+          28908.642578125
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=True",
+        "iterations": 4096,
+        "warmup": 71680,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 27327.7587890625,
+        "minNs": 27316.1865234375,
+        "maxNs": 27488.37890625,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          27488.37890625,
+          27324.2919921875,
+          27316.1865234375,
+          27327.7587890625,
+          27350.9765625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 122880,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 8161.8408203125,
+        "minNs": 8149.951171875,
+        "maxNs": 9722.2412109375,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          9722.2412109375,
+          8174.951171875,
+          8149.951171875,
+          8161.8408203125,
+          8154.1015625
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 69120,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 9609.8388671875,
+        "minNs": 9578.369140625,
+        "maxNs": 16403.9794921875,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          16403.9794921875,
+          9609.8388671875,
+          9603.857421875,
+          9617.8466796875,
+          9578.369140625
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "jit-warm-type-map/result.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=True",
+        "iterations": 4096,
+        "warmup": 66048,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 28389.5263671875,
+        "minNs": 28356.54296875,
+        "maxNs": 29772.8759765625,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          29772.8759765625,
+          28371.484375,
+          28393.3349609375,
+          28356.54296875,
+          28389.5263671875
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=False",
+        "iterations": 4096,
+        "warmup": 64000,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5814.7216796875,
+        "minNs": 5791.943359375,
+        "maxNs": 5914.794921875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          5914.794921875,
+          5791.943359375,
+          5814.7216796875,
+          5798.8037109375,
+          5836.3525390625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=False",
+        "iterations": 4096,
+        "warmup": 336896,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5803.8330078125,
+        "minNs": 5793.5546875,
+        "maxNs": 5838.96484375,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          5821.9482421875,
+          5793.5546875,
+          5797.0458984375,
+          5838.96484375,
+          5803.8330078125
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 234496,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 12534.3994140625,
+        "minNs": 10823.3154296875,
+        "maxNs": 12847.5341796875,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          12654.39453125,
+          12847.5341796875,
+          12534.3994140625,
+          11213.134765625,
+          10823.3154296875
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 126208,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 2125.78125,
+        "minNs": 2114.0625,
+        "maxNs": 5617.2607421875,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          5617.2607421875,
+          2126.07421875,
+          2125.78125,
+          2114.0625,
+          2114.8681640625
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=False",
+        "iterations": 4096,
+        "warmup": 299520,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 11057.080078125,
+        "minNs": 10097.9736328125,
+        "maxNs": 12663.037109375,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          11057.080078125,
+          10097.9736328125,
+          10737.744140625,
+          12663.037109375,
+          11715.869140625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=True",
+        "iterations": 4096,
+        "warmup": 62720,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 15287.98828125,
+        "minNs": 15285.7666015625,
+        "maxNs": 15343.6279296875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          15285.7666015625,
+          15287.98828125,
+          15343.6279296875,
+          15289.0625,
+          15287.2802734375
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=True",
+        "iterations": 4096,
+        "warmup": 125952,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 15996.6064453125,
+        "minNs": 15979.296875,
+        "maxNs": 25534.27734375,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          25534.27734375,
+          15996.6064453125,
+          15979.296875,
+          16120.41015625,
+          15988.1591796875
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 122112,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 8189.306640625,
+        "minNs": 8148.4375,
+        "maxNs": 9562.59765625,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          9562.59765625,
+          8225.732421875,
+          8189.306640625,
+          8148.4375,
+          8158.9111328125
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 69888,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 9618.505859375,
+        "minNs": 9610.05859375,
+        "maxNs": 14901.2451171875,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          14901.2451171875,
+          9655.8349609375,
+          9611.376953125,
+          9610.05859375,
+          9618.505859375
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "many-array-original-warm.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=True",
+        "iterations": 4096,
+        "warmup": 124160,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 16017.3583984375,
+        "minNs": 16005.419921875,
+        "maxNs": 18284.5458984375,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          16012.060546875,
+          16017.3583984375,
+          16005.419921875,
+          16040.380859375,
+          18284.5458984375
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=False",
+        "iterations": 4096,
+        "warmup": 67840,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5750.2197265625,
+        "minNs": 5745.8984375,
+        "maxNs": 5902.392578125,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          5902.392578125,
+          5747.509765625,
+          5745.8984375,
+          5750.2197265625,
+          5761.6943359375
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=False",
+        "iterations": 4096,
+        "warmup": 336896,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 5733.056640625,
+        "minNs": 5722.75390625,
+        "maxNs": 5739.5263671875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          5727.83203125,
+          5733.056640625,
+          5734.619140625,
+          5739.5263671875,
+          5722.75390625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 241920,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 12838.0615234375,
+        "minNs": 8231.4208984375,
+        "maxNs": 13234.1796875,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          13049.5849609375,
+          13234.1796875,
+          12154.0771484375,
+          12838.0615234375,
+          8231.4208984375
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=False",
+        "iterations": 4096,
+        "warmup": 127232,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 2128.6865234375,
+        "minNs": 2116.4306640625,
+        "maxNs": 3555.2978515625,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          3555.2978515625,
+          2130.126953125,
+          2128.6865234375,
+          2124.9267578125,
+          2116.4306640625
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=False",
+        "iterations": 4096,
+        "warmup": 303360,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 10903.41796875,
+        "minNs": 10692.578125,
+        "maxNs": 12533.1298828125,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          10879.6875,
+          10692.578125,
+          11522.314453125,
+          12533.1298828125,
+          10903.41796875
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=1/composite=True",
+        "iterations": 4096,
+        "warmup": 33792,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 31913.5009765625,
+        "minNs": 31901.4404296875,
+        "maxNs": 31955.615234375,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          31908.59375,
+          31913.5009765625,
+          31901.4404296875,
+          31955.615234375,
+          31915.283203125
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=8/composite=True",
+        "iterations": 4096,
+        "warmup": 72960,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 27648.291015625,
+        "minNs": 27479.8583984375,
+        "maxNs": 36965.3076171875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          36965.3076171875,
+          27779.8583984375,
+          27648.291015625,
+          27479.8583984375,
+          27640.72265625
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/inline-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 123136,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 8148.6572265625,
+        "minNs": 8146.044921875,
+        "maxNs": 8203.369140625,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          8203.369140625,
+          8148.0712890625,
+          8146.044921875,
+          8155.2734375,
+          8148.6572265625
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "arch/query-equivalent/A=32/E=4096/composite=True",
+        "iterations": 4096,
+        "warmup": 68864,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 9622.16796875,
+        "minNs": 9617.7734375,
+        "maxNs": 15251.7822265625,
+        "bytesPerOperation": 0,
+        "samplesNs": [
+          15251.7822265625,
+          9617.7734375,
+          9624.5361328125,
+          9622.16796875,
+          9621.09375
+        ],
+        "samplesBytes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "path": "original-warm-unprofiled.jsonl",
+      "row": {
+        "kind": "timing",
+        "name": "warm-loop/A=32/E=4096/P=128/composite=True",
+        "iterations": 4096,
+        "warmup": 69632,
+        "minimumWarmupIterations": 512,
+        "minimumWarmupMilliseconds": 2000,
+        "medianNs": 28784.3017578125,
+        "minNs": 28466.1865234375,
+        "maxNs": 28849.2919921875,
+        "bytesPerOperation": 32,
+        "samplesNs": [
+          28791.845703125,
+          28784.3017578125,
+          28466.1865234375,
+          28849.2919921875,
+          28759.9609375
+        ],
+        "samplesBytes": [
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      }
+    }
+  ],
+  "skip": [
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 0,
+      "iterations": 4096,
+      "nsPerOperation": 32099.5361328125,
+      "bytesPerOperation": 1048,
+      "gcPauseMs": 0.103,
+      "skippedArchetypes": 16,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 1,
+      "iterations": 4096,
+      "nsPerOperation": 32203.857421875,
+      "bytesPerOperation": 1048,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 16,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 2,
+      "iterations": 4096,
+      "nsPerOperation": 32109.4482421875,
+      "bytesPerOperation": 1048,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 16,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 3,
+      "iterations": 4096,
+      "nsPerOperation": 32102.8564453125,
+      "bytesPerOperation": 1048,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 16,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 4,
+      "iterations": 4096,
+      "nsPerOperation": 32375.5859375,
+      "bytesPerOperation": 1048,
+      "gcPauseMs": 0.2,
+      "skippedArchetypes": 16,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 0,
+      "iterations": 4096,
+      "nsPerOperation": 1027.880859375,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 1,
+      "iterations": 4096,
+      "nsPerOperation": 1170.1171875,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 2,
+      "iterations": 4096,
+      "nsPerOperation": 1461.1572265625,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 3,
+      "iterations": 4096,
+      "nsPerOperation": 1845.5810546875,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 32,
+      "entitiesPerArchetype": 128,
+      "selectedEntities": 2048,
+      "chunks": 32,
+      "poolSize": 8,
+      "sample": 4,
+      "iterations": 4096,
+      "nsPerOperation": 1281.54296875,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 0,
+      "iterations": 4096,
+      "nsPerOperation": 77665.4296875,
+      "bytesPerOperation": 14584,
+      "gcPauseMs": 0.686,
+      "skippedArchetypes": 256,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 1,
+      "iterations": 4096,
+      "nsPerOperation": 27333.251953125,
+      "bytesPerOperation": 14584,
+      "gcPauseMs": 0.286,
+      "skippedArchetypes": 256,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 2,
+      "iterations": 4096,
+      "nsPerOperation": 26403.564453125,
+      "bytesPerOperation": 14584,
+      "gcPauseMs": 0.318,
+      "skippedArchetypes": 256,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 3,
+      "iterations": 4096,
+      "nsPerOperation": 26285.3759765625,
+      "bytesPerOperation": 14584,
+      "gcPauseMs": 0.23,
+      "skippedArchetypes": 256,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "behavior",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 4,
+      "iterations": 4096,
+      "nsPerOperation": 26380.6640625,
+      "bytesPerOperation": 14584,
+      "gcPauseMs": 0.294,
+      "skippedArchetypes": 256,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 0,
+      "iterations": 4096,
+      "nsPerOperation": 1057.8125,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 1,
+      "iterations": 4096,
+      "nsPerOperation": 1066.9189453125,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 2,
+      "iterations": 4096,
+      "nsPerOperation": 1056.396484375,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 3,
+      "iterations": 4096,
+      "nsPerOperation": 1056.6650390625,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    },
+    {
+      "kind": "skip-result",
+      "name": "arch-inline",
+      "archetypes": 512,
+      "entitiesPerArchetype": 1,
+      "selectedEntities": 256,
+      "chunks": 512,
+      "poolSize": 8,
+      "sample": 4,
+      "iterations": 4096,
+      "nsPerOperation": 1059.0576171875,
+      "bytesPerOperation": 0,
+      "gcPauseMs": 0,
+      "skippedArchetypes": 0,
+      "factoryCalls": 0,
+      "expansions": 0,
+      "validated": true
+    }
+  ]
+}

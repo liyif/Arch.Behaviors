@@ -13,8 +13,8 @@ public interface IAbsent : IBehavior { int Step { get; } }
 public sealed class Counters { public int Created, Disposed, ProviderCalls; }
 public sealed class Options { public int Delta = 1; }
 public sealed class Service { public int Delta = 1; }
-public sealed class Provider(Counters counters) : IServiceProvider {
-    public object? GetService(Type type) { counters.ProviderCalls++; return type == typeof(Service) ? new Service() : null; }
+public sealed class Provider(Counters counters, int delta = 1) : IServiceProvider {
+    public object? GetService(Type type) { counters.ProviderCalls++; return type == typeof(Service) ? new Service { Delta = delta } : null; }
 }
 
 [Behavior(AutoRegister = false)]
@@ -28,6 +28,8 @@ public sealed partial class ProbeBehavior : BehaviorBase, IProbe, IDisposable {
 public abstract partial class ResourceTemplate : BehaviorBase {
     [FromResource] private Options _options;
     [FromService] private Service _service;
+    protected Options Options => _options;
+    protected Service Service => _service;
     protected int Delta => _options.Delta + _service.Delta;
 }
 [Behavior(AutoRegister = false)]
@@ -43,6 +45,10 @@ public sealed partial class CompositeBehavior : PositionedTemplate, IProbe {
     [FromBehavior] private IReadOnlyList<IEffect> _many;
     [FromBehavior(RequireAll = true)] private IReadOnlyList<IEffect> _all;
     public void Touch() => Advance(Delta + _one.Step + (_optional?.Step ?? 0) + _many.Count + _all.Count);
+    // References remain valid only while the caller holds this graph's lease.
+    internal CompositeArchQuery CreateArchQuery() => new(Options, Service, (LeafBehavior)_one, _optional,
+        _many.ToArray(),
+        _all.ToArray());
 }
 [Behavior(AutoRegister = false)]
 public sealed partial class LeafBehavior : BehaviorBase, ILeaf { public int Step => 1; }

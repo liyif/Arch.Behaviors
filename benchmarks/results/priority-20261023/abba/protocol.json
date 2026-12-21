@@ -1,0 +1,26 @@
+{
+  "order": [
+    "baseline",
+    "candidate",
+    "candidate",
+    "baseline"
+  ],
+  "cases": [
+    "simple",
+    "composite",
+    "composite-after-simple",
+    "sparse",
+    "bindings16",
+    "arch-simple",
+    "arch-composite",
+    "cold-graph"
+  ],
+  "cpu": 4,
+  "durationMs": 4000,
+  "warmupMs": 4000,
+  "roots": {
+    "baseline": "/tmp/arch-priority-20261023/baseline",
+    "candidate": "/home/liyif/\u9879\u76ee/SomeConcepts/Arch.Behaviors"
+  },
+  "clearedEnvironmentKnobs": []
+}

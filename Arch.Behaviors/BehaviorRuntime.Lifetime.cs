@@ -123,7 +123,6 @@ public partial class BehaviorRuntime {
     private bool BeginClose(bool asynchronous) {
         if (_operationInProgress) throw new InvalidOperationException("Cannot reenter runtime cleanup.");
         if (_disposed) return false;
-        EnsureAvailable();
         if (ActiveLeaseCount != 0)
             throw new InvalidOperationException($"Return all {ActiveLeaseCount} active behavior leases before closing the runtime.");
         if (!asynchronous && Pools.Values.Any(pool => pool.Graphs.Any(graph => graph.RequiresAsyncCleanup)))

@@ -7,83 +7,83 @@ using Arch.Core;
 
 namespace Arch.Behaviors;
 
+/// <summary>Borrows a graph until disposed. Copies share the same borrow.</summary>
+/// <remarks>
+/// Return each borrow exactly once. After any copy is disposed, no copy may be used or disposed again.
+/// Access requires a non-default, active lease; lifetime validity is the caller's responsibility.
+/// </remarks>
 public ref struct BehaviorLease : IDisposable {
-    private readonly ulong _generation;
-
     internal ArchetypeBehaviorPool Pool { get; }
-    internal BehaviorGraph Graph { get; }
+    internal BehaviorGraph Graph { readonly get; private set; }
 
     internal BehaviorLease(ArchetypeBehaviorPool pool, BehaviorGraph graph) {
         Pool = pool;
         Graph = graph;
-        _generation = graph.BeginLease();
+        graph.BeginLease();
     }
 
     public void Dispose() {
-        if (Graph is not null && Graph.TryEndLease(_generation)) Pool.Buffer.Enqueue(Graph);
+        var graph = Graph;
+        if (graph is null) return;
+        graph.EndLease();
+        Pool.Buffer.Enqueue(graph);
+        Graph = null!;
     }
+
+    public readonly BehaviorAssemblyReport Report => Graph.Report;
+    public readonly BehaviorAvailability GetBehaviorStatus(int contractId) => Graph.GetBehaviorStatus(contractId);
+    public readonly BehaviorAvailability GetBehaviorStatus<TContract>() where TContract : IBehavior => Graph.GetBehaviorStatus<TContract>();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private readonly BehaviorGraph GetActiveGraph() {
-        if (Graph is null || !Graph.IsLeaseActive(_generation))
-            throw new ObjectDisposedException(nameof(BehaviorLease));
-        return Graph;
+    public readonly bool HasUniqueBehavior(int contractId) {
+        return Graph.HasUniqueBehavior(contractId);
     }
 
-    public BehaviorAssemblyReport Report => GetActiveGraph().Report;
-    public BehaviorAvailability GetBehaviorStatus(int contractId) => GetActiveGraph().GetBehaviorStatus(contractId);
-    public BehaviorAvailability GetBehaviorStatus<TContract>() where TContract : IBehavior => GetActiveGraph().GetBehaviorStatus<TContract>();
+    public readonly bool HasUniqueBehavior<TContract>() where TContract : IBehavior => HasUniqueBehavior(BehaviorContract<TContract>.Id);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool HasUniqueBehavior(int contractId) {
-        return GetActiveGraph().HasUniqueBehavior(contractId);
-    }
+    public readonly TContract? TryGetBehavior<TContract>() where TContract : IBehavior => Graph.TryGetBehavior<TContract>();
 
-    public bool HasUniqueBehavior<TContract>() where TContract : IBehavior => HasUniqueBehavior(BehaviorContract<TContract>.Id);
-
-    public TContract? TryGetBehavior<TContract>() where TContract : IBehavior => GetActiveGraph().TryGetBehavior<TContract>();
-
-    public bool TryGetBehavior<TContract>([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TContract? behavior)
+    public readonly bool TryGetBehavior<TContract>([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TContract? behavior)
         where TContract : class, IBehavior {
-        behavior = GetActiveGraph().TryGetBehavior<TContract>();
+        behavior = Graph.TryGetBehavior<TContract>();
         return behavior is not null;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IBehavior GetBehavior(int contractId) {
-        return GetActiveGraph().GetBehavior(contractId);
+    public readonly IBehavior GetBehavior(int contractId) {
+        return Graph.GetBehavior(contractId);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public TContract GetBehavior<TContract>() where TContract : IBehavior {
-        return GetActiveGraph().GetBehavior<TContract>();
+    public readonly TContract GetBehavior<TContract>() where TContract : IBehavior {
+        return Graph.GetBehavior<TContract>();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IReadOnlyList<IBehavior> GetBehaviors(int contractId) {
-        return GetActiveGraph().GetBehaviors(contractId);
+    public readonly IReadOnlyList<IBehavior> GetBehaviors(int contractId) {
+        return Graph.GetBehaviors(contractId);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IReadOnlyList<TContract> GetBehaviors<TContract>() where TContract : IBehavior {
-        return GetActiveGraph().GetBehaviors<TContract>();
+    public readonly IReadOnlyList<TContract> GetBehaviors<TContract>() where TContract : IBehavior {
+        return Graph.GetBehaviors<TContract>();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public BehaviorLease BindChunk(int chunkIndex) {
-        GetActiveGraph().BindChunk(chunkIndex);
+    public readonly BehaviorLease BindChunk(int chunkIndex) {
+        Graph.BindChunk(chunkIndex);
         return this;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public BehaviorLease MoveToIndex(int entityIndex) {
-        GetActiveGraph().MoveToIndex(entityIndex);
+    public readonly BehaviorLease MoveToIndex(int entityIndex) {
+        Graph.MoveToIndex(entityIndex);
         return this;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public BehaviorLease MoveTo(Entity entity) {
-        GetActiveGraph().MoveTo(entity);
+    public readonly BehaviorLease MoveTo(Entity entity) {
+        Graph.MoveTo(entity);
         return this;
     }
 }

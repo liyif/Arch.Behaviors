@@ -1,0 +1,8 @@
+{"counter-value" : "30868497372.000000", "unit" : "", "event" : "cycles:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}
+{"counter-value" : "126776755681.000000", "unit" : "", "event" : "instructions:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}
+{"counter-value" : "19384484378.000000", "unit" : "", "event" : "branches:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}
+{"counter-value" : "2587465.000000", "unit" : "", "event" : "branch-misses:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}
+{"counter-value" : "1024451989.000000", "unit" : "", "event" : "cache-references:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}
+{"counter-value" : "12168895.000000", "unit" : "", "event" : "cache-misses:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}
+{"counter-value" : "0.000000", "unit" : "", "event" : "context-switches:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}
+{"counter-value" : "1879.000000", "unit" : "", "event" : "minor-faults:u", "event-runtime" : 6003940168, "pcnt-running" : 100.00}

@@ -1,0 +1,95 @@
+[
+  {
+    "name": "build",
+    "command": [
+      "dotnet",
+      "build",
+      "Arch.Behaviors.sln",
+      "-c",
+      "Release",
+      "--verbosity",
+      "quiet"
+    ],
+    "exitCode": 0,
+    "seconds": 1.906731426002807
+  },
+  {
+    "name": "test",
+    "command": [
+      "dotnet",
+      "test",
+      "Arch.Behaviors.sln",
+      "-c",
+      "Release",
+      "--no-build",
+      "--verbosity",
+      "normal"
+    ],
+    "exitCode": 0,
+    "seconds": 3.892692134002573
+  },
+  {
+    "name": "sample",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj",
+      "-c",
+      "Release",
+      "--no-build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.4620172580034705
+  },
+  {
+    "name": "packages",
+    "command": [
+      "python3",
+      "scripts/verify-packages.py"
+    ],
+    "exitCode": 0,
+    "seconds": 12.829521833002218
+  },
+  {
+    "name": "trace-tool",
+    "command": [
+      "dotnet",
+      "build",
+      "benchmarks/Arch.Behaviors.TraceAnalysis/Arch.Behaviors.TraceAnalysis.csproj",
+      "-c",
+      "Release",
+      "--verbosity",
+      "quiet"
+    ],
+    "exitCode": 0,
+    "seconds": 0.7759784359950572
+  },
+  {
+    "name": "python",
+    "command": [
+      "python3",
+      "-m",
+      "py_compile",
+      "benchmarks/profile.py",
+      "benchmarks/ablate-many.py",
+      "benchmarks/run.py",
+      "benchmarks/compare.py"
+    ],
+    "exitCode": 0,
+    "seconds": 0.05200393199629616
+  },
+  {
+    "name": "host",
+    "command": [
+      "dotnet",
+      "build",
+      "benchmarks/Arch.Behaviors.ProfilingHost/Arch.Behaviors.ProfilingHost.csproj",
+      "-c",
+      "Release",
+      "--verbosity",
+      "quiet"
+    ],
+    "exitCode": 0
+  }
+]

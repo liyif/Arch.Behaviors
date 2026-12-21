@@ -1,0 +1,25 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "4",
+    "dotnet",
+    "/tmp/arch-priority-20261023/collection-only/benchmarks/Arch.Behaviors.Benchmarks/bin/Release/net10.0/Arch.Behaviors.Benchmarks.dll",
+    "--suite",
+    "profile",
+    "--scenario",
+    "behavior-simple",
+    "--duration-ms",
+    "4000",
+    "--warmup-ms",
+    "4000",
+    "--output",
+    "/tmp/arch-priority-20261023/collection-only-sparse/result.jsonl",
+    "--archetypes",
+    "512",
+    "--entities-per-archetype",
+    "1"
+  ],
+  "cpu": 4,
+  "mode": "timing"
+}

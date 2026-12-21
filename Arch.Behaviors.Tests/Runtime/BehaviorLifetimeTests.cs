@@ -53,12 +53,11 @@ public class BehaviorLifetimeTests {
         var runtime = new BehaviorRuntime(world, descriptors: [First(trace)], initialPoolSize: 1);
         var e = world.Create();
         var lease = runtime.Borrow(e);
-        var copy = lease;
         runtime.ActiveLeaseCount.Should().Be(1);
         Action close = runtime.Dispose;
         close.Should().Throw<InvalidOperationException>().WithMessage("*1 active*");
         runtime.IsDisposed.Should().BeFalse();
-        lease.Dispose(); copy.Dispose();
+        lease.Dispose();
         runtime.ActiveLeaseCount.Should().Be(0);
         trace.Cleanup.Should().BeEmpty();
         runtime.Dispose(); runtime.Dispose();
@@ -302,15 +301,12 @@ public class BehaviorLifetimeTests {
         trace.Cleanup.Should().Equal("first");
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Factories_cannot_read_entities_or_query_partially_created_graphs(bool entityRead) {
+    [Fact]
+    public void Factories_cannot_query_partially_created_graphs() {
         using var world = World.Create();
         var original = First(new LifetimeTrace());
         using var runtime = new BehaviorRuntime(world, descriptors: [original with { Factory = binding => {
-            if (entityRead) { var entity = binding.Entity; }
-            else binding.Graph.GetBehavior<ILifetimeFirst>();
+            binding.Graph.GetBehavior<ILifetimeFirst>();
             return original.Factory(binding);
         } }]);
         var e = world.Create();

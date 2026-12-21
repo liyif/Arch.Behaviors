@@ -103,7 +103,7 @@ public class StrictResourceTests {
         error.FieldName.Should().Be("_service");
         error.InjectionSource.Should().Be(DependencySource.Service);
         error.DependencyType.Should().Be(typeof(IServiceStamp));
-        error.InnerException.Should().BeOfType<InvalidOperationException>();
+        error.InnerException.Should().BeOfType<InvalidCastException>();
     }
 
     private sealed class WrongTypeProvider : IServiceProvider { public object? GetService(Type t) => new object(); }

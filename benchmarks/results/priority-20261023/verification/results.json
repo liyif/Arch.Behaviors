@@ -1,0 +1,68 @@
+[
+  {
+    "name": "build",
+    "command": [
+      "dotnet",
+      "build",
+      "Arch.Behaviors.sln",
+      "-c",
+      "Release",
+      "--verbosity",
+      "quiet"
+    ],
+    "exitCode": 0,
+    "seconds": 3.290401512000244
+  },
+  {
+    "name": "test",
+    "command": [
+      "dotnet",
+      "test",
+      "Arch.Behaviors.sln",
+      "-c",
+      "Release",
+      "--no-build",
+      "--verbosity",
+      "normal"
+    ],
+    "exitCode": 0,
+    "seconds": 3.93641161499545
+  },
+  {
+    "name": "sample",
+    "command": [
+      "dotnet",
+      "run",
+      "--project",
+      "Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj",
+      "-c",
+      "Release",
+      "--no-build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.46591005999653134
+  },
+  {
+    "name": "packages",
+    "command": [
+      "python3",
+      "scripts/verify-packages.py"
+    ],
+    "exitCode": 0,
+    "seconds": 12.932472909000353
+  },
+  {
+    "name": "python",
+    "command": [
+      "python3",
+      "-m",
+      "py_compile",
+      "benchmarks/compare-priority.py",
+      "benchmarks/profile.py",
+      "benchmarks/run.py",
+      "benchmarks/compare.py"
+    ],
+    "exitCode": 0,
+    "seconds": 0.05529292099527083
+  }
+]

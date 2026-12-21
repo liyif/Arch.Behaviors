@@ -1,0 +1,182 @@
+{
+  "startMs": 4201.8347,
+  "endMs": 8202.658419,
+  "thread": 3392158,
+  "samples": 2316,
+  "unresolved": 0,
+  "phases": [
+    {
+      "phase": "warmup-start",
+      "TimeStampRelativeMSec": 197.208847,
+      "ThreadID": 3392158
+    },
+    {
+      "phase": "warmup-end",
+      "TimeStampRelativeMSec": 4197.723564,
+      "ThreadID": 3392158
+    },
+    {
+      "phase": "measurement-start",
+      "TimeStampRelativeMSec": 4201.8347,
+      "ThreadID": 3392158
+    },
+    {
+      "phase": "measurement-end",
+      "TimeStampRelativeMSec": 8202.658419,
+      "ThreadID": 3392158
+    }
+  ],
+  "exclusive": [
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.ForEach(class System.Action\u00601\u003C!!0\u003E)",
+      "samples": 1983,
+      "percent": 85.62176165803109
+    },
+    {
+      "method": "System.Threading.Thread.\u003CPollGC\u003Eg__PollGCWorker|67_0()",
+      "samples": 76,
+      "percent": 3.2815198618307426
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.GetResolutionPlan(class Arch.Core.Archetype)",
+      "samples": 76,
+      "percent": 3.2815198618307426
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.ValidateArchetype(class Arch.Core.Archetype)",
+      "samples": 68,
+      "percent": 2.936096718480138
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.ChkCastAny(void*,class System.Object)",
+      "samples": 36,
+      "percent": 1.5544041450777202
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.GetPool(class Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)",
+      "samples": 28,
+      "percent": 1.2089810017271156
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.TryBorrow(class Arch.Core.Archetype,value class Arch.Behaviors.BehaviorLease\u0026,value class Arch.Behaviors.BehaviorBorrowFailure\u0026)",
+      "samples": 26,
+      "percent": 1.1226252158894645
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.StelemRef(class System.Object[],int,class System.Object)",
+      "samples": 18,
+      "percent": 0.7772020725388601
+    },
+    {
+      "method": "System.Runtime.CompilerServices.StaticsHelpers.GetNonGCStaticBase(value class System.Runtime.CompilerServices.MethodTable*)",
+      "samples": 5,
+      "percent": 0.2158894645941278
+    }
+  ],
+  "inclusive": [
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.ForEach(class System.Action\u00601\u003C!!0\u003E)",
+      "samples": 2316,
+      "percent": 100
+    },
+    {
+      "method": "ProfilingScenarios.RunFor(class System.Action,int32)",
+      "samples": 2316,
+      "percent": 100
+    },
+    {
+      "method": "ProfilingScenarios.Measure(class System.String,class System.Action,int32)",
+      "samples": 2316,
+      "percent": 100
+    },
+    {
+      "method": "ProfilingScenarios.Run(class System.String,class System.String,int32,int32,int32,int32,int32,int32,class System.String,class System.Action\u00601\u003Cclass System.Object\u003E)",
+      "samples": 2316,
+      "percent": 100
+    },
+    {
+      "method": "Program.\u003CMain\u003E$(class System.String[])",
+      "samples": 2316,
+      "percent": 100
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.TryBorrow(class Arch.Core.Archetype,value class Arch.Behaviors.BehaviorLease\u0026,value class Arch.Behaviors.BehaviorBorrowFailure\u0026)",
+      "samples": 202,
+      "percent": 8.721934369602764
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.GetResolutionPlan(class Arch.Core.Archetype)",
+      "samples": 144,
+      "percent": 6.217616580310881
+    },
+    {
+      "method": "System.Threading.Thread.\u003CPollGC\u003Eg__PollGCWorker|67_0()",
+      "samples": 76,
+      "percent": 3.2815198618307426
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.ValidateArchetype(class Arch.Core.Archetype)",
+      "samples": 68,
+      "percent": 2.936096718480138
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.ChkCastAny(void*,class System.Object)",
+      "samples": 36,
+      "percent": 1.5544041450777202
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.GetPool(class Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)",
+      "samples": 28,
+      "percent": 1.2089810017271156
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.StelemRef(class System.Object[],int,class System.Object)",
+      "samples": 18,
+      "percent": 0.7772020725388601
+    },
+    {
+      "method": "System.Runtime.CompilerServices.StaticsHelpers.GetNonGCStaticBase(value class System.Runtime.CompilerServices.MethodTable*)",
+      "samples": 5,
+      "percent": 0.2158894645941278
+    },
+    {
+      "method": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_0.\u003CRun\u003Eb__4()",
+      "samples": 4,
+      "percent": 0.17271157167530224
+    }
+  ],
+  "allocationSamples": [
+    {
+      "type": "Arch.Behaviors.BehaviorIterationReport",
+      "estimatedBytes": 21313936,
+      "samples": 200
+    }
+  ],
+  "eventCounts": {
+    "Arch-Behaviors-Profiling/Phase": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/SuspendEEStart": 2318,
+    "Microsoft-Windows-DotNETRuntime/GC/SuspendEEStop": 2318,
+    "Microsoft-DotNETCore-SampleProfiler/Thread/Sample": 4636,
+    "Microsoft-Windows-DotNETRuntime/GC/RestartEEStart": 2318,
+    "Microsoft-Windows-DotNETRuntime/GC/RestartEEStop": 2318,
+    "Microsoft-Windows-DotNETRuntime/GC/AllocationTick": 200,
+    "Microsoft-Windows-DotNETRuntime/GC/CreateSegment": 3,
+    "Microsoft-Windows-DotNETRuntime/GC/Triggered": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/Start": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/CommittedUsage": 4,
+    "Microsoft-Windows-DotNETRuntime/GC/MarkWithType": 14,
+    "Microsoft-Windows-DotNETRuntime/GC/PinObjectAtGCTime": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/GlobalHeapHistory": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/PerHeapHistory": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/FreeSegment": 1,
+    "Microsoft-Windows-DotNETRuntime/GC/Stop": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/HeapStats": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/FinalizersStart": 3,
+    "Microsoft-Windows-DotNETRuntime/EventID(200)": 1,
+    "Microsoft-Windows-DotNETRuntime/GC/SetGCHandle": 7,
+    "Microsoft-Windows-DotNETRuntime/GC/FinalizeObject": 47,
+    "Microsoft-Windows-DotNETRuntime/GC/FinalizersStop": 3,
+    "Microsoft-Windows-DotNETRuntime/GC/FitBucketInfo": 1,
+    "Microsoft-Windows-DotNETRuntime/GC/DestoryGCHandle": 16
+  }
+}

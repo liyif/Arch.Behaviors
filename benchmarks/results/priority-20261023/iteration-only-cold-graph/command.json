@@ -1,0 +1,21 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "4",
+    "dotnet",
+    "/tmp/arch-priority-20261023/iteration-only/benchmarks/Arch.Behaviors.Benchmarks/bin/Release/net10.0/Arch.Behaviors.Benchmarks.dll",
+    "--suite",
+    "profile",
+    "--scenario",
+    "cold-graph",
+    "--duration-ms",
+    "4000",
+    "--warmup-ms",
+    "4000",
+    "--output",
+    "/tmp/arch-priority-20261023/iteration-only-cold-graph/result.jsonl"
+  ],
+  "cpu": 4,
+  "mode": "timing"
+}

@@ -1,0 +1,606 @@
+{
+  "startMs": 4191.577041,
+  "endMs": 8198.664299,
+  "thread": 3392429,
+  "samples": 2097,
+  "unresolved": 0,
+  "phases": [
+    {
+      "phase": "measurement-start",
+      "TimeStampRelativeMSec": 4191.577041,
+      "ThreadID": 3392429
+    },
+    {
+      "phase": "measurement-end",
+      "TimeStampRelativeMSec": 8198.664299,
+      "ThreadID": 3392429
+    }
+  ],
+  "exclusive": [
+    {
+      "method": "System.Runtime.EH.DispatchEx(value class System.Runtime.StackFrameIterator\u0026,value class ExInfo\u0026)",
+      "samples": 601,
+      "percent": 28.65999046256557
+    },
+    {
+      "method": "System.Runtime.CompilerServices.RuntimeHelpers.\u003CGetHashCode\u003Eg__GetHashCodeWorker|15_0(class System.Object)",
+      "samples": 492,
+      "percent": 23.4620886981402
+    },
+    {
+      "method": "System.Threading.Thread.\u003CPollGC\u003Eg__PollGCWorker|67_0()",
+      "samples": 321,
+      "percent": 15.30758226037196
+    },
+    {
+      "method": "System.Runtime.EH.FindFirstPassHandler(class System.Object,unsigned int32,value class System.Runtime.StackFrameIterator\u0026,unsigned int32\u0026,unsigned int8*\u0026)",
+      "samples": 114,
+      "percent": 5.436337625178827
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.BuildCollections()",
+      "samples": 32,
+      "percent": 1.525989508822127
+    },
+    {
+      "method": "System.Object.MemberwiseClone()",
+      "samples": 19,
+      "percent": 0.9060562708631378
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.Connect()",
+      "samples": 19,
+      "percent": 0.9060562708631378
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.Create(class Arch.Behaviors.ArchetypeBehaviorPool)",
+      "samples": 19,
+      "percent": 0.9060562708631378
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.ConstructCandidates()",
+      "samples": 19,
+      "percent": 0.9060562708631378
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorConfiguration..ctor(class System.Collections.Generic.IEnumerable\u00601\u003Cclass Arch.Behaviors.BehaviorDescriptor\u003E,bool)",
+      "samples": 17,
+      "percent": 0.8106819265617549
+    },
+    {
+      "method": "System.Array.CreateInstance(class System.Type,int32)",
+      "samples": 17,
+      "percent": 0.8106819265617549
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BSelectManySingleSelectorIterator\u00602[System.__Canon,Arch.Behaviors.FrozenRegisteredType].MoveNext()",
+      "samples": 15,
+      "percent": 0.7153075822603719
+    },
+    {
+      "method": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass3_0.\u003CRunCold\u003Eb__1()",
+      "samples": 15,
+      "percent": 0.7153075822603719
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime\u002B\u003CRepairAsync\u003Ed__74.MoveNext()",
+      "samples": 13,
+      "percent": 0.619933237958989
+    },
+    {
+      "method": "Arch.Core.Chunk..ctor(int32,int32[],value class System.Span\u00601\u003Cvalue class Arch.Core.ComponentType\u003E)",
+      "samples": 13,
+      "percent": 0.619933237958989
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorResolutionPlan.Propagate(bool[])",
+      "samples": 12,
+      "percent": 0.5722460658082976
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BArrayWhereSelectIterator\u00602[System.Int32,System.__Canon].ToArray()",
+      "samples": 11,
+      "percent": 0.5245588936576061
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorPlanCompiler.Compile(class System.Collections.Generic.IReadOnlyList\u00601\u003Cclass Arch.Behaviors.FrozenBehaviorDescriptor\u003E,class System.Collections.Generic.IReadOnlyList\u00601\u003Cvalue class Arch.Behaviors.FrozenRegisteredType\u003E,class System.Collections.Generic.IReadOnlyDictionary\u00602\u003Cclass System.Type,class System.Object\u003E)",
+      "samples": 11,
+      "percent": 0.5245588936576061
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.IsInstanceOfAny(void*,class System.Object)",
+      "samples": 9,
+      "percent": 0.4291845493562232
+    },
+    {
+      "method": "System.Linq.Enumerable.ToArray(class System.Collections.Generic.IEnumerable\u00601\u003C!!0\u003E)",
+      "samples": 9,
+      "percent": 0.4291845493562232
+    },
+    {
+      "method": "System.Linq.Enumerable.Any(class System.Collections.Generic.IEnumerable\u00601\u003C!!0\u003E,class System.Func\u00602\u003C!!0,bool\u003E)",
+      "samples": 9,
+      "percent": 0.4291845493562232
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BArrayWhereSelectIterator\u00602[System.__Canon,System.__Canon].ToArray()",
+      "samples": 9,
+      "percent": 0.4291845493562232
+    },
+    {
+      "method": "System.Threading.Monitor.Enter_Slowpath(class System.Object)",
+      "samples": 8,
+      "percent": 0.38149737720553173
+    },
+    {
+      "method": "System.Linq.Enumerable.Select(class System.Collections.Generic.IEnumerable\u00601\u003C!!0\u003E,class System.Func\u00602\u003C!!0,!!1\u003E)",
+      "samples": 8,
+      "percent": 0.38149737720553173
+    },
+    {
+      "method": "System.Linq.Enumerable.\u003CToArray\u003Eg__EnumerableToArray|324_0(class System.Collections.Generic.IEnumerable\u00601\u003C!!0\u003E)",
+      "samples": 8,
+      "percent": 0.38149737720553173
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.StelemRef_Helper(class System.Object\u0026,void*,class System.Object)",
+      "samples": 8,
+      "percent": 0.38149737720553173
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph\u002B\u003CCreateAsync\u003Ed__30.MoveNext()",
+      "samples": 8,
+      "percent": 0.38149737720553173
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.IsInstanceOfInterface(void*,class System.Object)",
+      "samples": 7,
+      "percent": 0.33381020505484027
+    },
+    {
+      "method": "System.Runtime.CompilerServices.CastHelpers.IsInstanceOfClass(void*,class System.Object)",
+      "samples": 7,
+      "percent": 0.33381020505484027
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BDistinctIterator\u00601[System.__Canon].ToArray()",
+      "samples": 7,
+      "percent": 0.33381020505484027
+    },
+    {
+      "method": "System.String.StrCns(unsigned int32,int)",
+      "samples": 7,
+      "percent": 0.33381020505484027
+    },
+    {
+      "method": "Arch.Behaviors.FrozenBehaviorDescriptor..ctor(class Arch.Behaviors.BehaviorDescriptor)",
+      "samples": 6,
+      "percent": 0.2861230329041488
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BConcatIterator\u00601[Arch.Behaviors.FrozenRegisteredType].MoveNext()",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    },
+    {
+      "method": "System.String.Join(class System.String,class System.Collections.Generic.IEnumerable\u00601\u003Cclass System.String\u003E)",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BIEnumerableWhereIterator\u00601[System.__Canon].ToArray()",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorResolutionPlan..ctor(class Arch.Behaviors.FrozenBehaviorDescriptor[],int32[],bool[],int32[][],class Arch.Behaviors.BehaviorResolutionReport)",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorConstructionException..ctor(class System.Type,class System.Collections.Generic.IEnumerable\u00601\u003Cclass System.Type\u003E,class System.Exception)",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    },
+    {
+      "method": "System.SpanHelpers.Fill(!!0\u0026,unsigned int,!!0)",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph\u002B\u003CDestroyAsync\u003Ed__42.MoveNext()",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    },
+    {
+      "method": "System.Runtime.CompilerServices.StaticsHelpers.GetGCStaticBase(value class System.Runtime.CompilerServices.MethodTable*)",
+      "samples": 5,
+      "percent": 0.23843586075345732
+    }
+  ],
+  "inclusive": [
+    {
+      "method": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass3_0.\u003CRunCold\u003Eb__1()",
+      "samples": 2097,
+      "percent": 100
+    },
+    {
+      "method": "ProfilingScenarios.RunFor(class System.Action,int32)",
+      "samples": 2097,
+      "percent": 100
+    },
+    {
+      "method": "ProfilingScenarios.Measure(class System.String,class System.Action,int32)",
+      "samples": 2097,
+      "percent": 100
+    },
+    {
+      "method": "ProfilingScenarios.RunCold(class System.String,int32,int32,int32,class System.String,class System.Action\u00601\u003Cclass System.Object\u003E)",
+      "samples": 2097,
+      "percent": 100
+    },
+    {
+      "method": "ProfilingScenarios.Run(class System.String,class System.String,int32,int32,int32,int32,int32,int32,class System.String,class System.Action\u00601\u003Cclass System.Object\u003E)",
+      "samples": 2097,
+      "percent": 100
+    },
+    {
+      "method": "Program.\u003CMain\u003E$(class System.String[])",
+      "samples": 2097,
+      "percent": 100
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.Prepare(class Arch.Core.Archetype,int32)",
+      "samples": 1619,
+      "percent": 77.20553171196948
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.Fill(class Arch.Behaviors.ArchetypeBehaviorPool,int32)",
+      "samples": 1377,
+      "percent": 65.66523605150215
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.Create(class Arch.Behaviors.ArchetypeBehaviorPool)",
+      "samples": 1375,
+      "percent": 65.56986170720076
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.ConstructCandidates()",
+      "samples": 1262,
+      "percent": 60.18121125417263
+    },
+    {
+      "method": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass3_1.\u003CRunCold\u003Eb__2(class Arch.Behaviors.BehaviorBindingContext)",
+      "samples": 725,
+      "percent": 34.573199809251314
+    },
+    {
+      "method": "System.Runtime.EH.DispatchEx(value class System.Runtime.StackFrameIterator\u0026,value class ExInfo\u0026)",
+      "samples": 717,
+      "percent": 34.19170243204578
+    },
+    {
+      "method": "System.Runtime.CompilerServices.RuntimeHelpers.\u003CGetHashCode\u003Eg__GetHashCodeWorker|15_0(class System.Object)",
+      "samples": 492,
+      "percent": 23.4620886981402
+    },
+    {
+      "method": "System.Threading.Thread.\u003CPollGC\u003Eg__PollGCWorker|67_0()",
+      "samples": 321,
+      "percent": 15.30758226037196
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.GetResolutionPlan(class Arch.Core.Archetype)",
+      "samples": 226,
+      "percent": 10.77730090605627
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorPlanCompiler.Compile(class System.Collections.Generic.IReadOnlyList\u00601\u003Cclass Arch.Behaviors.FrozenBehaviorDescriptor\u003E,class System.Collections.Generic.IReadOnlyList\u00601\u003Cvalue class Arch.Behaviors.FrozenRegisteredType\u003E,class System.Collections.Generic.IReadOnlyDictionary\u00602\u003Cclass System.Type,class System.Object\u003E)",
+      "samples": 224,
+      "percent": 10.681926561754889
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime\u002B\u003CRepairAsync\u003Ed__74.MoveNext()",
+      "samples": 208,
+      "percent": 9.918931807343824
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.Connect()",
+      "samples": 200,
+      "percent": 9.537434430138292
+    },
+    {
+      "method": "System.Linq.Enumerable.ToArray(class System.Collections.Generic.IEnumerable\u00601\u003C!!0\u003E)",
+      "samples": 164,
+      "percent": 7.8206962327134
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph\u002B\u003CCreateAsync\u003Ed__30.MoveNext()",
+      "samples": 145,
+      "percent": 6.914639961850262
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime..ctor(class Arch.Core.World,class System.Collections.Generic.IReadOnlyDictionary\u00602\u003Cclass System.Type,class System.Object\u003E,class System.Collections.Generic.IEnumerable\u00601\u003Cclass Arch.Behaviors.BehaviorDescriptor\u003E,int32,class System.IServiceProvider)",
+      "samples": 140,
+      "percent": 6.676204101096805
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorConfiguration..ctor(class System.Collections.Generic.IEnumerable\u00601\u003Cclass Arch.Behaviors.BehaviorDescriptor\u003E,bool)",
+      "samples": 135,
+      "percent": 6.437768240343348
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.BuildCollections()",
+      "samples": 117,
+      "percent": 5.579399141630901
+    },
+    {
+      "method": "System.Runtime.EH.FindFirstPassHandler(class System.Object,unsigned int32,value class System.Runtime.StackFrameIterator\u0026,unsigned int32\u0026,unsigned int8*\u0026)",
+      "samples": 115,
+      "percent": 5.484024797329519
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorRuntime.RepairAsync(class Arch.Core.Archetype,value class System.Threading.CancellationToken)",
+      "samples": 114,
+      "percent": 5.436337625178827
+    },
+    {
+      "method": "System.Linq.Enumerable.\u003CToArray\u003Eg__EnumerableToArray|324_0(class System.Collections.Generic.IEnumerable\u00601\u003C!!0\u003E)",
+      "samples": 112,
+      "percent": 5.340963280877444
+    },
+    {
+      "method": "System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start(!!0\u0026)",
+      "samples": 109,
+      "percent": 5.19790176442537
+    },
+    {
+      "method": "System.Runtime.CompilerServices.AsyncValueTaskMethodBuilder\u00601[System.__Canon].Start(!!0\u0026)",
+      "samples": 109,
+      "percent": 5.19790176442537
+    },
+    {
+      "method": "System.Linq.Enumerable\u002B\u003CSelectIterator\u003Ed__251\u00602[System.__Canon,System.__Canon].MoveNext()",
+      "samples": 71,
+      "percent": 3.3857892226990938
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorGraph.CreateAsync(class Arch.Behaviors.ArchetypeBehaviorPool)",
+      "samples": 69,
+      "percent": 3.290414878397711
+    },
+    {
+      "method": "Arch.Core.World.Create(!!0\u0026,!!1\u0026)",
+      "samples": 53,
+      "percent": 2.5274201239866474
+    },
+    {
+      "method": "Arch.Core.World.GetOrCreate(value class Arch.Core.Signature\u0026)",
+      "samples": 49,
+      "percent": 2.336671435383882
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorImplementationReport..ctor(class Arch.Behaviors.FrozenBehaviorDescriptor,bool,class System.Collections.Generic.IEnumerable\u00601\u003Cclass Arch.Behaviors.BehaviorExclusionReport\u003E,class System.Collections.Generic.IEnumerable\u00601\u003Cclass Arch.Behaviors.BehaviorDependencyReport\u003E)",
+      "samples": 47,
+      "percent": 2.2412970910824987
+    },
+    {
+      "method": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass0_0.\u003CCompile\u003Eb__3(class Arch.Behaviors.FrozenBehaviorDescriptor,int32)",
+      "samples": 47,
+      "percent": 2.2412970910824987
+    },
+    {
+      "method": "System.RuntimeType.HasElementTypeImpl()",
+      "samples": 45,
+      "percent": 2.1459227467811157
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BArrayWhereSelectIterator\u00602[System.Int32,System.__Canon].ToArray()",
+      "samples": 44,
+      "percent": 2.0982355746304244
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BArrayWhereSelectIterator\u00602[System.__Canon,System.__Canon].ToArray()",
+      "samples": 44,
+      "percent": 2.0982355746304244
+    },
+    {
+      "method": "System.Linq.Enumerable.ICollectionToArray(class System.Collections.Generic.ICollection\u00601\u003C!!0\u003E)",
+      "samples": 39,
+      "percent": 1.859799713876967
+    },
+    {
+      "method": "Arch.Core.Archetype.AddChunk()",
+      "samples": 35,
+      "percent": 1.6690510252742012
+    },
+    {
+      "method": "System.Linq.Enumerable\u002BIteratorSelectIterator\u00602[Arch.Behaviors.FrozenRegisteredType,System.__Canon].ToArrayNoPresizing()",
+      "samples": 35,
+      "percent": 1.6690510252742012
+    }
+  ],
+  "allocationSamples": [
+    {
+      "type": "Arch.Core.EntityData[]",
+      "estimatedBytes": 604786104,
+      "samples": 5593
+    },
+    {
+      "type": "System.Int32[]",
+      "estimatedBytes": 126512720,
+      "samples": 1201
+    },
+    {
+      "type": "System.Func\u00602[System.Int32,System.Boolean]",
+      "estimatedBytes": 97179712,
+      "samples": 921
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Value[]",
+      "estimatedBytes": 86937496,
+      "samples": 803
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Auxiliary[]",
+      "estimatedBytes": 82182088,
+      "samples": 760
+    },
+    {
+      "type": "Arch.Core.Entity[]",
+      "estimatedBytes": 76613488,
+      "samples": 708
+    },
+    {
+      "type": "System.String",
+      "estimatedBytes": 68155240,
+      "samples": 648
+    },
+    {
+      "type": "Entry[Arch.Behaviors.BehaviorBase][]",
+      "estimatedBytes": 63579888,
+      "samples": 604
+    },
+    {
+      "type": "Arch.Behaviors.FrozenRegisteredType[]",
+      "estimatedBytes": 57604240,
+      "samples": 544
+    },
+    {
+      "type": "System.SZGenericArrayEnumerator\u00601[Arch.Behaviors.FrozenRegisteredType]",
+      "estimatedBytes": 51573608,
+      "samples": 491
+    },
+    {
+      "type": "ArrayWhereSelectIterator\u00602[System.Int32,Arch.Behaviors.IBehavior]",
+      "estimatedBytes": 51509936,
+      "samples": 489
+    },
+    {
+      "type": "System.Func\u00602[System.Int32,Arch.Behaviors.IBehavior]",
+      "estimatedBytes": 39804928,
+      "samples": 378
+    },
+    {
+      "type": "ArrayWhereIterator\u00601[System.Int32]",
+      "estimatedBytes": 38761336,
+      "samples": 369
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.CompositeBehavior",
+      "estimatedBytes": 36195304,
+      "samples": 345
+    },
+    {
+      "type": "Concat2Iterator\u00601[Arch.Behaviors.FrozenRegisteredType]",
+      "estimatedBytes": 33862400,
+      "samples": 325
+    },
+    {
+      "type": "Arch.Core.Events.EntityCreatedHandler[]",
+      "estimatedBytes": 33355072,
+      "samples": 313
+    },
+    {
+      "type": "ReverseIterator\u00601[System.Int32]",
+      "estimatedBytes": 32599824,
+      "samples": 308
+    },
+    {
+      "type": "System.Collections.Generic.Dictionary\u00602[System.Int32,System.Object]",
+      "estimatedBytes": 30371392,
+      "samples": 289
+    },
+    {
+      "type": "System.Linq.Grouping\u00602[System.Int32,Arch.Behaviors.FrozenRegisteredType]",
+      "estimatedBytes": 28227960,
+      "samples": 267
+    },
+    {
+      "type": "IEnumerableWhereIterator\u00601[System.Int32]",
+      "estimatedBytes": 27937896,
+      "samples": 264
+    },
+    {
+      "type": "Arch.Core.Events.Events[]",
+      "estimatedBytes": 27191584,
+      "samples": 255
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorBase[]",
+      "estimatedBytes": 26231472,
+      "samples": 249
+    },
+    {
+      "type": "Entry[System.Int32,System.Collections.Generic.IReadOnlyList\u00601[Arch.Behaviors.IBehavior]][]",
+      "estimatedBytes": 25705520,
+      "samples": 243
+    },
+    {
+      "type": "System.Collections.Generic.Queue\u00601[System.Int32]",
+      "estimatedBytes": 25361056,
+      "samples": 240
+    },
+    {
+      "type": "Arch.Behaviors.RegisteredType",
+      "estimatedBytes": 25004976,
+      "samples": 240
+    },
+    {
+      "type": "CastICollectionIterator\u00601[Arch.Behaviors.Benchmarks.ILeaf]",
+      "estimatedBytes": 24648752,
+      "samples": 234
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph",
+      "estimatedBytes": 23330072,
+      "samples": 223
+    },
+    {
+      "type": "Arch.Core.Events.EntityDestroyedHandler[]",
+      "estimatedBytes": 22975656,
+      "samples": 216
+    },
+    {
+      "type": "System.SByte[]",
+      "estimatedBytes": 22315992,
+      "samples": 212
+    },
+    {
+      "type": "DistinctIterator\u00601[Arch.Behaviors.FrozenRegisteredType]",
+      "estimatedBytes": 20838400,
+      "samples": 200
+    }
+  ],
+  "eventCounts": {
+    "Arch-Behaviors-Profiling/Phase": 2,
+    "Microsoft-Windows-DotNETRuntime/GC/AllocationTick": 27596,
+    "Microsoft-Windows-DotNETRuntime/GC/SetGCHandle": 251435,
+    "Microsoft-Windows-DotNETRuntime/Exception/Start": 124928,
+    "Microsoft-Windows-DotNETRuntime/ExceptionFilter/Start": 124928,
+    "Microsoft-Windows-DotNETRuntime/ExceptionFilter/Stop": 124928,
+    "Microsoft-Windows-DotNETRuntime/ExceptionCatch/Start": 124928,
+    "Microsoft-Windows-DotNETRuntime/ExceptionCatch/Stop": 124928,
+    "Microsoft-Windows-DotNETRuntime/Exception/Stop": 124928,
+    "Microsoft-Windows-DotNETRuntime/GC/DestoryGCHandle": 249861,
+    "Microsoft-Windows-DotNETRuntime/GC/SuspendEEStart": 2272,
+    "Microsoft-Windows-DotNETRuntime/GC/SuspendEEStop": 2272,
+    "Microsoft-DotNETCore-SampleProfiler/Thread/Sample": 4194,
+    "Microsoft-Windows-DotNETRuntime/GC/RestartEEStart": 2272,
+    "Microsoft-Windows-DotNETRuntime/GC/RestartEEStop": 2272,
+    "Microsoft-Windows-DotNETRuntime/GC/Triggered": 175,
+    "Microsoft-Windows-DotNETRuntime/GC/Start": 175,
+    "Microsoft-Windows-DotNETRuntime/GC/CommittedUsage": 350,
+    "Microsoft-Windows-DotNETRuntime/GC/MarkWithType": 1225,
+    "Microsoft-Windows-DotNETRuntime/GC/PinObjectAtGCTime": 175,
+    "Microsoft-Windows-DotNETRuntime/GC/GlobalHeapHistory": 175,
+    "Microsoft-Windows-DotNETRuntime/GC/PerHeapHistory": 175,
+    "Microsoft-Windows-DotNETRuntime/GC/FreeSegment": 37,
+    "Microsoft-Windows-DotNETRuntime/GC/Stop": 175,
+    "Microsoft-Windows-DotNETRuntime/GC/HeapStats": 175,
+    "Microsoft-Windows-DotNETRuntime/GC/FinalizersStart": 3,
+    "Microsoft-Windows-DotNETRuntime/GC/FinalizeObject": 4,
+    "Microsoft-Windows-DotNETRuntime/GC/FinalizersStop": 3,
+    "Microsoft-Windows-DotNETRuntime/GC/CreateSegment": 37
+  }
+}

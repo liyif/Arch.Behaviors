@@ -1,0 +1,1799 @@
+{
+  "delegates": [
+    {
+      "field": "ProfilingScenarios.Touch",
+      "references": [
+        "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_0.\u003CRun\u003Eb__4",
+        "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_1.\u003CRun\u003Eb__2"
+      ],
+      "method": "Void \u003C.cctor\u003Eb__8_0(Arch.Behaviors.Benchmarks.IProbe)",
+      "declaringType": "ProfilingScenarios\u002B\u003C\u003Ec",
+      "methodPointer": "7f8ccd8a2238"
+    },
+    {
+      "field": "ProfilingScenarios.NoOp",
+      "references": [
+        "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_0.\u003CRun\u003Eb__3"
+      ],
+      "method": "Void \u003C.cctor\u003Eb__8_1(Arch.Behaviors.Benchmarks.IProbe)",
+      "declaringType": "ProfilingScenarios\u002B\u003C\u003Ec",
+      "methodPointer": "7f8ccd8a2250"
+    },
+    {
+      "field": "Program\u002B\u003C\u003Ec.\u003C\u003E9__0_16",
+      "references": [
+        "Program.\u003C\u003CMain\u003E$\u003Eg__WarmLoop|0_2"
+      ],
+      "method": "Void \u003C\u003CMain\u003E$\u003Eb__0_16(Arch.Behaviors.Benchmarks.IProbe)",
+      "declaringType": "Program\u002B\u003C\u003Ec",
+      "methodPointer": "7f8ccd7307c8"
+    },
+    {
+      "field": "Program\u002B\u003C\u003Ec.\u003C\u003E9__0_27",
+      "references": [
+        "Program.\u003C\u003CMain\u003E$\u003Eg__VerifyArchWork|0_4"
+      ],
+      "method": "Void \u003C\u003CMain\u003E$\u003Eb__0_27(Arch.Behaviors.Benchmarks.IProbe)",
+      "declaringType": "Program\u002B\u003C\u003Ec",
+      "methodPointer": "7f8ccd333a80"
+    }
+  ],
+  "types": [
+    {
+      "type": "ProfilingEvents",
+      "methodTable": "7f8ccd97c170"
+    },
+    {
+      "type": "ProfilingEvents[]",
+      "methodTable": "7f8ccd9b5b10"
+    },
+    {
+      "type": "ProfilingScenarios",
+      "methodTable": "7f8ccc6bbe10"
+    },
+    {
+      "type": "ProfilingScenarios[]",
+      "methodTable": "7f8ccd9b5bf0"
+    },
+    {
+      "type": "ProfileMetrics",
+      "methodTable": "7f8ccd97c5c8"
+    },
+    {
+      "type": "ProfileMetrics[]",
+      "methodTable": "7f8ccd9b5cb0"
+    },
+    {
+      "type": "Program",
+      "methodTable": "7f8ccc6a92f8"
+    },
+    {
+      "type": "Program[]",
+      "methodTable": "7f8ccd9b5d70"
+    },
+    {
+      "type": "Benchmark",
+      "methodTable": "7f8ccc6b61f0"
+    },
+    {
+      "type": "Benchmark[]",
+      "methodTable": "7f8ccd9b5e30"
+    },
+    {
+      "type": "Fixture",
+      "methodTable": "7f8ccd3539c0"
+    },
+    {
+      "type": "Fixture[]",
+      "methodTable": "7f8ccd9b5ef0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.SimpleArchQuery",
+      "methodTable": "7f8ccd7d7ac0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.SimpleArchQuery[]",
+      "methodTable": "7f8ccd9b5fe8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.CompositeArchQuery",
+      "methodTable": "7f8ccd354700"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.CompositeArchQuery[]",
+      "methodTable": "7f8ccd9b6210"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Value",
+      "methodTable": "7f8ccc4427e0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Value[]",
+      "methodTable": "7f8ccd4bb750"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Auxiliary",
+      "methodTable": "7f8ccc442958"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Auxiliary[]",
+      "methodTable": "7f8ccd4bb960"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag0",
+      "methodTable": "7f8ccd48acf0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag0[]",
+      "methodTable": "7f8ccd4bea70"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag1",
+      "methodTable": "7f8ccd48ae40"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag1[]",
+      "methodTable": "7f8ccd4bec80"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag2",
+      "methodTable": "7f8ccd48af90"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag2[]",
+      "methodTable": "7f8ccd71e320"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag3",
+      "methodTable": "7f8ccd48b0e0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag3[]",
+      "methodTable": "7f8ccd71e530"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag4",
+      "methodTable": "7f8ccd48b230"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag4[]",
+      "methodTable": "7f8ccd71e818"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag5",
+      "methodTable": "7f8ccd48b380"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag5[]",
+      "methodTable": "7f8ccd9b6420"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag6",
+      "methodTable": "7f8ccd48b4d0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag6[]",
+      "methodTable": "7f8ccd9b6630"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag7",
+      "methodTable": "7f8ccd48b620"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag7[]",
+      "methodTable": "7f8ccd9b6840"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag8",
+      "methodTable": "7f8ccd48b770"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Tag8[]",
+      "methodTable": "7f8ccd9b6a50"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.IProbe",
+      "methodTable": "7f8ccc442c08"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.IProbe[]",
+      "methodTable": "7f8ccd63fe78"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ILeaf",
+      "methodTable": "7f8ccd3d4d90"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ILeaf[]",
+      "methodTable": "7f8ccd640de0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.IEffect",
+      "methodTable": "7f8ccc4480f0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.IEffect[]",
+      "methodTable": "7f8ccd6419f8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.IAbsent",
+      "methodTable": "7f8ccd4bf320"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.IAbsent[]",
+      "methodTable": "7f8ccd9b6c28"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Counters",
+      "methodTable": "7f8ccd3d4680"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Counters[]",
+      "methodTable": "7f8ccd9b6ce8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Options",
+      "methodTable": "7f8ccd3d5b58"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Options[]",
+      "methodTable": "7f8ccd9b6da8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Service",
+      "methodTable": "7f8ccd4bfd60"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Service[]",
+      "methodTable": "7f8ccd9b6e68"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Provider",
+      "methodTable": "7f8ccd3d62f8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Provider[]",
+      "methodTable": "7f8ccd9b6f28"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ProbeBehavior",
+      "methodTable": "7f8ccd71ec10"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ProbeBehavior[]",
+      "methodTable": "7f8ccd9b6fe8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ResourceTemplate",
+      "methodTable": "7f8ccc4424b0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ResourceTemplate[]",
+      "methodTable": "7f8ccd9b70a8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.PositionedTemplate",
+      "methodTable": "7f8ccc442ad8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.PositionedTemplate[]",
+      "methodTable": "7f8ccd9b7168"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.CompositeBehavior",
+      "methodTable": "7f8ccc442dc0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.CompositeBehavior[]",
+      "methodTable": "7f8ccd9b7228"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.LeafBehavior",
+      "methodTable": "7f8ccd3d4ee8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.LeafBehavior[]",
+      "methodTable": "7f8ccd9b72e8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.FirstEffectBehavior",
+      "methodTable": "7f8ccd3d50a0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.FirstEffectBehavior[]",
+      "methodTable": "7f8ccd9b73a8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.SecondEffectBehavior",
+      "methodTable": "7f8ccd3d5240"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.SecondEffectBehavior[]",
+      "methodTable": "7f8ccd9b7468"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.AsyncBehavior",
+      "methodTable": "7f8ccd97c848"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.AsyncBehavior[]",
+      "methodTable": "7f8ccd9b7528"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding1Behavior",
+      "methodTable": "7f8ccd48b998"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding1Behavior[]",
+      "methodTable": "7f8ccd9b75e8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding2Behavior",
+      "methodTable": "7f8ccd48bb58"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding2Behavior[]",
+      "methodTable": "7f8ccd9b76a8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding3Behavior",
+      "methodTable": "7f8ccd48bd18"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding3Behavior[]",
+      "methodTable": "7f8ccd9b7768"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding4Behavior",
+      "methodTable": "7f8ccd48bed8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding4Behavior[]",
+      "methodTable": "7f8ccd9b7828"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding5Behavior",
+      "methodTable": "7f8ccd48c098"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding5Behavior[]",
+      "methodTable": "7f8ccd9b78e8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding6Behavior",
+      "methodTable": "7f8ccd48c258"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding6Behavior[]",
+      "methodTable": "7f8ccd9b79a8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding7Behavior",
+      "methodTable": "7f8ccd48c418"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding7Behavior[]",
+      "methodTable": "7f8ccd9b7a68"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding8Behavior",
+      "methodTable": "7f8ccd48c5d8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding8Behavior[]",
+      "methodTable": "7f8ccd9b7b28"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding9Behavior",
+      "methodTable": "7f8ccd48c798"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding9Behavior[]",
+      "methodTable": "7f8ccd9b7be8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding10Behavior",
+      "methodTable": "7f8ccd48c958"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding10Behavior[]",
+      "methodTable": "7f8ccd9b7ca8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding11Behavior",
+      "methodTable": "7f8ccd48cb18"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding11Behavior[]",
+      "methodTable": "7f8ccd9b7d68"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding12Behavior",
+      "methodTable": "7f8ccd48ccd8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding12Behavior[]",
+      "methodTable": "7f8ccd9b7e28"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding13Behavior",
+      "methodTable": "7f8ccd48ce98"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding13Behavior[]",
+      "methodTable": "7f8ccd9b7ee8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding14Behavior",
+      "methodTable": "7f8ccd48d058"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding14Behavior[]",
+      "methodTable": "7f8ccd9b7fa8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding15Behavior",
+      "methodTable": "7f8ccd48d218"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding15Behavior[]",
+      "methodTable": "7f8ccd9b8068"
+    },
+    {
+      "type": "\u003CPrivateImplementationDetails\u003E",
+      "methodTable": "7f8ccd71c9c8"
+    },
+    {
+      "type": "\u003CPrivateImplementationDetails\u003E[]",
+      "methodTable": "7f8ccd9b8128"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003EO",
+      "methodTable": "7f8ccd97c968"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003EO[]",
+      "methodTable": "7f8ccd9b81e8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd97cad8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9b82a8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_0",
+      "methodTable": "7f8ccd97cc98"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_0[]",
+      "methodTable": "7f8ccd9b8368"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_1",
+      "methodTable": "7f8ccd97cd78"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_1[]",
+      "methodTable": "7f8ccd9b8428"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_2",
+      "methodTable": "7f8ccd97ceb8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_2[]",
+      "methodTable": "7f8ccd9b84e8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_3",
+      "methodTable": "7f8ccd97cff8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_3[]",
+      "methodTable": "7f8ccd9b85a8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_4",
+      "methodTable": "7f8ccd97d168"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_4[]",
+      "methodTable": "7f8ccd9b8668"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_5",
+      "methodTable": "7f8ccd97d258"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass2_5[]",
+      "methodTable": "7f8ccd9b8728"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass3_0",
+      "methodTable": "7f8ccd97d340"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass3_0[]",
+      "methodTable": "7f8ccd9b87e8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass3_1",
+      "methodTable": "7f8ccd97d430"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass3_1[]",
+      "methodTable": "7f8ccd9b88a8"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass4_0",
+      "methodTable": "7f8ccd97d510"
+    },
+    {
+      "type": "ProfilingScenarios\u002B\u003C\u003Ec__DisplayClass4_0[]",
+      "methodTable": "7f8ccd9b8968"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccc6b9498"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9b8a28"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_0",
+      "methodTable": "7f8ccc6b1fe0"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_0[]",
+      "methodTable": "7f8ccd9b8b38"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_1",
+      "methodTable": "7f8ccd71c6e0"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_1[]",
+      "methodTable": "7f8ccd9b8d10"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_10",
+      "methodTable": "7f8ccd97d670"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_10[]",
+      "methodTable": "7f8ccd9b8dd0"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_11",
+      "methodTable": "7f8ccd97d738"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_11[]",
+      "methodTable": "7f8ccd9b8e90"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_12",
+      "methodTable": "7f8ccd97d828"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_12[]",
+      "methodTable": "7f8ccd9b8f50"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_13",
+      "methodTable": "7f8ccd97d918"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_13[]",
+      "methodTable": "7f8ccd9b9010"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_14",
+      "methodTable": "7f8ccd97da08"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_14[]",
+      "methodTable": "7f8ccd9b90d0"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_15",
+      "methodTable": "7f8ccd97db08"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_15[]",
+      "methodTable": "7f8ccd9b9190"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_16",
+      "methodTable": "7f8ccd97dc38"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_16[]",
+      "methodTable": "7f8ccd9b9250"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_2",
+      "methodTable": "7f8ccd71c860"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_2[]",
+      "methodTable": "7f8ccd9b9310"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_3",
+      "methodTable": "7f8ccd7d77a8"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_3[]",
+      "methodTable": "7f8ccd9b93d0"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_4",
+      "methodTable": "7f8ccd7d7948"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_4[]",
+      "methodTable": "7f8ccd9b9490"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_5",
+      "methodTable": "7f8ccd7d7bb8"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_5[]",
+      "methodTable": "7f8ccd9b9550"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_6",
+      "methodTable": "7f8ccd97dd18"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_6[]",
+      "methodTable": "7f8ccd9b9610"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_7",
+      "methodTable": "7f8ccd97de48"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_7[]",
+      "methodTable": "7f8ccd9b96d0"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_8",
+      "methodTable": "7f8ccd97dfa8"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_8[]",
+      "methodTable": "7f8ccd9b9790"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_9",
+      "methodTable": "7f8ccd97e0c8"
+    },
+    {
+      "type": "Program\u002B\u003C\u003Ec__DisplayClass0_9[]",
+      "methodTable": "7f8ccd9b9850"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass24_0",
+      "methodTable": "7f8ccd3d3a40"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass24_0[]",
+      "methodTable": "7f8ccd9b9910"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass24_1",
+      "methodTable": "7f8ccd71f238"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass24_1[]",
+      "methodTable": "7f8ccd9b99d0"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass25_0",
+      "methodTable": "7f8ccd71ea60"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass25_0[]",
+      "methodTable": "7f8ccd9b9a90"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass26_0",
+      "methodTable": "7f8ccd646a70"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass26_0[]",
+      "methodTable": "7f8ccd9b9b50"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass28_0",
+      "methodTable": "7f8ccd64b5c0"
+    },
+    {
+      "type": "Fixture\u002B\u003C\u003Ec__DisplayClass28_0[]",
+      "methodTable": "7f8ccd9b9c10"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ProbeBehavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd71edd8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.ProbeBehavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9b9cd0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.CompositeBehavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4bf158"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.CompositeBehavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9b9d90"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.LeafBehavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd52e158"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.LeafBehavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9b9e50"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.FirstEffectBehavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd52e298"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.FirstEffectBehavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9b9f10"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.SecondEffectBehavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd52e3d8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.SecondEffectBehavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9b9fd0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.AsyncBehavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd97e1b8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.AsyncBehavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba090"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding1Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd48e000"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding1Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba150"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding2Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a6f78"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding2Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba210"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding3Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a70b8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding3Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba2d0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding4Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a71f8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding4Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba390"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding5Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7338"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding5Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba450"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding6Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7478"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding6Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba510"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding7Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a75b8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding7Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba5d0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding8Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a76f8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding8Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba690"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding9Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7838"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding9Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba750"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding10Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7978"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding10Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba810"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding11Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7ab8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding11Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba8d0"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding12Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7bf8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding12Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9ba990"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding13Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7d38"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding13Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9baa50"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding14Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7e78"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding14Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bab10"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding15Behavior\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd4a7fb8"
+    },
+    {
+      "type": "Arch.Behaviors.Benchmarks.Binding15Behavior\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9babd0"
+    },
+    {
+      "type": "\u003CPrivateImplementationDetails\u003E\u002B__StaticArrayInitTypeSize=12",
+      "methodTable": "7f8ccd71c908"
+    },
+    {
+      "type": "\u003CPrivateImplementationDetails\u003E\u002B__StaticArrayInitTypeSize=12[]",
+      "methodTable": "7f8ccd9bacc8"
+    },
+    {
+      "type": "\u003CPrivateImplementationDetails\u003E\u002B__StaticArrayInitTypeSize=16",
+      "methodTable": "7f8ccd71c968"
+    },
+    {
+      "type": "\u003CPrivateImplementationDetails\u003E\u002B__StaticArrayInitTypeSize=16[]",
+      "methodTable": "7f8ccd9baed8"
+    },
+    {
+      "type": "Arch.Behaviors.ArchetypeBehaviorPool",
+      "methodTable": "7f8ccd552638"
+    },
+    {
+      "type": "Arch.Behaviors.ArchetypeBehaviorPool[]",
+      "methodTable": "7f8ccd718968"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAvailability",
+      "methodTable": "7f8ccd61d618"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAvailability[]",
+      "methodTable": "7f8ccd9bb0e8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorHealth",
+      "methodTable": "7f8ccd9a3cf0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorHealth[]",
+      "methodTable": "7f8ccd9bb2f8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorIssueKind",
+      "methodTable": "7f8ccd57e350"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorIssueKind[]",
+      "methodTable": "7f8ccd9bb508"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyIssue",
+      "methodTable": "7f8ccd57e400"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyIssue[]",
+      "methodTable": "7f8ccd605e90"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorStrongDependency",
+      "methodTable": "7f8ccd57eda8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorStrongDependency[]",
+      "methodTable": "7f8ccd605f50"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorExternalField",
+      "methodTable": "7f8ccd617f80"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorExternalField[]",
+      "methodTable": "7f8ccd641de8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyReport",
+      "methodTable": "7f8ccd57d3b0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyReport[]",
+      "methodTable": "7f8ccd646260"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPreparationReport",
+      "methodTable": "7f8ccd3d67b0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPreparationReport[]",
+      "methodTable": "7f8ccd9bb6e0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorBase",
+      "methodTable": "7f8ccc441ec0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorBase[]",
+      "methodTable": "7f8ccd618678"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorBindingContext",
+      "methodTable": "7f8ccd48e438"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorBindingContext[]",
+      "methodTable": "7f8ccd9bb7a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorCatalog",
+      "methodTable": "7f8ccd4a3bf0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorCatalog[]",
+      "methodTable": "7f8ccd9bb860"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration",
+      "methodTable": "7f8ccd5521a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration[]",
+      "methodTable": "7f8ccd9bb920"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConstructionException",
+      "methodTable": "7f8ccd619a58"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConstructionException[]",
+      "methodTable": "7f8ccd9bb9e0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorDependency",
+      "methodTable": "7f8ccd4a0940"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorDependency[]",
+      "methodTable": "7f8ccd4a6d58"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorDescriptor",
+      "methodTable": "7f8ccd3d37d0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorDescriptor[]",
+      "methodTable": "7f8ccd3d3938"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph",
+      "methodTable": "7f8ccd57c950"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph[]",
+      "methodTable": "7f8ccd6169b8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyProtocolException",
+      "methodTable": "7f8ccd61b0c0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyProtocolException[]",
+      "methodTable": "7f8ccd9bbaa0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorInjectionException",
+      "methodTable": "7f8ccd593fc8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorInjectionException[]",
+      "methodTable": "7f8ccd9bbb60"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorBorrowFailure",
+      "methodTable": "7f8ccd3565a8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorBorrowFailure[]",
+      "methodTable": "7f8ccd9bbc58"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorIterationSkip",
+      "methodTable": "7f8ccd356658"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorIterationSkip[]",
+      "methodTable": "7f8ccd64b3d8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorIterationReport",
+      "methodTable": "7f8ccd3540f8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorIterationReport[]",
+      "methodTable": "7f8ccd9bbe30"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRepairReport",
+      "methodTable": "7f8ccd9a2390"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRepairReport[]",
+      "methodTable": "7f8ccd9bbef0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler",
+      "methodTable": "7f8ccd57d778"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler[]",
+      "methodTable": "7f8ccd9bbfb0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorQueryException",
+      "methodTable": "7f8ccd641490"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorQueryException[]",
+      "methodTable": "7f8ccd9bc070"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionPlan",
+      "methodTable": "7f8ccd52ec30"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionPlan[]",
+      "methodTable": "7f8ccd9bc130"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionStatus",
+      "methodTable": "7f8ccd5938c8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionStatus[]",
+      "methodTable": "7f8ccd9bc228"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorExclusionReason",
+      "methodTable": "7f8ccd5f2e98"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorExclusionReason[]",
+      "methodTable": "7f8ccd9bc438"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionReport",
+      "methodTable": "7f8ccd57c220"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionReport[]",
+      "methodTable": "7f8ccd9bc610"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorImplementationReport",
+      "methodTable": "7f8ccd592ce0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorImplementationReport[]",
+      "methodTable": "7f8ccd5931d0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorExclusionReport",
+      "methodTable": "7f8ccd5f2f48"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorExclusionReport[]",
+      "methodTable": "7f8ccd5f7848"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorDependencyReport",
+      "methodTable": "7f8ccd504178"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorDependencyReport[]",
+      "methodTable": "7f8ccd521008"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorContractReport",
+      "methodTable": "7f8ccd593978"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorContractReport[]",
+      "methodTable": "7f8ccd593c20"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionProblem",
+      "methodTable": "7f8ccd57dde0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionProblem[]",
+      "methodTable": "7f8ccd60a710"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime",
+      "methodTable": "7f8ccc444b30"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime[]",
+      "methodTable": "7f8ccd9bc6d0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDeclaration",
+      "methodTable": "7f8ccd4bfae0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDeclaration[]",
+      "methodTable": "7f8ccd9bc790"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor",
+      "methodTable": "7f8ccd4bf070"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor[]",
+      "methodTable": "7f8ccd9bc850"
+    },
+    {
+      "type": "Arch.Behaviors.ComponentDependency",
+      "methodTable": "7f8ccd4a1218"
+    },
+    {
+      "type": "Arch.Behaviors.ComponentDependency[]",
+      "methodTable": "7f8ccd4a1380"
+    },
+    {
+      "type": "Arch.Behaviors.DependencyCardinality",
+      "methodTable": "7f8ccd4a0890"
+    },
+    {
+      "type": "Arch.Behaviors.DependencyCardinality[]",
+      "methodTable": "7f8ccd9bc948"
+    },
+    {
+      "type": "Arch.Behaviors.DependencySource",
+      "methodTable": "7f8ccd4a0d60"
+    },
+    {
+      "type": "Arch.Behaviors.DependencySource[]",
+      "methodTable": "7f8ccd9bcb58"
+    },
+    {
+      "type": "Arch.Behaviors.ExternalDependency",
+      "methodTable": "7f8ccd4a0e10"
+    },
+    {
+      "type": "Arch.Behaviors.ExternalDependency[]",
+      "methodTable": "7f8ccd4a2f38"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenRegisteredType",
+      "methodTable": "7f8ccd5005e8"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenRegisteredType[]",
+      "methodTable": "7f8ccd500720"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenComponentDependency",
+      "methodTable": "7f8ccd5011f8"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenComponentDependency[]",
+      "methodTable": "7f8ccd501338"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDependency",
+      "methodTable": "7f8ccd501dc0"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDependency[]",
+      "methodTable": "7f8ccd501f00"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenExternalDependency",
+      "methodTable": "7f8ccd502978"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenExternalDependency[]",
+      "methodTable": "7f8ccd502ab0"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDescriptor",
+      "methodTable": "7f8ccd559ac8"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDescriptor[]",
+      "methodTable": "7f8ccd559b40"
+    },
+    {
+      "type": "Arch.Behaviors.IBehavior",
+      "methodTable": "7f8ccc441d88"
+    },
+    {
+      "type": "Arch.Behaviors.IBehavior[]",
+      "methodTable": "7f8ccd4a34d0"
+    },
+    {
+      "type": "Arch.Behaviors.RegisteredType",
+      "methodTable": "7f8ccd48e7a8"
+    },
+    {
+      "type": "Arch.Behaviors.RegisteredType[]",
+      "methodTable": "7f8ccd4a30c8"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.BehaviorAttribute",
+      "methodTable": "7f8ccd9a3e08"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.BehaviorAttribute[]",
+      "methodTable": "7f8ccd9bcd30"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.BehaviorPriorityAttribute",
+      "methodTable": "7f8ccd9a3ed8"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.BehaviorPriorityAttribute[]",
+      "methodTable": "7f8ccd9bcdf0"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.BehaviorTemplateMetadataAttribute",
+      "methodTable": "7f8ccd9a4078"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.BehaviorTemplateMetadataAttribute[]",
+      "methodTable": "7f8ccd9bceb0"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.ExcludesComponentAttribute",
+      "methodTable": "7f8ccd9a4158"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.ExcludesComponentAttribute[]",
+      "methodTable": "7f8ccd9bcf70"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromBehaviorAttribute",
+      "methodTable": "7f8ccd9a4238"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromBehaviorAttribute[]",
+      "methodTable": "7f8ccd9bd030"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromComponentAttribute",
+      "methodTable": "7f8ccd9a42d0"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromComponentAttribute[]",
+      "methodTable": "7f8ccd9bd0f0"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromResourceAttribute",
+      "methodTable": "7f8ccd9a4368"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromResourceAttribute[]",
+      "methodTable": "7f8ccd9bd1b0"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromServiceAttribute",
+      "methodTable": "7f8ccd9a4400"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.FromServiceAttribute[]",
+      "methodTable": "7f8ccd9bd270"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.RequiresComponentAttribute",
+      "methodTable": "7f8ccd9a44e8"
+    },
+    {
+      "type": "Arch.Behaviors.Attributes.RequiresComponentAttribute[]",
+      "methodTable": "7f8ccd9bd330"
+    },
+    {
+      "type": "Arch.Behaviors.ArchetypeBehaviorPool\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd616c50"
+    },
+    {
+      "type": "Arch.Behaviors.ArchetypeBehaviorPool\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bd3f0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyReport\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd9a45d0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyReport\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bd4b0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyReport\u002B\u003C\u003Ec__DisplayClass18_0",
+      "methodTable": "7f8ccd9a46d0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorAssemblyReport\u002B\u003C\u003Ec__DisplayClass18_0[]",
+      "methodTable": "7f8ccd9bd570"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPreparationReport\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd9a47c0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPreparationReport\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bd630"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002BTypeIdentities",
+      "methodTable": "7f8ccd559c90"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002BTypeIdentities[]",
+      "methodTable": "7f8ccd9bd6f0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd55aac8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bd7b0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002B\u003C\u003Ec__DisplayClass0_0",
+      "methodTable": "7f8ccd559d70"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002B\u003C\u003Ec__DisplayClass0_0[]",
+      "methodTable": "7f8ccd9bd870"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002B\u003C\u003Ec__DisplayClass5_0",
+      "methodTable": "7f8ccd55f9b8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConfiguration\u002B\u003C\u003Ec__DisplayClass5_0[]",
+      "methodTable": "7f8ccd9bd930"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConstructionException\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd9a4a00"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorConstructionException\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bd9f0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd61d858"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bdab0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003CCleanupOneAsync\u003Ed__38",
+      "methodTable": "7f8ccd9a5428"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003CCleanupOneAsync\u003Ed__38[]",
+      "methodTable": "7f8ccd9bdbd0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003CCreateAsync\u003Ed__30",
+      "methodTable": "7f8ccd9a6170"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003CCreateAsync\u003Ed__30[]",
+      "methodTable": "7f8ccd9bde10"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003CDestroyAsync\u003Ed__42",
+      "methodTable": "7f8ccd9a6b78"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorGraph\u002B\u003CDestroyAsync\u003Ed__42[]",
+      "methodTable": "7f8ccd9be048"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorInjectionException\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd9a6d98"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorInjectionException\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9be220"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd590e60"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9be2e0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass0_0",
+      "methodTable": "7f8ccd57dc20"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass0_0[]",
+      "methodTable": "7f8ccd9be3a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass0_1",
+      "methodTable": "7f8ccd6079d8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass0_1[]",
+      "methodTable": "7f8ccd9be460"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass0_2",
+      "methodTable": "7f8ccd9a6ea8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass0_2[]",
+      "methodTable": "7f8ccd9be520"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass1_0",
+      "methodTable": "7f8ccd5e9de0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass1_0[]",
+      "methodTable": "7f8ccd9be5e0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass1_1",
+      "methodTable": "7f8ccd5efd08"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass1_1[]",
+      "methodTable": "7f8ccd9be6a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass2_0",
+      "methodTable": "7f8ccd5f4bc0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass2_0[]",
+      "methodTable": "7f8ccd9be760"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass2_1",
+      "methodTable": "7f8ccd5f49a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003C\u003Ec__DisplayClass2_1[]",
+      "methodTable": "7f8ccd9be820"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003CDependencies\u003Ed__3",
+      "methodTable": "7f8ccd5f3740"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003CDependencies\u003Ed__3[]",
+      "methodTable": "7f8ccd9be8e0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003CExclusions\u003Ed__2",
+      "methodTable": "7f8ccd5f3358"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorPlanCompiler\u002B\u003CExclusions\u003Ed__2[]",
+      "methodTable": "7f8ccd9be9a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorQueryException\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd9a7028"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorQueryException\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bea60"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorQueryException\u002B\u003C\u003Ec__DisplayClass19_0",
+      "methodTable": "7f8ccd9a7128"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorQueryException\u002B\u003C\u003Ec__DisplayClass19_0[]",
+      "methodTable": "7f8ccd9beb20"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionPlan\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd60abd0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionPlan\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bebe0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionPlan\u002B\u003C\u003Ec__DisplayClass10_0",
+      "methodTable": "7f8ccd614960"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionPlan\u002B\u003C\u003Ec__DisplayClass10_0[]",
+      "methodTable": "7f8ccd9beca0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionReport\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd9a7218"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionReport\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bed60"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorImplementationReport\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd5f3938"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorImplementationReport\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bee20"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionProblem\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd9a7328"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorResolutionProblem\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9beee0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002BBehaviorPoolExhaustedHandler",
+      "methodTable": "7f8ccd6431a8"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002BBehaviorPoolExhaustedHandler[]",
+      "methodTable": "7f8ccd9befa0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002BBehaviorAmbiguityHandler",
+      "methodTable": "7f8ccd643320"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002BBehaviorAmbiguityHandler[]",
+      "methodTable": "7f8ccd9bf060"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd52fd50"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bf120"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_0",
+      "methodTable": "7f8ccd643080"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_0[]",
+      "methodTable": "7f8ccd9bf1e0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_1",
+      "methodTable": "7f8ccd643600"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_1[]",
+      "methodTable": "7f8ccd9bf2a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_2",
+      "methodTable": "7f8ccd6436f0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_2[]",
+      "methodTable": "7f8ccd9bf360"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_3",
+      "methodTable": "7f8ccd6437c0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_3[]",
+      "methodTable": "7f8ccd9bf420"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_4",
+      "methodTable": "7f8ccd6438b0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_4[]",
+      "methodTable": "7f8ccd9bf4e0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_5",
+      "methodTable": "7f8ccd6439a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass42_5[]",
+      "methodTable": "7f8ccd9bf5a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass76_0",
+      "methodTable": "7f8ccd9a7438"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003C\u003Ec__DisplayClass76_0[]",
+      "methodTable": "7f8ccd9bf660"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003CDisposeAsync\u003Ed__74",
+      "methodTable": "7f8ccd9a7890"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003CDisposeAsync\u003Ed__74[]",
+      "methodTable": "7f8ccd9bf788"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003CPrepareAsync\u003Ed__69",
+      "methodTable": "7f8ccd9a7b88"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003CPrepareAsync\u003Ed__69[]",
+      "methodTable": "7f8ccd9bf9d0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003CRepairAsync\u003Ed__76",
+      "methodTable": "7f8ccd9a8068"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorRuntime\u002B\u003CRepairAsync\u003Ed__76[]",
+      "methodTable": "7f8ccd9bfc18"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor\u002B\u003C\u003EO",
+      "methodTable": "7f8ccd5008f0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor\u002B\u003C\u003EO[]",
+      "methodTable": "7f8ccd9bfdf0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd5034b0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9bfeb0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor\u002B\u003C\u003Ec__DisplayClass7_0",
+      "methodTable": "7f8ccd5002a0"
+    },
+    {
+      "type": "Arch.Behaviors.BehaviorTemplateDescriptor\u002B\u003C\u003Ec__DisplayClass7_0[]",
+      "methodTable": "7f8ccd9bff70"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDescriptor\u002B\u003C\u003EO",
+      "methodTable": "7f8ccd561d08"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDescriptor\u002B\u003C\u003EO[]",
+      "methodTable": "7f8ccd9c0030"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDescriptor\u002B\u003C\u003Ec",
+      "methodTable": "7f8ccd562738"
+    },
+    {
+      "type": "Arch.Behaviors.FrozenBehaviorDescriptor\u002B\u003C\u003Ec[]",
+      "methodTable": "7f8ccd9c00f0"
+    },
+    {
+      "type": "System.Type",
+      "methodTable": "7f8ccb248158"
+    },
+    {
+      "type": "System.Type[]",
+      "methodTable": "7f8ccc216b90"
+    },
+    {
+      "type": "System.Object",
+      "methodTable": "7f8ccb2447b0"
+    },
+    {
+      "type": "System.Object[]",
+      "methodTable": "7f8ccc1222d8"
+    },
+    {
+      "type": "System.String",
+      "methodTable": "7f8ccc14dd58"
+    },
+    {
+      "type": "System.String[]",
+      "methodTable": "7f8ccc2139e8"
+    },
+    {
+      "type": "System.Exception",
+      "methodTable": "7f8ccc1505d8"
+    },
+    {
+      "type": "System.Exception[]",
+      "methodTable": "7f8ccd553340"
+    },
+    {
+      "type": "Arch.Core.Archetype",
+      "methodTable": "7f8ccc4471b0"
+    },
+    {
+      "type": "Arch.Core.Archetype[]",
+      "methodTable": "7f8ccd3dfda8"
+    },
+    {
+      "type": "System.Collections.ObjectModel.ReadOnlyCollection\u00601[[Arch.Behaviors.Benchmarks.IEffect, Arch.Behaviors.Benchmarks, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+      "methodTable": "7f8ccc448ec0"
+    }
+  ]
+}

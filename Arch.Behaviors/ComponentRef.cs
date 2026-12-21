@@ -13,11 +13,6 @@ public struct ComponentRef<TComponent> {
         _binding = binding;
     }
 
-    public ref TComponent Value {
-        get {
-            if (_binding is null) throw new InvalidOperationException("InvalidBinding: Component reference has not been bound.");
-            _binding.EnsureBound();
-            return ref _array[_binding.EntityIndex];
-        }
-    }
+    /// <summary>Accesses the current component. Requires a bound graph and an active lease.</summary>
+    public ref TComponent Value => ref _array[_binding.EntityIndex];
 }

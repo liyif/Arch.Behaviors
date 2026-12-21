@@ -1,0 +1,106 @@
+--- /dev/null
++++ b/Arch.Behaviors/BehaviorCollection.cs
+@@ -0,0 +1,20 @@
++#region usings
++
++using System.Collections.ObjectModel;
++
++#endregion
++
++namespace Arch.Behaviors;
++
++/// <summary>A cached readonly view with direct array access on the injected interface.</summary>
++internal sealed class BehaviorCollection<T> : ReadOnlyCollection<T>, IReadOnlyList<T> {
++    private readonly T[] _items;
++
++    internal BehaviorCollection(T[] items) : base(items) {
++        _items = items;
++    }
++
++    // Reimplement IReadOnlyList so hot Count/index reads do not dispatch through the base IList.
++    public new int Count => _items.Length;
++    public new T this[int index] => _items[index];
++}
+--- a/Arch.Behaviors/BehaviorContract.cs
++++ b/Arch.Behaviors/BehaviorContract.cs
+@@ -6,7 +6,7 @@
+ 
+ public static class BehaviorContract<TContract> where TContract : IBehavior {
+     internal static readonly Func<IBehavior[], object> CollectionFactory = values =>
+-        Array.AsReadOnly(values.Cast<TContract>().ToArray());
++        new BehaviorCollection<TContract>(values.Cast<TContract>().ToArray());
+ 
+     // ReSharper disable once StaticMemberInGenericType
+     public static int Id { get; } = BehaviorCatalog.NextContractId(typeof(TContract), CollectionFactory);
+--- a/Arch.Behaviors/BehaviorGraph.cs
++++ b/Arch.Behaviors/BehaviorGraph.cs
+@@ -265,11 +265,15 @@
+     public IBehavior GetBehavior(int contractId) => TryGetBehavior(contractId) ?? throw new BehaviorQueryException(contractId, GetStatus(contractId), Pool.Report, _report);
+     public TContract GetBehavior<TContract>() where TContract : IBehavior => (TContract)GetBehavior(BehaviorContract<TContract>.Id);
+ 
++    // Only used immediately after capability borrowing has established Ready on this graph.
++    internal TContract GetReadyBehavior<TContract>(int contractId) where TContract : IBehavior =>
++        (TContract)(object)_slots[Pool.Sparse[contractId]]!;
++
+     private void BuildCollections() {
+         foreach (var contract in Pool.Descriptors.SelectMany(x => x.Contracts).GroupBy(x => x.Id).Select(x => x.First())) {
+             if ((uint)contract.Id >= (uint)Pool.SparseList.Length || Pool.SparseList[contract.Id] is not { } indices) continue;
+             var values = indices.Where(i => !_unavailable[i]).Select(i => (IBehavior)_slots[i]!).ToArray();
+-            _collections.Add(contract.Id, Array.AsReadOnly(values));
++            _collections.Add(contract.Id, new BehaviorCollection<IBehavior>(values));
+             _typedCollections.Add(contract.Id, contract.CollectionFactory!(values));
+         }
+     }
+--- a/Arch.Behaviors/BehaviorRuntime.Capabilities.cs
++++ b/Arch.Behaviors/BehaviorRuntime.Capabilities.cs
+@@ -24,8 +24,12 @@
+     }
+     public bool TryBorrow<TContract>(Archetype archetype, out BehaviorLease lease, out BehaviorBorrowFailure reason) where TContract : IBehavior {
+         var plan = GetResolutionPlan(archetype);
++        return TryBorrow(archetype, plan, BehaviorContract<TContract>.Id, out lease, out reason);
++    }
++
++    private bool TryBorrow(Archetype archetype, BehaviorResolutionPlan plan, int id,
++        out BehaviorLease lease, out BehaviorBorrowFailure reason) {
+         lease = default;
+-        var id = BehaviorContract<TContract>.Id;
+         if ((uint)id >= (uint)plan.Sparse.Length || plan.Sparse[id] < 0) { reason = BehaviorBorrowFailure.Missing; return false; }
+         if (!plan.SparseUnique[id]) { reason = BehaviorBorrowFailure.Ambiguous; return false; }
+         var pool = GetPool(archetype, plan);
+--- a/Arch.Behaviors/BehaviorRuntime.cs
++++ b/Arch.Behaviors/BehaviorRuntime.cs
+@@ -74,6 +74,11 @@
+     internal BehaviorResolutionPlan GetResolutionPlan(Archetype archetype) {
+         EnsureAvailable();
+         ValidateArchetype(archetype);
++        return GetResolutionPlanCore(archetype);
++    }
++
++    // For public entrypoints after validation, or archetypes obtained from this World's snapshot.
++    private BehaviorResolutionPlan GetResolutionPlanCore(Archetype archetype) {
+         if (_plans.TryGetValue(archetype, out var existing)) return existing;
+         var signature = archetype.Signature.Components;
+         var components = new FrozenRegisteredType[signature.Length];
+@@ -123,18 +128,20 @@
+         List<BehaviorIterationSkip>? skips = null;
+         var count = World.Archetypes.Count;
+         if (count == 0) return new BehaviorIterationReport(0, null);
++        var contractId = BehaviorContract<TContract>.Id;
+         var snapshot = ArrayPool<Archetype>.Shared.Rent(count);
+         try {
+             World.Archetypes.AsSpan().CopyTo(snapshot);
+             for (var index = 0; index < count; index++) {
+                 var archetype = snapshot[index];
+                 if (archetype.EntityCount == 0) continue;
+-                if (!TryBorrow<TContract>(archetype, out var lease, out var reason)) {
++                var plan = GetResolutionPlanCore(archetype);
++                if (!TryBorrow(archetype, plan, contractId, out var lease, out var reason)) {
+                     (skips ??= new List<BehaviorIterationSkip>()).Add(new BehaviorIterationSkip(archetype, reason));
+                     continue;
+                 }
+                 using (lease) {
+-                    var behavior = lease.GetBehavior<TContract>();
++                    var behavior = lease.Graph.GetReadyBehavior<TContract>(contractId);
+                     for (var i = 0; i < archetype.ChunkCount; i++) {
+                         lease.BindChunk(i);
+                         ref var chunk = ref archetype.Chunks[i];

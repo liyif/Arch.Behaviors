@@ -11,12 +11,8 @@ public class BehaviorBindingContext {
     public bool IsBound => _isBound;
     internal void ClearBinding() => _isBound = false;
     internal void MarkBound() => _isBound = true;
-    internal void EnsureBound() {
-        if (!_isBound) throw new InvalidOperationException("InvalidBinding: Behavior graph is not bound to an entity. Move the active lease before accessing ECS data.");
-    }
-    public ref readonly Entity Entity {
-        get { EnsureBound(); return ref Archetype.GetChunk(ChunkIndex).Entity(EntityIndex); }
-    }
+    /// <summary>Accesses the current entity. Requires a bound graph and an active lease.</summary>
+    public ref readonly Entity Entity => ref Archetype.GetChunk(ChunkIndex).Entity(EntityIndex);
     public World World { get; internal set; }
     public BehaviorRuntime Runtime { get; internal set; }
     public BehaviorGraph Graph { get; internal set; }

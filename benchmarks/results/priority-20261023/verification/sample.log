@@ -1,0 +1,71 @@
+
+=== gameplay: Components, One/Many, priority, exclusions and status traversal ===
+  player: grid (5, 5), hit 25
+    health: 100 -> 75
+    shield: 30 -> 5
+  wraith: floating (7, 1), hit 10
+    shield: 20 -> 10
+  cursed: grid (0, 0), hit 8
+    health: 50 -> 42
+  [ok] Two damage layers remain usable through Many despite single-value ambiguity
+  [ok] Priority selects detailed rendering; the ambient implementation remains in Many
+  [ok] Single-value losers remain queryable
+  [ok] Components select the floating position implementation
+  [ok] Frozen excludes floating rendering without degrading unrelated behaviors
+    frozen has 1 turn(s) remaining
+    poison applied 5 damage to 1 layer(s)
+  status tick: 2 entities processed
+    1 archetype(s) skipped: Missing
+  [ok] Both poison and frozen status callbacks execute
+  [ok] Frozen state was updated in ECS
+  [ok] Poison reduced cursed health from 42 to 37
+    detailed render at (5, 5)
+    detailed render at (0, 0)
+  render: 2 entities processed
+    1 archetype(s) skipped: Missing
+  [ok] Rendering skips the excluded archetype only
+
+=== services: Templates, resources, scoped services and entity/graph state ===
+  [ok] Explain reads inherited field metadata without constructing services
+  actor 1: entity visits=1, graph visits=1, scope total=1
+  [ok] MoveTo keeps the behavior instance and changes its ECS binding
+  actor 2: entity visits=1, graph visits=2, scope total=2
+  actor 1: entity visits=2, graph visits=3, scope total=3
+  [ok] Ordinary fields persist across rentals; entity-specific state lives in components
+  [ok] An absent optional service is normal, with Complete graph health
+  [ok] Concurrent graphs have distinct behaviors and share the caller's scoped service
+  [ok] One scoped service records three visits across entities and graphs
+  [ok] Closing Runtime leaves caller-owned services alive
+  [ok] Closing the caller's scope disposes its service
+
+=== resilience: Strong/weak dependencies, diagnostics, frozen selection and repair ===
+  [ok] Prepare(0) does not call the provider or pretend to validate actual service readiness
+  Graph: Degraded, 4 ready implementations
+    ExternalDependency: RecoverableEffectBehavior._backend [ExternalResolution] Effect backend is temporarily offline
+    StrongDependency: RequiredEffectConsumerBehavior._effect [Propagation] RecoverableEffectBehavior
+    StrongDependency: StrictEffectDispatcherBehavior._effects [Propagation] RecoverableEffectBehavior
+    ManyDependency: EffectDispatcherBehavior._effects [Connection] RecoverableEffectBehavior
+    OptionalDependency: OptionalEffectConsumerBehavior._effect [Connection] IRecoverableEffect
+    healthy effect
+  [ok] Many keeps the healthy effect when one backend fails
+  [ok] One and RequireAll propagate failure to their consumers only
+  [ok] Optional keeps its consumer alive and injects null
+  [ok] The failed high-priority winner is not silently replaced by a healthy loser
+  [ok] Changing the provider does not trigger hidden retries during capability borrowing
+  [ok] Explicit repair builds and commits one improved graph
+  Graph: Complete, 7 ready implementations
+  [ok] Recovered references include One, Optional, Many and RequireAll consumers
+  [ok] ECS movement state survives whole-graph replacement
+    healthy effect
+    recovered effect
+  Required consumer can now invoke its injected collaborator:
+    recovered effect
+
+=== async: Async-only preparation, capability borrowing and cleanup ===
+  [ok] An async-only plan asks for explicit async preparation before constructing objects
+  [ok] Prepared async-only graphs can be borrowed synchronously
+  [ok] An already prepared capability held by another lease is Busy
+  [ok] Returning a lease does not dispose the pooled asset behavior
+  [ok] Awaiting Runtime disposal completes owned behavior cleanup exactly once
+
+All selected scenarios passed.

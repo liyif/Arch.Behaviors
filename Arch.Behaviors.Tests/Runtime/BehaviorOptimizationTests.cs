@@ -131,6 +131,24 @@ public class BehaviorOptimizationTests {
     }
 
     [Fact]
+    public void Iteration_snapshot_defers_new_archetypes_until_the_next_call() {
+        using var world = World.Create();
+        world.Create(new ComponentA { V = 2 });
+        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
+        var first = runtime.ForEach<IComponentValue>(value => {
+            value.V.Should().Be(2);
+            world.Create(new ComponentA { V = 3 }, new ComponentB());
+        });
+        first.ProcessedEntityCount.Should().Be(1);
+        first.SkippedArchetypes.Should().BeEmpty();
+        var values = new List<int>();
+        var second = runtime.ForEach<IComponentValue>(value => values.Add(value.V));
+        second.ProcessedEntityCount.Should().Be(2);
+        values.Should().BeEquivalentTo(new[] { 2, 3 });
+        runtime.ActiveLeaseCount.Should().Be(0);
+    }
+
+    [Fact]
     public void Throwing_iteration_returns_leases_and_allows_reusing_snapshots() {
         using var world = World.Create();
         world.Create(new ComponentA { V = 11 });

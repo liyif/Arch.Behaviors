@@ -13,7 +13,7 @@ string Argument(string name, string fallback) {
     return index < 0 ? fallback : args[index + 1];
 }
 var suite = Argument("--suite", "all");
-if (suite is not ("hot" or "cold" or "memory" or "all")) throw new ArgumentException("--suite hot|cold|memory|all");
+if (suite is not ("hot" or "cold" or "memory" or "warm" or "profile" or "all")) throw new ArgumentException("--suite hot|cold|memory|warm|profile|all");
 var output = Argument("--output", "results.jsonl");
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
 using var writer = new StreamWriter(output) { AutoFlush = true };
@@ -37,10 +37,129 @@ benchmark.Write(new {
 #endif
     samples = Benchmark.Samples, minimumWarmupMilliseconds = Benchmark.MinimumWarmupMilliseconds, suite
 });
+if (suite == "profile") ProfilingScenarios.Run(Argument("--scenario", "behavior-composite"),
+    Argument("--history", "isolated"), int.Parse(Argument("--duration-ms", "8000")),
+    int.Parse(Argument("--warmup-ms", "4000")), int.Parse(Argument("--archetypes", "32")),
+    int.Parse(Argument("--entities-per-archetype", "128")), int.Parse(Argument("--pool", "8")),
+    int.Parse(Argument("--bindings", "1")), Argument("--gate", "") is { Length: > 0 } gate ? gate : null,
+    benchmark.Write);
+if (suite is "hot" or "warm" or "all") VerifyArchWork();
 if (suite is "hot" or "all") Hot();
 if (suite is "cold" or "all") Cold();
 if (suite is "memory" or "all") Memory();
+if (suite is "warm" or "all") WarmLoop();
 Console.WriteLine($"Results: {Path.GetFullPath(output)}");
+
+// All setup, prefill and verification stay outside the measured repeated traversal loop.
+void WarmLoop() {
+    const int archetypes = 32, entitiesPerArchetype = 128;
+    foreach (var composite in new[] { false, true }) {
+        foreach (var size in new[] { 1, 8, 128 }) {
+            using var fixture = new Fixture(archetypes, entitiesPerArchetype, size, composite: composite, trackFactoryCalls: true);
+            var pools = fixture.World.Archetypes.AsSpan().ToArray().Select(fixture.Runtime.GetPool).ToArray();
+            var initialGraphs = pools.Select(pool => pool.AssemblyReports.Count).ToArray();
+            if (pools.Any(pool => pool.AvailableCount != size) || initialGraphs.Any(count => count != size))
+                throw new Exception("Warm loop requires completely prefilled idle graph buffers.");
+            var factoryCalls = fixture.FactoryCalls;
+            if (factoryCalls != initialGraphs.Sum() * (composite ? 4 : 1))
+                throw new Exception("Factory accounting does not cover every prefilled implementation.");
+            var providerCalls = fixture.Counters.ProviderCalls;
+            var expansions = 0;
+            fixture.Runtime.PoolExhausted += _ => expansions++;
+            var before = fixture.Sum();
+            long processed = 0, skipped = 0;
+            Action<IProbe> callback = static probe => probe.Touch();
+            var name = $"warm-loop/A={archetypes}/E={archetypes * entitiesPerArchetype}/P={size}/composite={composite}";
+            var operations = benchmark.Measure(name, () => {
+                var report = fixture.Runtime.ForEach(callback);
+                processed += report.ProcessedEntityCount;
+                skipped += report.SkippedArchetypes.Count;
+            }, iterations: 4096, warmup: 512, minimumWarmupMilliseconds: 2000);
+            fixture.VerifyDelta(before, operations, composite ? 7 : 1, composite);
+            fixture.VerifyNoNewConstruction();
+            if (processed != (long)operations * archetypes * entitiesPerArchetype || skipped != 0 ||
+                expansions != 0 || fixture.FactoryCalls != factoryCalls || fixture.Runtime.ActiveLeaseCount != 0 ||
+                pools.Where((pool, i) => pool.AvailableCount != size || pool.AssemblyReports.Count != initialGraphs[i]).Any())
+                throw new Exception("Warm traversal changed buffers, graph count, borrow state or work.");
+            benchmark.Write(new {
+                kind = "warm-loop-validation", name, operations, processed, skipped, expansions,
+                graphCountBefore = initialGraphs.Sum(), graphCountAfter = pools.Sum(pool => pool.AssemblyReports.Count),
+                availableBefore = initialGraphs.Sum(), availableAfter = pools.Sum(pool => pool.AvailableCount),
+                prefillFactoryCalls = factoryCalls, factoryCalls = fixture.FactoryCalls - factoryCalls,
+                providerCalls = fixture.Counters.ProviderCalls - providerCalls,
+                activeLeases = fixture.Runtime.ActiveLeaseCount
+            });
+            if (size == 8) MeasureArch(fixture, composite,
+                $"A={archetypes}/E={archetypes * entitiesPerArchetype}", 4096, 512, 2000);
+
+        }
+    }
+}
+
+// Dependency acquisition is setup. Both query callbacks use the actual injected objects,
+// retained under a live lease; no runtime/graph operation occurs inside the timed Arch loop.
+void MeasureArch(Fixture fixture, bool composite, string label, int iterations, int warmup, int warmupMs = -1) {
+    using var lease = fixture.Runtime.Borrow<IProbe>(fixture.Entity);
+    var behavior = lease.GetBehavior<IProbe>();
+    if (composite) {
+        var kernel = ((CompositeBehavior)behavior).CreateArchQuery();
+        var query = new QueryDescription().WithAll<Value, Auxiliary>();
+        var before = fixture.Sum();
+        var operations = benchmark.Measure($"arch/inline-equivalent/{label}/composite=True",
+            () => fixture.World.InlineQuery<CompositeArchQuery, Value, Auxiliary>(in query, ref kernel),
+            iterations, warmup, warmupMs);
+        fixture.VerifyDelta(before, operations, fixture.ExpectedDelta, true);
+        ForEach<Value, Auxiliary> callback = (ref Value value, ref Auxiliary auxiliary) => kernel.Update(ref value, ref auxiliary);
+        before = fixture.Sum();
+        operations = benchmark.Measure($"arch/query-equivalent/{label}/composite=True",
+            () => fixture.World.Query(in query, callback), iterations, warmup, warmupMs);
+        fixture.VerifyDelta(before, operations, fixture.ExpectedDelta, true);
+    }
+    else {
+        var kernel = new SimpleArchQuery();
+        var query = new QueryDescription().WithAll<Value>();
+        var before = fixture.Sum();
+        var operations = benchmark.Measure($"arch/inline-equivalent/{label}/composite=False",
+            () => fixture.World.InlineQuery<SimpleArchQuery, Value>(in query, ref kernel),
+            iterations, warmup, warmupMs);
+        fixture.VerifyDelta(before, operations, 1, false);
+        ForEach<Value> callback = static (ref Value value) => value.X++;
+        before = fixture.Sum();
+        operations = benchmark.Measure($"arch/query-equivalent/{label}/composite=False",
+            () => fixture.World.Query(in query, callback), iterations, warmup, warmupMs);
+        fixture.VerifyDelta(before, operations, 1, false);
+    }
+}
+
+// Vary dependencies so a control that still writes a precomputed literal seven cannot pass.
+void VerifyArchWork() {
+    foreach (var (options, service, effects) in new[] { (2, 5, 0), (11, -2, 1), (-3, 8, 2) }) {
+        using var fixture = new Fixture(3, 7, composite: true,
+            optionDelta: options, serviceDelta: service, effectCount: effects);
+        var expected = options + service + 1 + effects * 2;
+        var before = fixture.Sum();
+        var report = fixture.Runtime.ForEach<IProbe>(static probe => probe.Touch());
+        if (report.ProcessedEntityCount != 21 || report.SkippedArchetypes.Count != 0)
+            throw new Exception("Equivalent workload validation skipped entities.");
+        fixture.VerifyDelta(before, 1, expected, true);
+        fixture.VerifyUniform(expected, 1);
+        using (var lease = fixture.Runtime.Borrow<IProbe>(fixture.Entity)) {
+            var kernel = ((CompositeBehavior)lease.GetBehavior<IProbe>()).CreateArchQuery();
+            var query = new QueryDescription().WithAll<Value, Auxiliary>();
+            before = fixture.Sum();
+            fixture.World.InlineQuery<CompositeArchQuery, Value, Auxiliary>(in query, ref kernel);
+            fixture.VerifyDelta(before, 1, expected, true);
+            fixture.VerifyUniform(expected * 2, 2);
+            before = fixture.Sum();
+            fixture.World.Query<Value, Auxiliary>(in query, kernel.Update);
+            fixture.VerifyDelta(before, 1, expected, true);
+            fixture.VerifyUniform(expected * 3, 3);
+        }
+        fixture.VerifyNoNewConstruction();
+        benchmark.Write(new { kind = "equivalent-work-validation", options, service, effects,
+            expectedDelta = expected, entities = 21, paths = new[] { "behavior", "arch-inline", "arch-query" } });
+    }
+}
 
 void Hot() {
     foreach (var size in new[] { 1, 8, 128, 1024 }) {
@@ -116,7 +235,8 @@ void Hot() {
 
 void Traversal(int archetypes, int entities, bool composite, int bindings) {
     using var fixture = new Fixture(archetypes, entities, composite: composite, bindings: bindings);
-    string label = $"A={archetypes}/E={archetypes * entities}/B={bindings}/composite={composite}";
+    string archLabel = $"A={archetypes}/E={archetypes * entities}/B={bindings}";
+    string label = $"{archLabel}/composite={composite}";
     var count = archetypes * entities;
     var delta = composite ? 7 : 1;
     var before = fixture.Sum();
@@ -132,14 +252,7 @@ void Traversal(int archetypes, int entities, bool composite, int bindings) {
     operations = benchmark.Measure($"foreach/captured-reused/{label}", () => fixture.Runtime.ForEach(captured), 64, 32);
     if (visits != (long)operations * count) throw new Exception("Captured callback count mismatch");
     fixture.VerifyDelta(before, operations, delta, composite);
-    before = fixture.Sum();
-    var query = new QueryDescription().WithAll<Value, Auxiliary>();
-    // Exactly the same Value and Auxiliary writes as the matching behavior workload.
-    operations = benchmark.Measure($"arch/direct/{label}", () => fixture.World.Query(in query, (ref Value value, ref Auxiliary auxiliary) => {
-        value.X += delta;
-        if (composite) auxiliary.X++;
-    }), 64, 32);
-    fixture.VerifyDelta(before, operations, delta, composite);
+    MeasureArch(fixture, composite, archLabel, 64, 32);
     fixture.VerifyNoNewConstruction();
 }
 
@@ -278,6 +391,10 @@ static string SourceHash(string directory) {
 }
 static string Command(string command, params string[] arguments) {
     var info = new ProcessStartInfo(command) { RedirectStandardOutput = true, RedirectStandardError = true };
+    // Metadata subprocesses must not inherit the target's diagnostic startup suspension or JIT output file.
+    foreach (var name in new[] { "DOTNET_DiagnosticPorts", "DOTNET_DefaultDiagnosticPortSuspend",
+        "DOTNET_JitDisasm", "DOTNET_JitStdOutFile", "DOTNET_PerfMapEnabled" }) info.Environment.Remove(name);
+    info.Environment["DOTNET_EnableDiagnostics"] = "0";
     foreach (var argument in arguments) info.ArgumentList.Add(argument);
     using var process = Process.Start(info)!;
     var result = process.StandardOutput.ReadToEnd().Trim(); process.WaitForExit();
@@ -288,12 +405,13 @@ sealed class Benchmark(StreamWriter output, string filter) {
     public const int Samples = 5;
     public static int MinimumWarmupMilliseconds => Environment.GetEnvironmentVariable("DOTNET_TieredCompilation") == "0" ? 0 : 250;
     public void Write(object value) => output.WriteLine(JsonSerializer.Serialize(value));
-    public int Measure(string name, Action operation, int iterations = 50000, int warmup = 2048) {
+    public int Measure(string name, Action operation, int iterations = 50000, int warmup = 2048, int minimumWarmupMilliseconds = -1) {
         if (!name.Contains(filter, StringComparison.OrdinalIgnoreCase)) return 0;
+        var requiredWarmupMilliseconds = minimumWarmupMilliseconds < 0 ? MinimumWarmupMilliseconds : minimumWarmupMilliseconds;
         var warmupStart = Stopwatch.GetTimestamp();
         for (var i = 0; i < warmup; i++) operation();
         var completedWarmup = warmup;
-        while (Stopwatch.GetElapsedTime(warmupStart).TotalMilliseconds < MinimumWarmupMilliseconds) {
+        while (Stopwatch.GetElapsedTime(warmupStart).TotalMilliseconds < requiredWarmupMilliseconds) {
             for (var i = 0; i < 256; i++) operation();
             completedWarmup += 256;
         }
@@ -307,7 +425,7 @@ sealed class Benchmark(StreamWriter output, string filter) {
             allocations[sample] = (double)(GC.GetAllocatedBytesForCurrentThread() - allocated) / iterations;
         }
         var sorted = samples.Order().ToArray();
-        Write(new { kind = "timing", name, iterations, warmup = completedWarmup, medianNs = sorted[Samples / 2], minNs = sorted[0], maxNs = sorted[^1], bytesPerOperation = allocations.Average(), samplesNs = samples, samplesBytes = allocations });
+        Write(new { kind = "timing", name, iterations, warmup = completedWarmup, minimumWarmupIterations = warmup, minimumWarmupMilliseconds = requiredWarmupMilliseconds, medianNs = sorted[Samples / 2], minNs = sorted[0], maxNs = sorted[^1], bytesPerOperation = allocations.Average(), samplesNs = samples, samplesBytes = allocations });
         Console.WriteLine($"{name}: {sorted[Samples / 2]:F1} ns; {allocations.Average():F1} B/op");
         return completedWarmup + Samples * iterations;
     }
@@ -321,6 +439,8 @@ sealed class Fixture : IDisposable {
     public BehaviorRuntime Runtime { get; }
     public Entity Entity { get; }
     public Counters Counters { get; } = new();
+    public int FactoryCalls { get; private set; }
+    public int ExpectedDelta { get; }
     private static readonly ComponentType[] Tags = [Component<Tag0>.ComponentType, Component<Tag1>.ComponentType, Component<Tag2>.ComponentType, Component<Tag3>.ComponentType, Component<Tag4>.ComponentType, Component<Tag5>.ComponentType, Component<Tag6>.ComponentType, Component<Tag7>.ComponentType, Component<Tag8>.ComponentType];
     private static readonly BehaviorDescriptor[] Bindings = [
         Binding1Behavior.Descriptor,
@@ -339,18 +459,23 @@ sealed class Fixture : IDisposable {
         Binding14Behavior.Descriptor,
         Binding15Behavior.Descriptor
     ];
-    public Fixture(int archetypes, int entities, int pool = 1, bool composite = false, int bindings = 1) {
+    public Fixture(int archetypes, int entities, int pool = 1, bool composite = false, int bindings = 1, bool trackFactoryCalls = false, int optionDelta = 1, int serviceDelta = 1, int effectCount = 2) {
         _entities = archetypes * entities;
+        ExpectedDelta = composite ? optionDelta + serviceDelta + 1 + 2 * effectCount : 1;
         for (var i = 0; i < archetypes; i++) {
             var components = new[] { Component<Value>.ComponentType, Component<Auxiliary>.ComponentType }
                 .Concat(Tags.Where((_, bit) => (i & (1 << bit)) != 0)).ToArray();
             for (var j = 0; j < entities; j++) Entity = World.Create(components);
         }
         BehaviorDescriptor[] descriptors = composite
-            ? [CompositeBehavior.Descriptor, LeafBehavior.Descriptor, FirstEffectBehavior.Descriptor, SecondEffectBehavior.Descriptor]
+            ? [CompositeBehavior.Descriptor, LeafBehavior.Descriptor,
+                .. new[] { FirstEffectBehavior.Descriptor, SecondEffectBehavior.Descriptor }.Take(effectCount)]
             : [Tracked(Counters), .. Bindings.Take(bindings - 1)];
+        if (trackFactoryCalls) descriptors = descriptors.Select(descriptor => descriptor with {
+            Factory = binding => { FactoryCalls++; return descriptor.Factory(binding); }
+        }).ToArray();
         Runtime = new BehaviorRuntime(World, descriptors: descriptors, initialPoolSize: 0,
-            resources: new Dictionary<Type, object> { [typeof(Options)] = new Options() }, services: new Provider(Counters));
+            resources: new Dictionary<Type, object> { [typeof(Options)] = new Options { Delta = optionDelta } }, services: new Provider(Counters, serviceDelta));
         foreach (var archetype in World.Archetypes.AsSpan()) Runtime.Prepare(archetype, pool);
         _created = Counters.Created; _providerCalls = Counters.ProviderCalls;
     }
@@ -371,6 +496,13 @@ sealed class Fixture : IDisposable {
         var after = Sum();
         if (after.Value - before.Value != (long)operations * _entities * delta ||
             after.Auxiliary - before.Auxiliary != (composite ? (long)operations * _entities : 0)) throw new Exception("Business writes differ from baseline");
+    }
+    public void VerifyUniform(int expectedValue, int expectedAuxiliary) {
+        var query = new QueryDescription().WithAll<Value, Auxiliary>();
+        World.Query(in query, (ref Value value, ref Auxiliary auxiliary) => {
+            if (value.X != expectedValue || auxiliary.X != expectedAuxiliary)
+                throw new Exception("Equivalent workload produced a different per-entity result.");
+        });
     }
     public void VerifyNoNewConstruction() {
         if (Counters.Created != _created || Counters.ProviderCalls != _providerCalls) throw new Exception("Hot path invoked factory/provider");

@@ -80,89 +80,34 @@ public class BehaviorResolutionRegressionTests {
 
 }
 
-public class BehaviorLeaseSafetyTests {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Disposing_a_copy_cannot_return_a_graph_twice(bool disposeAfterNextRent) {
+public class BehaviorLeaseLifetimeTests {
+    [Fact]
+    public void Returning_a_borrow_allows_reuse_without_aliasing_simultaneous_borrows() {
         using var world = World.Create();
-        var runtime = new BehaviorRuntime(world,
-            descriptors: [ComponentValueBehavior.Descriptor],
-            initialPoolSize: 1);
-        var firstEntity = world.Create(new ComponentA { V = 11 });
-        var secondEntity = world.Create(new ComponentA { V = 22 });
-        var original = runtime.Borrow(firstEntity);
-        var copy = original;
-        original.Dispose();
-        if (!disposeAfterNextRent) copy.Dispose();
-
-        using var active = runtime.Borrow(firstEntity);
-        if (disposeAfterNextRent) copy.Dispose();
-        using var concurrent = runtime.Borrow(secondEntity);
-
-        active.GetBehavior<IComponentValue>().V.Should().Be(11);
-        concurrent.GetBehavior<IComponentValue>().V.Should().Be(22);
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Returned_copies_cannot_access_or_move_a_graph(bool rentAgain) {
-        using var world = World.Create();
-        var runtime = new BehaviorRuntime(world,
-            descriptors: [ComponentValueBehavior.Descriptor],
-            initialPoolSize: 1);
-        var firstEntity = world.Create(new ComponentA { V = 11 });
-        var secondEntity = world.Create(new ComponentA { V = 22 });
-        var original = runtime.Borrow(firstEntity);
-        var copy = original;
-        original.Dispose();
-
-        if (rentAgain) {
-            using var active = runtime.Borrow(firstEntity);
-            AssertInactive(copy, secondEntity);
+        using var runtime = new BehaviorRuntime(world,
+            descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
+        var first = world.Create(new ComponentA { V = 11 });
+        var second = world.Create(new ComponentA { V = 22 });
+        IComponentValue returned;
+        using (var lease = runtime.Borrow(first)) {
+            returned = lease.GetBehavior<IComponentValue>();
+        }
+        runtime.ActiveLeaseCount.Should().Be(0);
+        using (var active = runtime.Borrow(first)) {
+            active.GetBehavior<IComponentValue>().Should().BeSameAs(returned);
+            using var concurrent = runtime.Borrow(second);
+            runtime.ActiveLeaseCount.Should().Be(2);
             active.GetBehavior<IComponentValue>().V.Should().Be(11);
+            concurrent.GetBehavior<IComponentValue>().V.Should().Be(22);
         }
-        else {
-            AssertInactive(copy, secondEntity);
-        }
+        runtime.ActiveLeaseCount.Should().Be(0);
     }
 
     [Fact]
-    public void Default_lease_can_be_disposed_and_rejects_access() {
-        using var world = World.Create();
-        var entity = world.Create(new ComponentA { V = 1 });
+    public void Default_lease_disposal_is_harmless() {
         BehaviorLease lease = default;
-
         lease.Dispose();
-        lease.Dispose();
-
-        AssertInactive(lease, entity);
     }
-
-    private static void AssertInactive(BehaviorLease lease, Entity entity) {
-        var contractId = BehaviorContract<IComponentValue>.Id;
-        for (var operation = 0; operation < 8; operation++) {
-            Exception? error = null;
-            try {
-                switch (operation) {
-                    case 0: lease.HasUniqueBehavior(contractId); break;
-                    case 1: lease.GetBehavior(contractId); break;
-                    case 2: lease.GetBehavior<IComponentValue>(); break;
-                    case 3: lease.GetBehaviors(contractId); break;
-                    case 4: lease.GetBehaviors<IComponentValue>(); break;
-                    case 5: lease.BindChunk(0); break;
-                    case 6: lease.MoveToIndex(0); break;
-                    case 7: lease.MoveTo(entity); break;
-                }
-            }
-            catch (Exception caught) {
-                error = caught;
-            }
-            error.Should().BeOfType<ObjectDisposedException>($"operation {operation} requires an active lease");
-        }
-    }
-
 }
 
 

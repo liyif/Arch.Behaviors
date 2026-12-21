@@ -1,0 +1,22 @@
+{
+  "cwd": "/tmp/arch-priority-20261023/baseline",
+  "command": [
+    "taskset",
+    "-c",
+    "4",
+    "dotnet",
+    "benchmarks/Arch.Behaviors.Benchmarks/bin/Release/net10.0/Arch.Behaviors.Benchmarks.dll",
+    "--suite",
+    "profile",
+    "--duration-ms",
+    "4000",
+    "--warmup-ms",
+    "4000",
+    "--runtime-ref",
+    "baseline",
+    "--output",
+    "/tmp/arch-priority-20261023/abba/4-baseline-composite.jsonl",
+    "--scenario",
+    "behavior-composite"
+  ]
+}

@@ -1,0 +1,27 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 4K of event 'cycles:u'
+# Event count (approx.): 21217385069
+#
+# Overhead  Symbol                                                                                                                                                                                                                 IPC   [IPC Coverage]
+# ........  .....................................................................................................................................................................................................................  ....................
+#
+    41.65%  [.] instance bool [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::TryBorrow(class [Arch]Arch.Core.Archetype,valuetype Arch.Behaviors.BehaviorLease&,valuetype Arch.Behaviors.BehaviorBorrowFailure&)[OptimizedTier1]  -      -            
+    21.41%  [.] instance class Arch.Behaviors.BehaviorIterationReport [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::ForEach(class [System.Runtime]System.Action`1<!!0>)[OptimizedTier1]                                         -      -            
+    14.58%  [.] instance void [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::ValidateArchetype(class [Arch]Arch.Core.Archetype)[OptimizedTier1]                                                                                  -      -            
+    12.33%  [.] instance class Arch.Behaviors.BehaviorResolutionPlan [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::GetResolutionPlan(class [Arch]Arch.Core.Archetype)[OptimizedTier1]                                           -      -            
+     3.67%  [.] instance class Arch.Behaviors.ArchetypeBehaviorPool [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::GetPool(class [Arch]Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)[OptimizedTier1]          -      -            
+     2.62%  [.] object [System.Private.CoreLib] System.Runtime.CompilerServices.CastHelpers::ChkCastAny(void*,object)[OptimizedTier1]                                                                                              -      -            
+     1.10%  [.] stub InitThreadManagerPerfMapData<JIT_CopiedWriteBarriers>                                                                                                                                                         -      -            
+     0.70%  [.] void [System.Private.CoreLib] System.Runtime.CompilerServices.CastHelpers::StelemRef(object[],native int,object)[OptimizedTier1]                                                                                   -      -            
+     0.47%  [.] uint8& [System.Private.CoreLib] System.Runtime.CompilerServices.StaticsHelpers::GetNonGCStaticBase(valuetype System.Runtime.CompilerServices.MethodTable*)[OptimizedTier1]                                         -      -            
+     0.30%  [.] 0x00000000001987a6                                                                                                                                                                                                 -      -            
+     0.27%  [.] 0x000000000019a016                                                                                                                                                                                                 -      -            
+
+
+#
+# (Tip: Treat branches as callchains: perf record -b ... ; perf report --branch-history)
+#

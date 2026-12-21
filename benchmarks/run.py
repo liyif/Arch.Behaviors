@@ -36,7 +36,7 @@ def run(root, arguments, runtime_ref):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", help="Runtime/generator Git ref; current harness is copied into a temporary source snapshot")
-    parser.add_argument("--suite", choices=["all", "hot", "cold", "memory"], default="all")
+    parser.add_argument("--suite", choices=["all", "hot", "cold", "memory", "warm"], default="all")
     parser.add_argument("--filter", default="")
     parser.add_argument("--tiering", choices=["off", "default"], default="default")
     parser.add_argument("--output", type=Path, required=True)

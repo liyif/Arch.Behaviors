@@ -9,7 +9,7 @@ python3 benchmarks/run.py --tiering default --output benchmarks/results/optimize
 python3 benchmarks/compare.py benchmarks/results/baseline-tier0.jsonl benchmarks/results/optimized-tier0.jsonl
 ```
 
-`--ref` extracts tracked runtime/generator sources to a temporary directory and copies the **current harness source** into that snapshot. It does not change the checkout. Both paths build Release, then execute the compiled harness. Run baseline/candidate sequentially while other CPU-intensive work is idle. `--suite hot|cold|memory|all` limits a family; `--filter text` selects timing scenario names. Filtered-out fixtures are still set up for validation, so process duration is not a benchmark result.
+`--ref` extracts tracked runtime/generator sources to a temporary directory and copies the **current harness source** into that snapshot. It does not change the checkout. Both paths build Release, then execute the compiled harness. Run baseline/candidate sequentially while other CPU-intensive work is idle. `--suite hot|cold|memory|warm|all` limits a family; `--filter text` selects timing scenario names. Filtered-out fixtures are still set up for validation, so process duration is not a benchmark result.
 
 JSONL contains environment, source SHA-256 fingerprints (runtime, generator, harness), all five timing/allocation samples, medians and range, and memory observations. Default-tiering results are separate; each scenario warms for at least 250 ms as well as its minimum operation count to allow background JIT promotion. Actual warmup counts are recorded per row. This reduces startup bias but does not prove every method has reached its final JIT tier. The comparer refuses different harness/generator hashes, environment or sampling settings. Nanosecond timings are machine-specific and are never unit-test assertions.
 
@@ -18,7 +18,7 @@ JSONL contains environment, source SHA-256 fingerprints (runtime, generator, har
 - Healthy borrowing: 1/8/128/1024 idle graphs. Ordinary and capability borrowing: 1/32/128/512 archetypes.
 - Mixed health: one Ready graph among degraded entries, capability held by another lease (Busy), and all graphs unavailable. Returning the sole Ready graph puts it at the queue tail after the first successful borrow; these are **steady tail** measurements. First-call head/middle/tail selection and preservation of remaining queue order are separate public-interface regressions in `BehaviorOptimizationTests`.
 - Traversal: one entity per archetype, fixed 4096 total entities with changing archetype count, fixed archetype count with 1/4096/32768 entities, and 1/4/16 component-binding behaviors. The same scene uses both static and reused capturing delegates; creation of a delegate at each user call is deliberately excluded.
-- Composite traversal: two template layers, two component fields, service/resource injection, One, Optional, Many and RequireAll. Its direct Arch control performs exactly the same Value/Auxiliary writes; the harness asserts write totals after each timed batch.
+- Composite traversal: two template layers, two component fields, service/resource injection, One, Optional, Many and RequireAll. The primary Arch control uses public `World.InlineQuery` with a struct callback and reads the same component/dependency objects for every entity. It uses known concrete types and array lengths where appropriate; no hand-written archetype/chunk loops or manually precomputed composite delta. Reused delegate `World.Query` is also reported. Varied services/resources/effect counts validate per-entity equivalence before timing.
 - Cold operations include World/Runtime setup and disposal: Explain, first pool/preparation/collection access, async-only preparation/cleanup, successful/unsuccessful repair and rejected-candidate cleanup. These measure end-to-end costs, not just the named method in isolation. Warm query work must not increase factory/provider counters.
 - Memory uses a warmed single-behavior scene, Prepare(0) before the baseline, controlled full GC, graph creation/disposal counts, and a nested-borrow expansion peak. Retained heap differences are process-wide estimates; small or negative post-close deltas reflect GC/lifetime noise and do not prove exact bytes freed. Object cleanup counts are verified exactly.
 
@@ -46,3 +46,50 @@ This packs both packages, checks their analyzer/lib layouts and SHA-256 hashes, 
 The script requires all dependency packages already in the normal cache; it does not silently substitute a published Arch.Behaviors package. Missing dependencies fail restore. It only builds local artifacts and does not publish packages.
 
 Current implementation conclusions and limitations are recorded in [optimization implementation](../docs/optimization-implementation.zh-CN.md). Raw results in `results/` identify the exact source fingerprints used; older S1/S2 files are intermediate diagnostics, not the final matching-harness comparison.
+
+## Fully prefilled graph buffers
+
+```sh
+python3 benchmarks/run.py --suite warm --tiering default --output benchmarks/results/warm-loop-candidate.jsonl
+python3 benchmarks/run.py --ref d5b4103 --suite warm --tiering default --output benchmarks/results/warm-loop-baseline.jsonl
+python3 benchmarks/compare.py benchmarks/results/warm-loop-baseline.jsonl benchmarks/results/warm-loop-candidate.jsonl
+```
+
+This explicit steady loop uses 32 archetypes and 4096 entities, with 1/8/128 prefilled idle graphs per pool, both simple and composite business code. Prefill, World/Runtime creation and validation stay outside timing. Each scenario warms for at least 2000 ms and measures five samples of 4096 traversals. Reused callbacks perform no per-entity visit counter. JSONL includes a `warm-loop-validation` row proving no pool expansion, unchanged graph/idle counts, no factory/provider calls, no skipped entities and zero outstanding leases. Equivalent public InlineQuery and reused-delegate Query controls are measured at pool size 8. Dependency references are obtained before timing under a live lease, and both controls execute without runtime/graph calls inside the measured loop. `all` includes this suite.
+
+Timing rows now record minimum warmup iterations and milliseconds. The comparer checks those policies, rather than requiring the same number of actual timed-warmup iterations on runtimes with different throughput. Older archived rows retain their original fields and source hashes. Results and interpretation: [fully prefilled loop](../docs/warm-loop-benchmark.zh-CN.md).
+
+## Equivalent business controls (correction)
+
+Earlier `arch/direct`/`warm-direct` rows precomputed the composite increment as seven and only compared final component writes. They are archived lower-bound observations, not a fair complete-business baseline. Use `arch/inline-equivalent` as the optimized public-API baseline and `arch/query-equivalent` as the delegate alternative. Both access the actual injected dependency objects while a setup lease remains alive; provider-reference arrays are prepared once from the injected collections, and lengths are still read in the entity callback; composite work reads Options, Service, LeafBehavior.Step, optional dependency and the two prepared effect-array lengths for every entity. Setup resolves object identities once, just as a hand-written Arch system can retain dependencies. No dependency lookup, factory, graph operation or delegate allocation occurs per entity in the controls. Simple controls request only Value.
+
+`equivalent-work-validation` rows vary option/service values and effect counts 0/1/2. Behavior, inline query and delegate query must produce the expected value in every entity, not just matching aggregate sums. JIT optimizations remain enabled. Current results and limitations: [equivalent Arch comparison](../docs/equivalent-arch-benchmark.zh-CN.md).
+
+## CPU, JIT and allocation profiling
+
+The [profiling report](../docs/performance-profile.zh-CN.md) contains validated timing, native CPU samples, hardware counters, EventPipe allocation stacks, JIT code and a Many-array ablation. Small artifacts and checksums are in [results/profiling-20261023](results/profiling-20261023/manifest.json); large traces remain under the temporary paths listed there.
+
+Build the benchmark in Release, then collect one process at a time:
+
+```sh
+python3 benchmarks/profile.py --case composite --mode timing --output /tmp/behavior-timing
+python3 benchmarks/profile.py --case composite-after-simple --mode stat --output /tmp/behavior-stat
+python3 benchmarks/profile.py --case sparse --mode record --output /tmp/behavior-cpu
+python3 benchmarks/profile.py --case composite --mode trace --output /tmp/behavior-trace
+python3 benchmarks/profile.py --case composite --mode jit --output /tmp/behavior-jit
+python3 benchmarks/ablate-many.py --output /tmp/behavior-arrays
+```
+
+Output directories must be new/empty. `profile.py` defaults to CPU 4, four seconds of warmup and six seconds of measurement; use `--cpu` on other machines. Trace mode needs dotnet-trace (default path `/tmp/arch-behaviors-profiling-tools/dotnet-trace`, overridable with `--trace-tool`); stat/record need Linux perf user-event permission. Build `Arch.Behaviors.TraceAnalysis` to parse measurement-bounded traces and `Arch.Behaviors.ProfilingHost` for validation-history, post-measurement type inspection and `--probe-skips`. Neither tool is part of the product runtime. Full commands and known sampling/PGO limitations are in the report.
+
+Keep isolated and mixed-call-history results separate. Current simple Tier1 code can inline the callback and business method; composite code can take interface fallbacks depending on its history. A fixed warmup time alone does not prove every sample has converged. Use the fastest valid optimized public Arch query control, retain raw samples, and never replace dependency accesses with a precomputed constant.
+
+For source-level optimization comparisons, `compare-priority.py` builds two independent roots, validates the equivalent workloads, then executes each case in a fresh process in baseline/candidate/candidate/baseline order:
+
+```sh
+python3 benchmarks/compare-priority.py --baseline /tmp/baseline-source --output /tmp/priority-abba
+```
+
+The baseline must contain the previous runtime plus the identical current benchmark/generator sources. The script verifies source fingerprints, records commands and all per-run results, and compares simple/composite/mixed-history/sparse/binding workloads, public Arch controls and cold construction. `--cases`, `--cpu`, `--warmup-ms` and `--duration-ms` select the protocol. It never changes either source root, apart from normal build output; do not edit runtime/harness sources during a run.
+
+The implemented Many-view/ForEach changes and their matched ABBA/warm results are recorded in [priority optimizations](../docs/priority-optimizations.zh-CN.md).

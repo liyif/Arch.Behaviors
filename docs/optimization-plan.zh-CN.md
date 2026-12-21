@@ -15,7 +15,7 @@
 - 同池不同 Graph 可以有不同健康；有空闲降级 Graph 时不因能力查询隐式调用工厂或 provider。
 - Missing、Ambiguous、Unavailable、Busy、AsyncPreparationRequired 的区分，以及同步池空时现有扩容规则。
 - 普通借用的队列顺序；能力借用仍选择队列中首个 Ready Graph，未选 Graph 的相对顺序不变。
-- Lease 副本/代次安全、嵌套业务借用、错误时归还；公开报告不可变且可在后续调用后继续读取。
+- 嵌套业务借用、错误时归还；Lease 副本遵守单次归还约定，不再校验代次；公开报告不可变且可在后续调用后继续读取。
 - 错误 World、已移除或清空后重建的旧 archetype 仍被拒绝。缓存命中不豁免有效性检查。
 - 工厂/provider/观察者的调用时机和重入限制；清理至多一次，调用方资源所有权不变。
 

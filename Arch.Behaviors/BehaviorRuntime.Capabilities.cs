@@ -24,8 +24,12 @@ public partial class BehaviorRuntime {
     }
     public bool TryBorrow<TContract>(Archetype archetype, out BehaviorLease lease, out BehaviorBorrowFailure reason) where TContract : IBehavior {
         var plan = GetResolutionPlan(archetype);
+        return TryBorrow(archetype, plan, BehaviorContract<TContract>.Id, out lease, out reason);
+    }
+
+    private bool TryBorrow(Archetype archetype, BehaviorResolutionPlan plan, int id,
+        out BehaviorLease lease, out BehaviorBorrowFailure reason) {
         lease = default;
-        var id = BehaviorContract<TContract>.Id;
         if ((uint)id >= (uint)plan.Sparse.Length || plan.Sparse[id] < 0) { reason = BehaviorBorrowFailure.Missing; return false; }
         if (!plan.SparseUnique[id]) { reason = BehaviorBorrowFailure.Ambiguous; return false; }
         var pool = GetPool(archetype, plan);

@@ -23,6 +23,19 @@ public class BehaviorCollectionTests {
         view.Should().ContainSingle().Which.Should().BeSameAs(behavior);
         Action mutate = () => ((IList<IManyView>)view).Clear();
         mutate.Should().Throw<NotSupportedException>();
+        ((ICollection<IManyView>)view).IsReadOnly.Should().BeTrue();
+        Action replace = () => ((IList<IManyView>)view)[0] = null!;
+        replace.Should().Throw<NotSupportedException>();
+        Action replaceUntyped = () => ((System.Collections.IList)view)[0] = null;
+        replaceUntyped.Should().Throw<NotSupportedException>();
+        IReadOnlyList<IBehavior> covariant = view;
+        covariant.Count.Should().Be(1);
+        covariant[0].Should().BeSameAs(behavior);
+        var untyped = lease.GetBehaviors(BehaviorContract<IManyView>.Id);
+        untyped.Count.Should().Be(1);
+        untyped[0].Should().BeSameAs(behavior);
+        Action mutateUntyped = () => ((IList<IBehavior>)untyped).Clear();
+        mutateUntyped.Should().Throw<NotSupportedException>();
         behavior.Array1.Should().NotBeSameAs(behavior.Array2);
         behavior.Array1[0] = null!;
         behavior.Array2[0].Should().BeSameAs(behavior);
@@ -45,25 +58,26 @@ public class BehaviorCollectionTests {
     }
 
     [Fact]
-    public void Entity_and_component_reads_require_binding_and_return_clears_it() {
+    public void Binding_tracks_borrow_return_and_rebinds_component_and_entity_access() {
         using var world = World.Create();
-        var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
+        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
         var entity = world.Create(new ComponentA { V = 7 });
         var archetype = world.GetEntityData(entity).Archetype;
         var lease = runtime.Borrow(archetype);
         var behavior = lease.GetBehavior<IComponentValue>();
-        Action entityRead = () => { var value = behavior.Binding.Entity; };
-        Action componentRead = () => { var value = behavior.V; };
-        entityRead.Should().Throw<InvalidOperationException>();
-        componentRead.Should().Throw<InvalidOperationException>();
-        lease.MoveTo(entity);
+        behavior.Binding.IsBound.Should().BeFalse();
+        lease.MoveToIndex(1);
+        lease.BindChunk(0);
+        behavior.Binding.EntityIndex.Should().Be(0);
+        behavior.Binding.IsBound.Should().BeTrue();
+        behavior.Binding.Entity.Should().Be(entity);
         behavior.V.Should().Be(7);
         lease.Dispose();
-        componentRead.Should().Throw<InvalidOperationException>();
+        behavior.Binding.IsBound.Should().BeFalse();
         using var fresh = runtime.Borrow(archetype);
-        componentRead.Should().Throw<InvalidOperationException>();
         fresh.MoveTo(entity);
         fresh.GetBehavior<IComponentValue>().V.Should().Be(7);
+        fresh.GetBehavior<IComponentValue>().Binding.Entity.Should().Be(entity);
     }
 }
 

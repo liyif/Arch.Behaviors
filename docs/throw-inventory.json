@@ -1,0 +1,2755 @@
+{
+  "schema": 1,
+  "revision": "d5b4103",
+  "explicitThrows": [
+    {
+      "Path": "Arch.Behaviors.Sample/DegradationDemo.cs",
+      "Snippet": null,
+      "Line": 13,
+      "Column": 61,
+      "Type": "DegradationDemo",
+      "Member": "RunAsync",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"Effect backend is temporarily offline\")",
+      "Id": "T001",
+      "Guards": [
+        "!(backendAvailable)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/DamageBehaviors.cs",
+      "Snippet": null,
+      "Line": 29,
+      "Column": 25,
+      "Type": "DamageDispatcherBehavior",
+      "Member": "Hit",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentOutOfRangeException(nameof(amount));",
+      "Id": "T002",
+      "Guards": [
+        "amount < 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/SampleOutput.cs",
+      "Snippet": null,
+      "Line": 8,
+      "Column": 25,
+      "Type": "SampleOutput",
+      "Member": "Verify",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException($\"Sample expectation failed: {description}\");",
+      "Id": "T003",
+      "Guards": [
+        "!condition"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorDiagnostics.cs",
+      "Snippet": null,
+      "Line": 94,
+      "Column": 14,
+      "Type": "BehaviorDiagnostics",
+      "Member": "ById",
+      "Kind": "throw-expression",
+      "Code": "throw new ArgumentOutOfRangeException(nameof(id), id, null)",
+      "Id": "T004",
+      "Guards": [
+        "switch arm _"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 17,
+      "Column": 69,
+      "Type": "BehaviorDegradationTests",
+      "Member": "A_failed_many_element_preserves_its_consumer_and_independent_abilities",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"broken effect\")",
+      "Id": "T005",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 32,
+      "Column": 52,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Preparation_observes_each_graph_and_zero_does_not_claim_service_readiness",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"transient\")",
+      "Id": "T006",
+      "Guards": [
+        "++attempts == 1"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 57,
+      "Column": 61,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Explicit_repair_restores_a_failed_capability_without_query_time_retries",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"temporarily broken\")",
+      "Id": "T007",
+      "Guards": [
+        "broken"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 80,
+      "Column": 84,
+      "Type": "BehaviorDegradationTests",
+      "Member": "A_failed_winner_is_not_replaced_by_a_healthy_lower_priority_provider",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"winner failed\")",
+      "Id": "T008",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 100,
+      "Column": 78,
+      "Type": "BehaviorDegradationTests",
+      "Member": "A_static_ambiguity_cycle_keeps_healthy_peers_without_reselecting_or_constructing_blocked_nodes",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"must not execute\");",
+      "Id": "T009",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 101,
+      "Column": 78,
+      "Type": "BehaviorDegradationTests",
+      "Member": "A_static_ambiguity_cycle_keeps_healthy_peers_without_reselecting_or_constructing_blocked_nodes",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"must not execute\");",
+      "Id": "T010",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 120,
+      "Column": 67,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Strong_cycles_fail_together_while_unrelated_objects_survive",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"cycle failure\")",
+      "Id": "T011",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 138,
+      "Column": 52,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Mixed_cycles_propagate_failure_only_across_the_strong_edge",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"A failed\")",
+      "Id": "T012",
+      "Guards": [
+        "failConsumer"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 139,
+      "Column": 56,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Mixed_cycles_propagate_failure_only_across_the_strong_edge",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"B failed\")",
+      "Id": "T013",
+      "Guards": [
+        "!(failConsumer)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 155,
+      "Column": 107,
+      "Type": "BehaviorDegradationTests",
+      "Member": "RequireAll_is_strong_for_planned_providers_but_an_empty_set_is_complete",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"B failed\")",
+      "Id": "T014",
+      "Guards": [
+        "includeBrokenProvider"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 174,
+      "Column": 49,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Repair_keeps_old_instances_when_the_candidate_loses_an_existing_capability",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"regression\")",
+      "Id": "T015",
+      "Guards": [
+        "improving"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 175,
+      "Column": 64,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Repair_keeps_old_instances_when_the_candidate_loses_an_existing_capability",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"initial failure\")",
+      "Id": "T016",
+      "Guards": [
+        "!(improving)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 197,
+      "Column": 62,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Repair_does_not_trade_a_resolved_optional_service_for_a_new_behavior",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"initial failure\")",
+      "Id": "T017",
+      "Guards": [
+        "!(improve)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 215,
+      "Column": 19,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Foreach_skips_only_unavailable_archetypes_and_returns_a_report",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"one archetype broken\")",
+      "Id": "T018",
+      "Guards": [
+        "binding.Archetype.Signature.Components.ToArray().Any(x => x.Type == typeof(ComponentB))"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 230,
+      "Column": 68,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Business_exceptions_return_the_lease_without_disabling_the_behavior",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"business failure\")",
+      "Id": "T019",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 243,
+      "Column": 43,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Notification_failures_are_observable_without_invalidating_a_published_graph",
+      "Kind": "throw-expression",
+      "Code": "throw failure",
+      "Id": "T020",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 258,
+      "Column": 29,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Repair_cancellation_before_commit_keeps_the_original_instances",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"initial failure\");",
+      "Id": "T021",
+      "Guards": [
+        "!restoring"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 299,
+      "Column": 62,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Repair_returns_committed_state_even_when_old_graph_cleanup_fails",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"initial failure\")",
+      "Id": "T022",
+      "Guards": [
+        "!(restore)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 343,
+      "Column": 61,
+      "Type": "BehaviorDegradationTests",
+      "Member": "Busy_ready_instances_are_distinguished_from_failed_idle_instances",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"expansion failed\")",
+      "Id": "T023",
+      "Guards": [
+        "!(++attempts == 1)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "Line": 426,
+      "Column": 27,
+      "Type": "ProtocolProbeBehavior",
+      "Member": "ConnectBehaviors",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"connection protocol failure\");",
+      "Id": "T024",
+      "Guards": [
+        "attempt == 3"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorLifetimeTests.cs",
+      "Snippet": null,
+      "Line": 37,
+      "Column": 80,
+      "Type": "BehaviorLifetimeTests",
+      "Member": "A_local_prewarm_failure_does_not_rollback_prior_graphs_or_retry_implicitly",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"second graph failed\")",
+      "Id": "T025",
+      "Guards": [
+        "++attempt == 2"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorLifetimeTests.cs",
+      "Snippet": null,
+      "Line": 262,
+      "Column": 28,
+      "Type": "BehaviorLifetimeTests",
+      "Member": "Canceled_prepare_on_existing_pool_preserves_previously_available_graphs",
+      "Kind": "throw-expression",
+      "Code": "throw new OperationCanceledException(\"batch canceled\")",
+      "Id": "T026",
+      "Guards": [
+        "++calls == 3"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorLifetimeTests.cs",
+      "Snippet": null,
+      "Line": 360,
+      "Column": 82,
+      "Type": "LifetimeSecondBehavior",
+      "Member": "Dispose",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"cleanup failed\");",
+      "Id": "T027",
+      "Guards": [
+        "Trace.ThrowCleanup"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorLifetimeTests.cs",
+      "Snippet": null,
+      "Line": 382,
+      "Column": 61,
+      "Type": "FailingSecondGateProvider",
+      "Member": "GetService",
+      "Kind": "throw-expression",
+      "Code": "throw new OperationCanceledException(\"service factory canceled\")",
+      "Id": "T028",
+      "Guards": [
+        "++_calls == 2"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorOptimizationTests.cs",
+      "Snippet": null,
+      "Line": 23,
+      "Column": 19,
+      "Type": "BehaviorOptimizationTests",
+      "Member": "Capability_borrow_selects_first_ready_and_preserves_remaining_queue_order",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"Unavailable prefix\")",
+      "Id": "T029",
+      "Guards": [
+        "created++ < firstReady"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorOptimizationTests.cs",
+      "Snippet": null,
+      "Line": 141,
+      "Column": 74,
+      "Type": "BehaviorOptimizationTests",
+      "Member": "Throwing_iteration_returns_leases_and_allows_reusing_snapshots",
+      "Kind": "throw-expression",
+      "Code": "throw expected",
+      "Id": "T030",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorPlanTests.cs",
+      "Snippet": null,
+      "Line": 19,
+      "Column": 13,
+      "Type": "BehaviorPlanTests",
+      "Member": "Explain_does_not_create_graphs_or_resolve_external_services",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"must not be constructed by Explain\");",
+      "Id": "T031",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/ServiceInjectionTests.cs",
+      "Snippet": null,
+      "Line": 66,
+      "Column": 47,
+      "Type": "ServiceInjectionTests",
+      "Member": "Optional_service_factory_failure_is_not_treated_as_absence",
+      "Kind": "throw-expression",
+      "Code": "throw failure",
+      "Id": "T032",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/StrictResolutionTests.cs",
+      "Snippet": null,
+      "Line": 219,
+      "Column": 35,
+      "Type": "StrictCycleXBehavior",
+      "Member": "Other",
+      "Kind": "throw-expression",
+      "Code": "throw new NotSupportedException()",
+      "Id": "T033",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/StrictResolutionTests.cs",
+      "Snippet": null,
+      "Line": 223,
+      "Column": 35,
+      "Type": "StrictCycleYBehavior",
+      "Member": "Other",
+      "Kind": "throw-expression",
+      "Code": "throw new NotSupportedException()",
+      "Id": "T034",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorAssemblyReport.cs",
+      "Snippet": null,
+      "Line": 67,
+      "Column": 13,
+      "Type": "BehaviorPreparationReport",
+      "Member": "RequireReady",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException($\"Required capability '{typeof(TContract)}' is not Ready in every observed graph (observed: {Graphs.Count}).\");",
+      "Id": "T035",
+      "Guards": [
+        "!HasObservations || Graphs.Any(x => x.GetBehaviorStatus<TContract>() != BehaviorAvailability.Ready)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorAssemblyReport.cs",
+      "Snippet": null,
+      "Line": 72,
+      "Column": 13,
+      "Type": "BehaviorPreparationReport",
+      "Member": "ThrowIfIncomplete",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Behavior preparation is incomplete; inspect the preparation report (zero observations do not validate services).\");",
+      "Id": "T036",
+      "Guards": [
+        "!HasObservations || Plan.StaticIssues.Count != 0 || Graphs.Any(x => x.Health != BehaviorHealth.Complete)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorBindingContext.cs",
+      "Snippet": null,
+      "Line": 15,
+      "Column": 24,
+      "Type": "BehaviorBindingContext",
+      "Member": "EnsureBound",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"InvalidBinding: Behavior graph is not bound to an entity. Move the active lease before accessing ECS data.\");",
+      "Id": "T037",
+      "Guards": [
+        "!_isBound"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 18,
+      "Column": 17,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"duplicate concrete implementation\");",
+      "Id": "T038",
+      "Guards": [
+        "!implementations.Add(descriptor.Type)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 20,
+      "Column": 17,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, $\"metadata schema {descriptor.SchemaVersion} does not match {BehaviorDescriptor.CurrentSchemaVersion}; rebuild with the matching source generator\");",
+      "Id": "T039",
+      "Guards": [
+        "descriptor.SchemaVersion != BehaviorDescriptor.CurrentSchemaVersion"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 22,
+      "Column": 17,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"implementation must be a concrete BehaviorBase type\");",
+      "Id": "T040",
+      "Guards": [
+        "descriptor.Type.IsAbstract || descriptor.Type.ContainsGenericParameters || !typeof(BehaviorBase).IsAssignableFrom(descriptor.Type)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 24,
+      "Column": 17,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"at least one business contract is required\");",
+      "Id": "T041",
+      "Guards": [
+        "descriptor.Contracts.Count == 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 30,
+      "Column": 21,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"invalid dependency field identity\");",
+      "Id": "T042",
+      "Guards": [
+        "string.IsNullOrWhiteSpace(member.FieldName) || !member.DeclaringType.IsClass ||\n                    !member.DeclaringType.IsAssignableFrom(descriptor.Type)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 34,
+      "Column": 21,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, $\"does not implement contract '{contract.Type}'\");",
+      "Id": "T043",
+      "Guards": [
+        "!contract.Type.IsAssignableFrom(descriptor.Type)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 39,
+      "Column": 21,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"invalid dependency cardinality\");",
+      "Id": "T044",
+      "Guards": [
+        "!Enum.IsDefined(typeof(DependencyCardinality), dependency.Cardinality)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 41,
+      "Column": 21,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"RequireAll is only valid for Many\");",
+      "Id": "T045",
+      "Guards": [
+        "dependency.RequireAll && dependency.Cardinality != DependencyCardinality.Many"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 48,
+      "Column": 21,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, $\"component '{component.Type}' does not match its registered id {component.Id}\");",
+      "Id": "T046",
+      "Guards": [
+        "!ComponentRegistry.TryGet(component.Type, out var actual) || actual.Id != component.Id"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 52,
+      "Column": 17,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"component is both required and excluded\");",
+      "Id": "T047",
+      "Guards": [
+        "descriptor.RequiredComponents.Concat(descriptor.ComponentDependencies.Select(x => x.ComponentType))\n                .Any(x => descriptor.ExcludedComponents.Contains(x))"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 55,
+      "Column": 21,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"invalid external dependency source\");",
+      "Id": "T048",
+      "Guards": [
+        "dependency.Source is not DependencySource.Service and not DependencySource.Resource"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 57,
+      "Column": 21,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(descriptor.Type, \"external dependency cannot target a behavior type\");",
+      "Id": "T049",
+      "Guards": [
+        "typeof(IBehavior).IsAssignableFrom(dependency.DependencyType)",
+        "!(dependency.Source is not DependencySource.Service and not DependencySource.Resource)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 63,
+      "Column": 17,
+      "Type": "BehaviorConfiguration",
+      "Member": "BehaviorConfiguration",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Automatic behavior catalog has conflicting stable type identities.\", nameof(source));",
+      "Id": "T050",
+      "Guards": [
+        "descriptors.GroupBy(x => x.Type.AssemblyQualifiedName).Any(group => group.Count() > 1)",
+        "automaticOrder"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 74,
+      "Column": 29,
+      "Type": "BehaviorConfiguration",
+      "Member": "Clone",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Behavior descriptors cannot contain null.\");",
+      "Id": "T051",
+      "Guards": [
+        "source is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 75,
+      "Column": 35,
+      "Type": "BehaviorConfiguration",
+      "Member": "Clone",
+      "Kind": "throw-expression",
+      "Code": "throw new ArgumentException(\"Behavior implementation type is required.\")",
+      "Id": "T052",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 76,
+      "Column": 37,
+      "Type": "BehaviorConfiguration",
+      "Member": "Clone",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(type, \"factory is required\");",
+      "Id": "T053",
+      "Guards": [
+        "source.Factory is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 86,
+      "Column": 19,
+      "Type": "BehaviorConfiguration",
+      "Member": "Clone",
+      "Kind": "throw-expression",
+      "Code": "throw Invalid(type, \"null component dependency\")",
+      "Id": "T054",
+      "Guards": [
+        "x is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 89,
+      "Column": 19,
+      "Type": "BehaviorConfiguration",
+      "Member": "Clone",
+      "Kind": "throw-expression",
+      "Code": "throw Invalid(type, \"null behavior dependency\")",
+      "Id": "T055",
+      "Guards": [
+        "x is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 92,
+      "Column": 19,
+      "Type": "BehaviorConfiguration",
+      "Member": "Clone",
+      "Kind": "throw-expression",
+      "Code": "throw Invalid(type, \"invalid external dependency\")",
+      "Id": "T056",
+      "Guards": [
+        "x is null || x.DependencyType is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 98,
+      "Column": 29,
+      "Type": "BehaviorConfiguration",
+      "Member": "Copy",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(type, \"metadata collections cannot be null\");",
+      "Id": "T057",
+      "Guards": [
+        "source is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 103,
+      "Column": 50,
+      "Type": "BehaviorConfiguration",
+      "Member": "CopyType",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(implementation, \"registered type is required\");",
+      "Id": "T058",
+      "Guards": [
+        "value is null || value.Type is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 109,
+      "Column": 91,
+      "Type": "BehaviorConfiguration",
+      "Member": "ValidateContract",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(implementation, \"canonical contract collection factory is required; use RegisteredType.FromContract<T>()\");",
+      "Id": "T059",
+      "Guards": [
+        "!BehaviorCatalog.MatchesCollectionFactory(value.Id, value.CollectionFactory)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 111,
+      "Column": 13,
+      "Type": "BehaviorConfiguration",
+      "Member": "ValidateContract",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(implementation, $\"contract '{value.Type}' does not match its registered id {value.Id}\");",
+      "Id": "T060",
+      "Guards": [
+        "!BehaviorCatalog.MatchesContractIdentity(value.Type, value.Id)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 113,
+      "Column": 13,
+      "Type": "BehaviorConfiguration",
+      "Member": "ValidateContract",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(implementation, $\"'{value.Type}' is not a business contract\");",
+      "Id": "T061",
+      "Guards": [
+        "!value.Type.IsInterface || value.Type == typeof(IBehavior) || !typeof(IBehavior).IsAssignableFrom(value.Type)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 118,
+      "Column": 13,
+      "Type": "BehaviorConfiguration",
+      "Member": "ValidateIdentity",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(implementation, $\"invalid registered id {value.Id}\");",
+      "Id": "T062",
+      "Guards": [
+        "value.Id < 0 || value.Id == int.MaxValue"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 120,
+      "Column": 13,
+      "Type": "BehaviorConfiguration",
+      "Member": "ValidateIdentity",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(implementation, $\"registered id {value.Id} identifies both '{existing}' and '{value.Type}'\");",
+      "Id": "T063",
+      "Guards": [
+        "identities.ById.TryGetValue(value.Id, out var existing) && existing != value.Type"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "Line": 122,
+      "Column": 13,
+      "Type": "BehaviorConfiguration",
+      "Member": "ValidateIdentity",
+      "Kind": "throw-statement",
+      "Code": "throw Invalid(implementation, $\"type '{value.Type}' has conflicting ids {existingId} and {value.Id}\");",
+      "Id": "T064",
+      "Guards": [
+        "identities.ByType.TryGetValue(value.Type, out var existingId) && existingId != value.Id"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 52,
+      "Column": 13,
+      "Type": "BehaviorGraph",
+      "Member": "Create",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T065",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 68,
+      "Column": 13,
+      "Type": "BehaviorGraph",
+      "Member": "CreateAsync",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T066",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 78,
+      "Column": 9,
+      "Type": "BehaviorGraph",
+      "Member": "RethrowWithCleanup",
+      "Kind": "throw-statement",
+      "Code": "throw new AggregateException(new[] { error }.Concat(failures));",
+      "Id": "T067",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 89,
+      "Column": 21,
+      "Type": "BehaviorGraph",
+      "Member": "ConstructCandidates",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Factory must deliver a non-null instance of its declared concrete type.\");",
+      "Id": "T068",
+      "Guards": [
+        "behavior is null || behavior.GetType() != descriptor.Type"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 91,
+      "Column": 21,
+      "Type": "BehaviorGraph",
+      "Member": "ConstructCandidates",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Factory delivered an instance already bound to another graph or already owned.\");",
+      "Id": "T069",
+      "Guards": [
+        "!ReferenceEquals(behavior.Binding, Binding) || !Pool.Runtime.TakeOwnership(behavior)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 124,
+      "Column": 13,
+      "Type": "BehaviorGraph",
+      "Member": "ResolveExternal",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"External dependencies can only be resolved during generated external preparation.\");",
+      "Id": "T070",
+      "Guards": [
+        "!_resolvingExternal || _constructingIndex < 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 128,
+      "Column": 13,
+      "Type": "BehaviorGraph",
+      "Member": "ResolveExternal",
+      "Kind": "throw-statement",
+      "Code": "throw new BehaviorAssemblyProtocolException(\"External field does not match frozen descriptor metadata.\");",
+      "Id": "T071",
+      "Guards": [
+        "!descriptor.ExternalDependencies.Any(x => x.Source == source && x.DependencyType == typeof(T)\n                && x.IsOptional == optional && x.DeclaringType == declaringType && x.FieldName == fieldName)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 135,
+      "Column": 17,
+      "Type": "BehaviorGraph",
+      "Member": "ResolveExternal",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException($\"Required {source} '{typeof(T)}' is missing or null.\");",
+      "Id": "T072",
+      "Guards": [
+        "value is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 138,
+      "Column": 17,
+      "Type": "BehaviorGraph",
+      "Member": "ResolveExternal",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException($\"{source} requested '{typeof(T)}' but received '{value.GetType()}'.\");",
+      "Id": "T073",
+      "Guards": [
+        "!typeof(T).IsInstanceOfType(value)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 145,
+      "Column": 28,
+      "Type": "BehaviorGraph",
+      "Member": "ResolveExternal",
+      "Kind": "throw-statement",
+      "Code": "throw contextual;",
+      "Id": "T074",
+      "Guards": [
+        "!optional",
+        "catch(Exception error) when (IsLocalFailure(error))"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 242,
+      "Column": 25,
+      "Type": "BehaviorGraph",
+      "Member": "EnsureQueryable",
+      "Kind": "throw-statement",
+      "Code": "throw new ObjectDisposedException(nameof(BehaviorGraph));",
+      "Id": "T075",
+      "Guards": [
+        "_destroyed"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 243,
+      "Column": 25,
+      "Type": "BehaviorGraph",
+      "Member": "EnsureQueryable",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Behavior factories cannot query a graph before all instances are created and prepared.\");",
+      "Id": "T076",
+      "Guards": [
+        "!_canQuery"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 277,
+      "Column": 83,
+      "Type": "BehaviorGraph",
+      "Member": "GetBehavior",
+      "Kind": "throw-expression",
+      "Code": "throw new BehaviorQueryException(contractId, GetStatus(contractId), Pool.Report, _report)",
+      "Id": "T077",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 301,
+      "Column": 25,
+      "Type": "BehaviorGraph",
+      "Member": "BindChunk",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Binding requires an active lease.\");",
+      "Id": "T078",
+      "Guards": [
+        "!_isLeased"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 321,
+      "Column": 13,
+      "Type": "BehaviorGraph",
+      "Member": "MoveTo",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Entity does not belong to this lease's archetype. Borrow a new lease for the entity.\", nameof(entity));",
+      "Id": "T079",
+      "Guards": [
+        "!ReferenceEquals(data.Archetype, Pool.Archetype)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorLease.cs",
+      "Snippet": null,
+      "Line": 29,
+      "Column": 13,
+      "Type": "BehaviorLease",
+      "Member": "GetActiveGraph",
+      "Kind": "throw-statement",
+      "Code": "throw new ObjectDisposedException(nameof(BehaviorLease));",
+      "Id": "T080",
+      "Guards": [
+        "Graph is null || !Graph.IsLeaseActive(_generation)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Capabilities.cs",
+      "Snippet": null,
+      "Line": 12,
+      "Column": 9,
+      "Type": "BehaviorRuntime",
+      "Member": "Borrow",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException($\"Cannot borrow '{typeof(TContract)}': {reason}.\");",
+      "Id": "T081",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Capabilities.cs",
+      "Snippet": null,
+      "Line": 16,
+      "Column": 9,
+      "Type": "BehaviorRuntime",
+      "Member": "Borrow",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException($\"Cannot borrow '{typeof(TContract)}': {reason}.\");",
+      "Id": "T082",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Capabilities.cs",
+      "Snippet": null,
+      "Line": 23,
+      "Column": 51,
+      "Type": "BehaviorRuntime",
+      "Member": "TryBorrow",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T083",
+      "Guards": [
+        "catch"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 21,
+      "Column": 28,
+      "Type": "BehaviorRuntime",
+      "Member": "BehaviorRuntime",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentNullException(nameof(world));",
+      "Id": "T084",
+      "Guards": [
+        "world is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 22,
+      "Column": 34,
+      "Type": "BehaviorRuntime",
+      "Member": "BehaviorRuntime",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentOutOfRangeException(nameof(initialPoolSize));",
+      "Id": "T085",
+      "Guards": [
+        "initialPoolSize < 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 28,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "BehaviorRuntime",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException($\"Resource mapping for '{entry.Key}' contains incompatible value type '{entry.Value.GetType()}'.\", nameof(resources));",
+      "Id": "T086",
+      "Guards": [
+        "entry.Value is not null && !entry.Key.IsInstanceOfType(entry.Value)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 88,
+      "Column": 32,
+      "Type": "BehaviorRuntime",
+      "Member": "ValidateArchetype",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentNullException(nameof(archetype));",
+      "Id": "T087",
+      "Guards": [
+        "archetype is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 91,
+      "Column": 9,
+      "Type": "BehaviorRuntime",
+      "Member": "ValidateArchetype",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Archetype does not belong to this runtime's world.\", nameof(archetype));",
+      "Id": "T088",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 108,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "Borrow",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T089",
+      "Guards": [
+        "catch"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 114,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "ValidateEntity",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Entity belongs to a different world.\", nameof(entity));",
+      "Id": "T090",
+      "Guards": [
+        "entity.WorldId != world.Id"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 116,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "ValidateEntity",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Entity is no longer alive in this world.\", nameof(entity));",
+      "Id": "T091",
+      "Guards": [
+        "!world.IsAlive(entity)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "Line": 121,
+      "Column": 29,
+      "Type": "BehaviorRuntime",
+      "Member": "ForEach",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentNullException(nameof(action));",
+      "Id": "T092",
+      "Guards": [
+        "action is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 17,
+      "Column": 24,
+      "Type": "BehaviorRuntime",
+      "Member": "EnsureAvailable",
+      "Kind": "throw-statement",
+      "Code": "throw new ObjectDisposedException(nameof(BehaviorRuntime));",
+      "Id": "T093",
+      "Guards": [
+        "_disposed"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 18,
+      "Column": 35,
+      "Type": "BehaviorRuntime",
+      "Member": "EnsureAvailable",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Cannot reenter or concurrently mutate this runtime during graph construction, preparation or cleanup.\");",
+      "Id": "T094",
+      "Guards": [
+        "_operationInProgress"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 45,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "Rent",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"This pool requires PrepareAsync before borrowing or after exhaustion.\");",
+      "Id": "T095",
+      "Guards": [
+        "pool.RequiresAsyncPreparation"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 59,
+      "Column": 24,
+      "Type": "BehaviorRuntime",
+      "Member": "Prepare",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentOutOfRangeException(nameof(count));",
+      "Id": "T096",
+      "Guards": [
+        "count < 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 66,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "Prepare",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"This pool requires PrepareAsync for async-only behavior cleanup.\");",
+      "Id": "T097",
+      "Guards": [
+        "pool.RequiresAsyncPreparation && pool.AvailableCount < count"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 76,
+      "Column": 24,
+      "Type": "BehaviorRuntime",
+      "Member": "PrepareAsync",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentOutOfRangeException(nameof(count));",
+      "Id": "T098",
+      "Guards": [
+        "count < 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 94,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "PrepareAsync",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T099",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 117,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "Fill",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T100",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 124,
+      "Column": 35,
+      "Type": "BehaviorRuntime",
+      "Member": "BeginClose",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Cannot reenter runtime cleanup.\");",
+      "Id": "T101",
+      "Guards": [
+        "_operationInProgress"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 128,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "BeginClose",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException($\"Return all {ActiveLeaseCount} active behavior leases before closing the runtime.\");",
+      "Id": "T102",
+      "Guards": [
+        "ActiveLeaseCount != 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 130,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "BeginClose",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Runtime owns async-only behaviors. Use DisposeAsync.\");",
+      "Id": "T103",
+      "Guards": [
+        "!asynchronous && Pools.Values.Any(pool => pool.Graphs.Any(graph => graph.RequiresAsyncCleanup))"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 144,
+      "Column": 34,
+      "Type": "BehaviorRuntime",
+      "Member": "Dispose",
+      "Kind": "throw-statement",
+      "Code": "throw new AggregateException(\"Behavior cleanup failed.\", failures);",
+      "Id": "T104",
+      "Guards": [
+        "failures.Count != 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 156,
+      "Column": 34,
+      "Type": "BehaviorRuntime",
+      "Member": "DisposeAsync",
+      "Kind": "throw-statement",
+      "Code": "throw new AggregateException(\"Behavior cleanup failed.\", failures);",
+      "Id": "T105",
+      "Guards": [
+        "failures.Count != 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 15,
+      "Column": 36,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Return all active leases before repairing this runtime.\");",
+      "Id": "T106",
+      "Guards": [
+        "ActiveLeaseCount != 0"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 50,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T107",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 61,
+      "Column": 85,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "rethrow",
+      "Code": "throw;",
+      "Id": "T108",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "Line": 30,
+      "Column": 13,
+      "Type": "BehaviorTemplateDescriptor",
+      "Member": "BehaviorTemplateDescriptor",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException($\"Template '{local.Type}' schema {local.SchemaVersion} does not match {CurrentSchemaVersion}; rebuild its assembly with the matching generator.\");",
+      "Id": "T109",
+      "Guards": [
+        "local.SchemaVersion != CurrentSchemaVersion"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "Line": 32,
+      "Column": 13,
+      "Type": "BehaviorTemplateDescriptor",
+      "Member": "BehaviorTemplateDescriptor",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Behavior templates must be abstract, non-generic BehaviorBase types.\");",
+      "Id": "T110",
+      "Guards": [
+        "!local.Type.IsAbstract || local.Type.ContainsGenericParameters || !typeof(BehaviorBase).IsAssignableFrom(local.Type)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "Line": 34,
+      "Column": 13,
+      "Type": "BehaviorTemplateDescriptor",
+      "Member": "BehaviorTemplateDescriptor",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Template metadata must include its immediate generated base template.\");",
+      "Id": "T111",
+      "Guards": [
+        "local.Type.BaseType != (parent?.TemplateType ?? typeof(BehaviorBase))"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "Line": 65,
+      "Column": 28,
+      "Type": "BehaviorTemplateDescriptor",
+      "Member": "Create",
+      "Kind": "throw-expression",
+      "Code": "throw new ArgumentNullException(nameof(declaration))",
+      "Id": "T112",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "Line": 68,
+      "Column": 29,
+      "Type": "BehaviorTemplateDescriptor",
+      "Member": "Apply",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentNullException(nameof(parent));",
+      "Id": "T113",
+      "Guards": [
+        "parent is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "Line": 69,
+      "Column": 28,
+      "Type": "BehaviorTemplateDescriptor",
+      "Member": "Apply",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentNullException(nameof(local));",
+      "Id": "T114",
+      "Guards": [
+        "local is null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "Line": 71,
+      "Column": 13,
+      "Type": "BehaviorTemplateDescriptor",
+      "Member": "Apply",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"Concrete descriptor must compose its immediate generated base template.\");",
+      "Id": "T115",
+      "Guards": [
+        "local.Type.BaseType != parent.TemplateType"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/ComponentRef.cs",
+      "Snippet": null,
+      "Line": 18,
+      "Column": 35,
+      "Type": "ComponentRef",
+      "Member": "Value.get",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"InvalidBinding: Component reference has not been bound.\");",
+      "Id": "T116",
+      "Guards": [
+        "_binding is null"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 16,
+      "Column": 58,
+      "Type": null,
+      "Member": "top-level/lambda",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentException(\"--suite hot|cold|memory|all\");",
+      "Id": "T117",
+      "Guards": [
+        "suite is not (\"hot\" or \"cold\" or \"memory\" or \"all\")"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 66,
+      "Column": 94,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Incomplete traversal\");",
+      "Id": "T118",
+      "Guards": [
+        "report.ProcessedEntityCount != count || report.SkippedArchetypes.Count != 0"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 83,
+      "Column": 36,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Synthetic local failure\");",
+      "Id": "T119",
+      "Guards": [
+        "index != size / 2"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 93,
+      "Column": 127,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Expected Busy\");",
+      "Id": "T120",
+      "Guards": [
+        "runtime.TryBorrow<IProbe>(entity, out var lease, out var reason) || reason != BehaviorBorrowFailure.Busy"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 97,
+      "Column": 39,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Query retried a factory\");",
+      "Id": "T121",
+      "Guards": [
+        "counters.Created != size"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 99,
+      "Column": 37,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Healthy object cleanup mismatch\");",
+      "Id": "T122",
+      "Guards": [
+        "counters.Disposed != 1"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 106,
+      "Column": 39,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Synthetic failure\");",
+      "Id": "T123",
+      "Guards": []
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 110,
+      "Column": 130,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Expected Unavailable\");",
+      "Id": "T124",
+      "Guards": [
+        "runtime.TryBorrow<IProbe>(entity, out var lease, out var reason) || reason != BehaviorBorrowFailure.Unavailable"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 113,
+      "Column": 27,
+      "Type": null,
+      "Member": "Hot",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Unavailable query retried a factory\");",
+      "Id": "T125",
+      "Guards": [
+        "calls != 128"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 126,
+      "Column": 90,
+      "Type": null,
+      "Member": "Traversal",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Incomplete traversal\");",
+      "Id": "T126",
+      "Guards": [
+        "report.ProcessedEntityCount != count || report.SkippedArchetypes.Count != 0"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 133,
+      "Column": 45,
+      "Type": null,
+      "Member": "Traversal",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Captured callback count mismatch\");",
+      "Id": "T127",
+      "Guards": [
+        "visits != (long)operations * count"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 161,
+      "Column": 113,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Collection cache missing\");",
+      "Id": "T128",
+      "Guards": [
+        "lease.GetBehaviors<IProbe>().Count != 1"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 166,
+      "Column": 84,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Cold lifecycle mismatch\");",
+      "Id": "T129",
+      "Guards": [
+        "counters.Created != expected || counters.Disposed != expected"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 180,
+      "Column": 72,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Async cleanup mismatch\");",
+      "Id": "T130",
+      "Guards": [
+        "counters.Created != size || counters.Disposed != size"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 190,
+      "Column": 56,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"Synthetic failure\");",
+      "Id": "T131",
+      "Guards": [
+        "failing"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 197,
+      "Column": 100,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Repair mismatch\");",
+      "Id": "T132",
+      "Guards": [
+        "report.ReplacedCount != (improve ? size : 0) || report.Attempts.Count != size"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 199,
+      "Column": 96,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Repair lifecycle mismatch\");",
+      "Id": "T133",
+      "Guards": [
+        "counters.Created != 2 * size || counters.Disposed != (improve ? size : 0)"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 212,
+      "Column": 46,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new InvalidOperationException(\"first pass\");",
+      "Id": "T134",
+      "Guards": [
+        "first"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 214,
+      "Column": 66,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"second pass\")",
+      "Id": "T135",
+      "Guards": [
+        "!(first)"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 218,
+      "Column": 66,
+      "Type": null,
+      "Member": "Cold",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Rejected candidate not cleaned\");",
+      "Id": "T136",
+      "Guards": [
+        "report.ReplacedCount != 0 || counters.Disposed != 1"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 241,
+      "Column": 68,
+      "Type": null,
+      "Member": "Memory",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Memory lifecycle mismatch\");",
+      "Id": "T137",
+      "Guards": [
+        "counters.Created != size || counters.Disposed != size"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 256,
+      "Column": 64,
+      "Type": null,
+      "Member": "Memory",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Expansion mismatch\");",
+      "Id": "T138",
+      "Guards": [
+        "available != 128 || runtime.ActiveLeaseCount != 0"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 258,
+      "Column": 39,
+      "Type": null,
+      "Member": "Memory",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Expanded objects not cleaned\");",
+      "Id": "T139",
+      "Guards": [
+        "counters.Disposed != 128"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 373,
+      "Column": 99,
+      "Type": "Fixture",
+      "Member": "VerifyDelta",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Business writes differ from baseline\");",
+      "Id": "T140",
+      "Guards": [
+        "after.Value - before.Value != (long)operations * _entities * delta ||\n            after.Auxiliary - before.Auxiliary != (composite ? (long)operations * _entities : 0)"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 376,
+      "Column": 87,
+      "Type": "Fixture",
+      "Member": "VerifyNoNewConstruction",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Hot path invoked factory/provider\");",
+      "Id": "T141",
+      "Guards": [
+        "Counters.Created != _created || Counters.ProviderCalls != _providerCalls"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "Line": 380,
+      "Column": 52,
+      "Type": "Fixture",
+      "Member": "Dispose",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Fixture cleanup mismatch\");",
+      "Id": "T142",
+      "Guards": [
+        "Counters.Created != Counters.Disposed"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.TraversalStartup/Program.cs",
+      "Snippet": null,
+      "Line": 16,
+      "Column": 28,
+      "Type": null,
+      "Member": "top-level/lambda",
+      "Kind": "throw-statement",
+      "Code": "throw new ArgumentOutOfRangeException(nameof(count));",
+      "Id": "T143",
+      "Guards": [
+        "count is < 1 or > 512"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.TraversalStartup/Program.cs",
+      "Snippet": null,
+      "Line": 64,
+      "Column": 69,
+      "Type": null,
+      "Member": "Observe",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Cold traversal changed work or lifecycle\");",
+      "Id": "T144",
+      "Guards": [
+        "first.Report.ProcessedEntityCount != count || second.Report.ProcessedEntityCount != count ||\n        first.Report.SkippedArchetypes.Count != 0 || second.Report.SkippedArchetypes.Count != 0 ||\n        runtime.ActiveLeaseCount != 0 || counters.Created != count"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.TraversalStartup/Program.cs",
+      "Snippet": null,
+      "Line": 66,
+      "Column": 68,
+      "Type": null,
+      "Member": "Observe",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Cold traversal business write mismatch\");",
+      "Id": "T145",
+      "Guards": [
+        "value.X != 2"
+      ]
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.TraversalStartup/Program.cs",
+      "Snippet": null,
+      "Line": 69,
+      "Column": 37,
+      "Type": null,
+      "Member": "Observe",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(\"Cold traversal cleanup mismatch\");",
+      "Id": "T146",
+      "Guards": [
+        "counters.Disposed != count"
+      ]
+    },
+    {
+      "Path": "scripts/verify-packages.py",
+      "Snippet": "CONSUMER",
+      "Line": 58,
+      "Column": 22,
+      "Type": null,
+      "Member": "top-level/lambda",
+      "Kind": "throw-expression",
+      "Code": "throw new InvalidOperationException(\"Backend offline\")",
+      "Id": "T147",
+      "Guards": [
+        "offline"
+      ]
+    },
+    {
+      "Path": "scripts/verify-packages.py",
+      "Snippet": "CONSUMER",
+      "Line": 105,
+      "Column": 55,
+      "Type": null,
+      "Member": "Check",
+      "Kind": "throw-statement",
+      "Code": "throw new Exception(message);",
+      "Id": "T148",
+      "Guards": [
+        "!ok"
+      ]
+    }
+  ],
+  "propagationCalls": [
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorModelExtractor.cs",
+      "Snippet": null,
+      "Line": 59,
+      "Column": 13,
+      "Type": "BehaviorModelExtractor",
+      "Member": "Extract",
+      "Kind": "throw-helper-call",
+      "Code": "ct.ThrowIfCancellationRequested()",
+      "Id": "P001",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 51,
+      "Column": 13,
+      "Type": "BehaviorGraph",
+      "Member": "Create",
+      "Kind": "throw-helper-call",
+      "Code": "RethrowWithCleanup(error, failures)",
+      "Id": "P002",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 67,
+      "Column": 13,
+      "Type": "BehaviorGraph",
+      "Member": "CreateAsync",
+      "Kind": "throw-helper-call",
+      "Code": "RethrowWithCleanup(error, failures)",
+      "Id": "P003",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "Line": 211,
+      "Column": 37,
+      "Type": "BehaviorGraph",
+      "Member": "RecordCleanup",
+      "Kind": "throw-helper-call",
+      "Code": "System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw()",
+      "Id": "P004",
+      "Guards": [
+        "!IsLocalFailure(error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 84,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "PrepareAsync",
+      "Kind": "throw-helper-call",
+      "Code": "cancellationToken.ThrowIfCancellationRequested()",
+      "Id": "P005",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 87,
+      "Column": 21,
+      "Type": "BehaviorRuntime",
+      "Member": "PrepareAsync",
+      "Kind": "throw-helper-call",
+      "Code": "cancellationToken.ThrowIfCancellationRequested()",
+      "Id": "P006",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 93,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "PrepareAsync",
+      "Kind": "throw-helper-call",
+      "Code": "BehaviorGraph.RethrowWithCleanup(error, failures)",
+      "Id": "P007",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "Line": 116,
+      "Column": 13,
+      "Type": "BehaviorRuntime",
+      "Member": "Fill",
+      "Kind": "throw-helper-call",
+      "Code": "BehaviorGraph.RethrowWithCleanup(error, failures)",
+      "Id": "P008",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 14,
+      "Column": 9,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "throw-helper-call",
+      "Code": "cancellationToken.ThrowIfCancellationRequested()",
+      "Id": "P009",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 29,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "throw-helper-call",
+      "Code": "cancellationToken.ThrowIfCancellationRequested()",
+      "Id": "P010",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 34,
+      "Column": 21,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "throw-helper-call",
+      "Code": "cancellationToken.ThrowIfCancellationRequested()",
+      "Id": "P011",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 42,
+      "Column": 44,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "throw-helper-call",
+      "Code": "System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(fatal).Throw()",
+      "Id": "P012",
+      "Guards": [
+        "fatal is not null"
+      ]
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 43,
+      "Column": 21,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "throw-helper-call",
+      "Code": "cancellationToken.ThrowIfCancellationRequested()",
+      "Id": "P013",
+      "Guards": []
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "Line": 49,
+      "Column": 17,
+      "Type": "BehaviorRuntime",
+      "Member": "RepairAsync",
+      "Kind": "throw-helper-call",
+      "Code": "BehaviorGraph.RethrowWithCleanup(error, cleanup)",
+      "Id": "P014",
+      "Guards": [
+        "catch(Exception error)"
+      ]
+    }
+  ],
+  "scannedSources": [
+    {
+      "Path": "Arch.Behaviors/ArchetypeBehaviorPool.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "493b6d2c44575bbd8815a1d56c7a2a0c78604a355419bfe4a101513bc7674c90"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/BehaviorAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "53db54a4ddd11585f928f2bcbb7fc39f1f6c3e05d587d49ebc6a2694418cb53c"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/BehaviorPriorityAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "85d10d3032c160f21ea975a7b7ded38867e679f62ad23b26b584e3bbf8696c12"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/BehaviorTemplateMetadataAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "0c1ceca0f9ccadb11949cddec36bd03554dcf5fb86297e12cd874e3c80504457"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/ExcludesComponentAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "068fe75289f9f8bb696d075560279c892e8069a484fbf3e88c8d89b9836b528c"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/FromBehaviorAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "8110eafb4ab78fa37fedc89a7bde4c6130e793f1c59306b845a9fffd3df2a2f5"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/FromComponentAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "012a6df7e58081bbc5832eb21460959d4d9374f5db9154ebcc9100437edcdfe2"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/FromResourceAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "f89eba928800bdafae69d52cd7f625aa9c9284e80a8fdb86a086e720d2c4902c"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/FromServiceAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "5ec789ed67d1f6790aaa72972e004cab10a4197565e931c5b21da896fe623ea7"
+    },
+    {
+      "Path": "Arch.Behaviors/Attributes/RequiresComponentAttribute.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "cd11f44dede3acd797d7c497ed34d616e6c862d42e359ea1207df4ac97f0ed0c"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorAssemblyReport.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "7a554e9c5798920b2a067eb1acfa752739fff96f53dc6b89ba933fee19cca00c"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorBase.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "9dc349f04879ad1faeb7b1cf718f6d98c17591067c8d4629ef6ba85326fc65ed"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorBindingContext.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "f40814f44ace4c4d1062ba85aaedcb56f88b84505a35c435c70816a75e5d93e8"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorCatalog.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "7ef65c9c82c49f96804ad71dc84b7719320ca673263f485f1432c08df110d151"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConfiguration.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "8dff154af0d2fe333818d86f45313715e0edcec0f7c04f1a76fedec4110218ab"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorConstructionException.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "1b0470f6258c53071f825b4ab5f76ffd57580f16e53bfacdfc8ebeabf1648d30"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorContract.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "9f802af47ac76d8355db2284ba154f629ebe2f6939baa0eaf2d8883a8d3f6f8b"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorDependency.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "6159701639b1ec618b79f629081c84430a12717bacc145f410763eaf86374149"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorDescriptor.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a1c16ddef4e5d79701503bb288388045d8ec665db42801249e4c6964efb7b6b7"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorGraph.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a982df5279a0aec18ec15d50f79ed84dac71552da3de8b83bc4edc5ca1b503eb"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorInjectionException.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "e3fe198772fa3337824acf4447f5f16030eaaad9c1967f56ddd407f6d2f10bdb"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorLease.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "1bc03ef984966d8b991c5974530a4a98479ca8450c45096b6d3a2e02f356215c"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorOperationReport.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a917d71d1a731a8cefdcd747793eccb8defb01c67e6c56bb896ab99088571368"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorPlanCompiler.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "c5089f93e4b3f93e3bd2ead580dfe3d43cd3743fd03ef47e473f7c59c3c64cbd"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorQueryException.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "d70e0c151eec64d6249cb4284a12d4966affcf2dd2f1a68a88fc7c80d0d956eb"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorResolutionPlan.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "af3875c3ebc892c26d08a57a5a2c11d8e9a80b0dbb68c8a5388f09140ca5f29c"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorResolutionReport.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "2408584ca63d0789b6de9024e53965ee188bdadc78af281f22cbeaa6a81e4cd5"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Capabilities.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "ecff2821ed7fa77c9b6c6a321f818d112ac0b6c6ea85474b0dbe8cb0c3476608"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Lifetime.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "819240e1736044d1c0a09f3e1fd86761c0250a3a628472b4a6ae6257e76a1f97"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.Repair.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a6b96b357e4a7f1fa44f878fc1c0158fb81837686a6c9a02308deac7ad11cd6c"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorRuntime.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "2234a6f25aa68248834c78e04870692f862eaee779c6d3d92337017d10754cb6"
+    },
+    {
+      "Path": "Arch.Behaviors/BehaviorTemplateDescriptor.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "8f8e437e2763da6dd4d634e98530b3c8a82124b3e14b16dd0aed9fb42e9ad2d0"
+    },
+    {
+      "Path": "Arch.Behaviors/ComponentDependency.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "c5ce7885b3128c3614a244e6cae4e453fef83e699b4d06b4b6c7089f16354ea7"
+    },
+    {
+      "Path": "Arch.Behaviors/ComponentRef.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "d747732caf414f8d04f975811ddf0110d53c6bd40783e42125f700566ed97699"
+    },
+    {
+      "Path": "Arch.Behaviors/DependencyCardinality.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "140c5067c637365ee7638266cc9e7652729275575d86c123e08516688ce65c7c"
+    },
+    {
+      "Path": "Arch.Behaviors/ExternalDependency.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "c574062f7f3ed70e312116798dbbbfed87f8e8ccdd938ccd26fda253bc3b42c6"
+    },
+    {
+      "Path": "Arch.Behaviors/FrozenBehaviorDescriptor.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "fb2cc88b2434987c206a7bc2c52eb39d377b88cddf2625966a6cfdc9fae3ed62"
+    },
+    {
+      "Path": "Arch.Behaviors/IBehavior.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "7a87d056d6e190ca525cb5341daa98919fafd7330cfc3c2b6ab2b518821cd1a7"
+    },
+    {
+      "Path": "Arch.Behaviors/RegisteredType.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "3bfe1b5fa032eaf14b63017f173b86501392db940f7334ee3b877282f9ecacfd"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/AsyncLifetimeDemo.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "b83af6bde9ae3755adbf43e993999b1b8ed178c1bfcd8f14811be2dbe09653a5"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/DegradationDemo.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "17ac73bfcd3bc613eecdcb8b4ec150e68a49f01bbeb353fdc4f09c09b8efaa2d"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/Components.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "60fa1a80185d6718dba76fe479efc433e0e76718e0f2ca161cc6ebe0e22e892f"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/Contracts.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "ec9f6809cda3980f9e47326f1973b4b5570872dab2958ce4f61a52c73b732398"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/DamageBehaviors.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a51db9027462b304f6f0f481ba11f9933e5545ccb8cd0ce6b00f43204174924d"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/GameplayDemo.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a62c4f9bc0af12433e6aac0c19bda9f1614f209ed4ac55567626e697584b3f36"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/PositionBehaviors.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "040f92ffe1775aba8f7250eadc1c45b5161d5a72ce019b5a143f58af0b3171f2"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/RenderingBehaviors.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "73847e992a58965cc43f6c6ba08fb64e31bd36cdf7e4b4c95b5fa7b94661c204"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Gameplay/StatusBehaviors.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "708f4abe0609a6179b5ad25768bee8503edf4004768e6b8b06b25cbfe39187f0"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/Program.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "e3006afaa4cc274c0238f8e6b05f04c5c9558c8ae48970cce52ef8328e9b452b"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/SampleOutput.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a0e9a7efd4f679e2156ea5224b366deba6d720decddaa81258dfab4b8dd5da97"
+    },
+    {
+      "Path": "Arch.Behaviors.Sample/ServiceInjectionDemo.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "d8f90c01d55342b4593f9ead06d58e167f95ff5cb09bc30c290c3fe7e1372e61"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorDeclarationModel.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "d9fbcf69367e30267106453c2c6cca7bf1ad012de4c2a109fc1f35a001870634"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorDescriptorEmitter.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "94be53cd5186392424e17d35993a4e3ab35a6de3a7117bf52b104201be6a1b21"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorDiagnostics.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "76bc02406bc337cb2342c8f7f564375d32674265e7bc715b9d785ad4686e4436"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorGenerator.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "bf3a4d2b9b05d324688472af5a798d398b0af2e117c9f0f4957bf8ba963c7454"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorModelExtractor.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "715a80606cf03b5562901596899de89f111c59a5449dbf3b6d0759b1cad96e40"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorRegistrationEmitter.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "242dac18cfb9c1193ca615e094d3f3560a5b1f733255d791ae1854fc01086b11"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/BehaviorSourceEmitter.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "7cb47ddd62f1b18e9afed77b419440a506b8941c7abeb3cb4e3b2bb1c37d6d4e"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/ComponentBindingEmitter.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "042827de77d715fb44b4be6b664373077c1e50e48610789d6e855e28c2d7ced5"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/DependencyInjectionEmitter.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "fc226a39f41a52996579bd6581b4a0bdf988562b981aa8611a86e6267ae88a6d"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/EquatableArray.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "d9578f84124325f5493d8baf12f9760208edd9a8005ab65b43543db1c04f3b13"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/GeneratedTypeNames.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "c88d7aab9417b87a8c7f159e0a2a074ba31fa5ff9112c562d7cce227aa6d36b2"
+    },
+    {
+      "Path": "Arch.Behaviors.SourceGenerators/WellKnownSymbols.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a79bda7f51f8b9f93df473c61e29da360fbb6717cd371c22d92aa026c836db00"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Fixtures/GenerationShapes.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "ea3ad199560e2b1982a9465dac20e9c033eb8a2227c4516528409f3eb8ee7744"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Generator/BehaviorDiagnosticTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "69fa5c414bc00bf00a44a1afccb7202711f03fa74b1116e52f51f738e25c4e3e"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Generator/BehaviorGenerationTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "58a5f221959e81d9a1d9ed3b065fc0139b6b6d44c80c3bb16624082c9f2de31e"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorCollectionTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "2191f73191d742ec6fcf17552d5de27cbd905eeddd0a52f618f3bb35523fdedd"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorConfigurationTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "57959a523af5761cf7758d4022faef4d7d2a39768e5825f3b4e6065d741f5689"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorCorrectnessTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a37c1170e6a8361c99ebdddd6961b383dff2c9c3ef264285819e964e4b52b6e1"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorDegradationTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "d1a33bf5f2d7d8387f37487d593b019006125c0aa8b6f01f6b68b5d19cb2b7b4"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorLifetimeTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "cdd348f8efefc08de25b6876bd7a11b5398f6f029dcd2f70ad94c8aa58f010e7"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorOptimizationTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "38b78207fde6ddaea2fc05c72dc1dfc38f994ad56afe37077ef78ea68d5d7f53"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorPlanTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "98cc3a914e3eaf8d44b01916db878d436253e4c0548970418089c0addc6c2f7e"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorResolutionTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "45daf03df28cf396a6e4c8796888783d7ef47f59eb8125ff82ce61c703de8023"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorResourceTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "fa2d6983a192427c644d8c55ceee9048c0ee9acb6abda851eeca4fa4abfc1c5e"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/BehaviorTemplateTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "175ebedfb67d9e9485de5d3ea44dec39f279e24df1e16ada9154cafc6e6075bc"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/RuntimeBehaviors.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "8609a1eedb8099d9bd16c9669fc03b288e50829e304cbf0a58c9c6f5da3718d0"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/ServiceInjectionTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "e4cb2d7605f58b06a10673afeb4d08b483f551f93789bca0296e59a441d0213a"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests/Runtime/StrictResolutionTests.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "0da3d0b062439a20cbe70e254dba77ce86f205a353f2794eb6b9503c813f3ed5"
+    },
+    {
+      "Path": "Arch.Behaviors.Tests.TemplateLibrary/ExternalTemplate.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "a0a634e8a08eefa3fa55c32f5dd844f827bda1bb9d5a0f37a48847ac741b2828"
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Behaviors.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "7fa5bc21398e33b450006a0adf11a4584ffc15bd613b0700ff7a97a2307c0444"
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.Benchmarks/Program.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "6f77e1d965d53fedd83af651da0ff767b526f6791c2670c78adbc90654d69bc3"
+    },
+    {
+      "Path": "benchmarks/Arch.Behaviors.TraversalStartup/Program.cs",
+      "Snippet": null,
+      "LineOffset": 0,
+      "Sha256": "95e5dac4736ae825f2ca220172308e14243c957f065884df15b6c5873be27e4d"
+    },
+    {
+      "Path": "scripts/verify-packages.py",
+      "Snippet": "TEMPLATE",
+      "LineOffset": 19,
+      "Sha256": "6e0678505ccc45e9cfd503363ed2dec69a4603f00ba2bc6efa204f915f5fbe74"
+    },
+    {
+      "Path": "scripts/verify-packages.py",
+      "Snippet": "CONSUMER",
+      "LineOffset": 46,
+      "Sha256": "6e0678505ccc45e9cfd503363ed2dec69a4603f00ba2bc6efa204f915f5fbe74"
+    }
+  ],
+  "counts": {
+    "syntaxTrees": 85,
+    "explicitThrows": 148,
+    "explicitByProject": {
+      "Arch.Behaviors.Sample": 3,
+      "Arch.Behaviors.SourceGenerators": 1,
+      "Arch.Behaviors.Tests": 30,
+      "Arch.Behaviors": 82,
+      "benchmarks": 30,
+      "scripts": 2
+    },
+    "explicitByKind": {
+      "throw-expression": 34,
+      "throw-statement": 106,
+      "rethrow": 8
+    },
+    "propagationCalls": 14
+  }
+}

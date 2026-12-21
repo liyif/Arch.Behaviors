@@ -1,0 +1,22 @@
+{
+  "cwd": "/home/liyif/\u9879\u76ee/SomeConcepts/Arch.Behaviors",
+  "command": [
+    "taskset",
+    "-c",
+    "4",
+    "dotnet",
+    "benchmarks/Arch.Behaviors.Benchmarks/bin/Release/net10.0/Arch.Behaviors.Benchmarks.dll",
+    "--suite",
+    "profile",
+    "--duration-ms",
+    "4000",
+    "--warmup-ms",
+    "4000",
+    "--runtime-ref",
+    "candidate",
+    "--output",
+    "/tmp/arch-priority-20261023/abba/2-candidate-arch-simple.jsonl",
+    "--scenario",
+    "arch-inline-simple"
+  ]
+}

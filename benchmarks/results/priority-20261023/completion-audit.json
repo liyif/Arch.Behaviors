@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "requirement": "优化 Many 热点访问并保持只读注入/数组隔离",
+      "evidence": [
+        "Arch.Behaviors/BehaviorCollection.cs",
+        "Arch.Behaviors/BehaviorContract.cs",
+        "Arch.Behaviors.Tests/Runtime/BehaviorCollectionTests.cs",
+        "benchmarks/results/priority-20261023/touch-tier1.asm"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "减少 ForEach 自有快照的重复校验并保持公开入口和借用语义",
+      "evidence": [
+        "Arch.Behaviors/BehaviorRuntime.cs",
+        "Arch.Behaviors/BehaviorRuntime.Capabilities.cs",
+        "Arch.Behaviors.Tests/Runtime/BehaviorOptimizationTests.cs",
+        "benchmarks/results/priority-20261023/verification/test.log"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "公平且可复现的性能对照，保留调用历史差异和代价",
+      "evidence": [
+        "benchmarks/compare-priority.py",
+        "benchmarks/results/priority-20261023/abba/comparison.md",
+        "benchmarks/results/priority-20261023/candidate-warm.jsonl",
+        "docs/priority-optimizations.zh-CN.md"
+      ],
+      "status": "passed"
+    },
+    {
+      "requirement": "最终构建、测试、示例和独立包消费者验证",
+      "evidence": [
+        "benchmarks/results/priority-20261023/verification/results.json",
+        "benchmarks/results/priority-20261023/verification/packages.log"
+      ],
+      "status": "passed"
+    }
+  ],
+  "userRequestedRoundClosure": true,
+  "furtherOptimizationStarted": false
+}

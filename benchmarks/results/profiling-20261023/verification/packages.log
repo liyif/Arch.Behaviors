@@ -1,0 +1,5 @@
+runtime-package net8.0 {'status': 'passed', 'allocated': 0, 'backendAttempts': 2, 'scopeDisposed': True, 'asyncCleaned': 1}
+runtime-package net10.0 {'status': 'passed', 'allocated': 0, 'backendAttempts': 2, 'scopeDisposed': True, 'asyncCleaned': 1}
+standalone-generator net8.0 {'status': 'passed', 'allocated': 0, 'backendAttempts': 2, 'scopeDisposed': True, 'asyncCleaned': 1}
+standalone-generator net10.0 {'status': 'passed', 'allocated': 0, 'backendAttempts': 2, 'scopeDisposed': True, 'asyncCleaned': 1}
+Package verification: /tmp/arch-behaviors-package-verification-lrbp3poa

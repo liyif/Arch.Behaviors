@@ -1,0 +1,23 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 4K of event 'cycles:u'
+# Event count (approx.): 20554827879
+#
+# Overhead  Symbol                                                                                                                                                                                                                 IPC   [IPC Coverage]
+# ........  .....................................................................................................................................................................................................................  ....................
+#
+    90.87%  [.] instance class Arch.Behaviors.BehaviorIterationReport [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::ForEach(class [System.Runtime]System.Action`1<!!0>)[OptimizedTier1]                                         -      -            
+     2.50%  [.] instance bool [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::TryBorrow(class [Arch]Arch.Core.Archetype,valuetype Arch.Behaviors.BehaviorLease&,valuetype Arch.Behaviors.BehaviorBorrowFailure&)[OptimizedTier1]  -      -            
+     1.97%  [.] instance class Arch.Behaviors.BehaviorResolutionPlan [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::GetResolutionPlan(class [Arch]Arch.Core.Archetype)[OptimizedTier1]                                           -      -            
+     1.28%  [.] instance void [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::ValidateArchetype(class [Arch]Arch.Core.Archetype)[OptimizedTier1]                                                                                  -      -            
+     1.15%  [.] instance class Arch.Behaviors.ArchetypeBehaviorPool [Arch.Behaviors] Arch.Behaviors.BehaviorRuntime::GetPool(class [Arch]Arch.Core.Archetype,class Arch.Behaviors.BehaviorResolutionPlan)[OptimizedTier1]          -      -            
+     0.75%  [.] object [System.Private.CoreLib] System.Runtime.CompilerServices.CastHelpers::ChkCastAny(void*,object)[OptimizedTier1]                                                                                              -      -            
+     0.45%  [.] stub InitThreadManagerPerfMapData<JIT_CopiedWriteBarriers>                                                                                                                                                         -      -            
+
+
+#
+# (Tip: For a higher level overview, try: perf report --sort comm,dso)
+#
