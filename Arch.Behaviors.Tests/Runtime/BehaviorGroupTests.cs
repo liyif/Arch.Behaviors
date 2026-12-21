@@ -15,25 +15,25 @@ public class BehaviorGroupTests {
     private static ServiceProvider Build(IServiceCollection services) =>
         services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
-    private static ServiceCollection Services(World world) {
-        var services = new ServiceCollection();
-        services.AddSingleton(world).AddScoped<GroupLog>()
-            .AddBehaviors<RedGroup>(o => {
-                o.InitialPoolSize = 1;
-                o.Resources.Add(typeof(GroupName), new GroupName("red"));
-            })
-            .AddBehaviors<BlueGroup>(o => {
-                o.InitialPoolSize = 2;
-                o.Resources.Add(typeof(GroupName), new GroupName("blue"));
-            });
-        return services;
-    }
+    private static IServiceCollection Services(World world) => new ServiceCollection()
+        .AddSingleton(world)
+        .AddScoped<GroupLog>()
+        .AddSingleton(new BehaviorOptions<RedGroup> {
+            InitialPoolSize = 1,
+            Resources = new Dictionary<Type, object> { [typeof(GroupName)] = new GroupName("red") }
+        })
+        .AddSingleton(new BehaviorOptions<BlueGroup> {
+            InitialPoolSize = 2,
+            Resources = new Dictionary<Type, object> { [typeof(GroupName)] = new GroupName("blue") }
+        })
+        .AddScoped<BehaviorRuntime<RedGroup>>()
+        .AddScoped<BehaviorRuntime<BlueGroup>>();
 
     [Fact]
     public void Default_and_typed_catalogs_are_distinct_and_do_not_consume_DI_enumerables() {
         using var world = World.Create();
-        using var root = Build(Services(world).AddBehaviors().AddSingleton(DisabledGroupBehavior.Descriptor));
-        using var scope = root.CreateBehaviorScope();
+        using var root = Build(Services(world).AddScoped<BehaviorRuntime>().AddSingleton(DisabledGroupBehavior.Descriptor));
+        using var scope = root.CreateScope();
         var sp = scope.ServiceProvider;
         var runtime = sp.GetRequiredService<BehaviorRuntime>();
         runtime.Descriptors.Should().Contain(d => d.Type == typeof(PlainBehavior))
@@ -51,7 +51,7 @@ public class BehaviorGroupTests {
         var e = world.Create(new GroupData());
         var a = world.GetArchetype(e);
         GroupLog log;
-        using (var scope = root.CreateBehaviorScope()) {
+        using (var scope = root.CreateScope()) {
             var sp = scope.ServiceProvider;
             var system = sp.GetRequiredService<GroupSystem>();
             var red = system.Red;
@@ -78,151 +78,116 @@ public class BehaviorGroupTests {
             l.GetBehaviorStatus<IBlue>().Should().Be(BehaviorAvailability.Missing);
             r.GetBehaviorStatus<IRed>().Should().Be(BehaviorAvailability.Missing);
 
-            using var other = root.CreateBehaviorScope();
+            using var other = root.CreateScope();
             using var next = other.ServiceProvider.GetRequiredService<BehaviorRuntime<RedGroup>>().Borrow<ICommonGroup>(e);
             next.GetBehavior<ICommonGroup>().Log.Should().NotBeSameAs(log);
             next.GetBehavior<ICommonGroup>().Value.Should().Be(23);
         }
-        log.Events.Should().Equal("blue", "blue", "red", "service");
+        log.Events.Should().Equal("service");
         world.IsAlive(e).Should().BeTrue();
     }
 
     [Fact]
     public void Explicit_lists_replace_catalog_including_empty_and_keep_order() {
         using var world = World.Create();
-        using var root = Build(new ServiceCollection().AddBehaviors(o => {
-            o.World = world;
-            o.Descriptors = [];
-        }).AddBehaviors<BlueGroup>(o => {
-            o.World = world;
-            o.Add(RedBehavior.Descriptor);
-            o.Add(DisabledGroupBehavior.Descriptor);
-        }));
-        using var scope = root.CreateBehaviorScope();
-        scope.ServiceProvider.GetRequiredService<BehaviorRuntime>().Descriptors.Should().BeEmpty();
-        var blue = scope.ServiceProvider.GetRequiredService<BehaviorRuntime<BlueGroup>>();
+        using var root = Build(new ServiceCollection().AddSingleton(world)
+            .AddSingleton(new BehaviorOptions { Descriptors = [] })
+            .AddSingleton(new BehaviorOptions<BlueGroup> {
+                Descriptors = [RedBehavior.Descriptor, DisabledGroupBehavior.Descriptor]
+            })
+            .AddSingleton<BehaviorRuntime>()
+            .AddSingleton<BehaviorRuntime<BlueGroup>>());
+        root.GetRequiredService<BehaviorRuntime>().Descriptors.Should().BeEmpty();
+        var blue = root.GetRequiredService<BehaviorRuntime<BlueGroup>>();
         blue.Descriptors.Select(x => x.Type).Should().Equal(typeof(RedBehavior), typeof(DisabledGroupBehavior));
         blue.World.Should().BeSameAs(world);
     }
 
     [Fact]
-    public void Existing_scope_can_be_attached_once_and_retains_service_ownership() {
+    public void Singleton_open_generic_uses_root_even_when_first_requested_in_scope() {
         using var world = World.Create();
-        using var root = Build(Services(world));
-        var scope = root.CreateScope();
-        var sp = scope.ServiceProvider;
-        Action unprotected = () => sp.GetRequiredService<BehaviorRuntime<RedGroup>>();
-        unprotected.Should().Throw<InvalidOperationException>().WithMessage("*BeginBehaviors*");
-        GroupLog log;
-        using (scope.BeginBehaviors()) {
-            Action again = () => scope.BeginBehaviors();
-            again.Should().Throw<InvalidOperationException>();
-            var runtime = sp.GetRequiredService<BehaviorRuntime<RedGroup>>();
-            using var lease = runtime.Borrow<ICommonGroup>(world.Create(new GroupData()));
-            log = lease.GetBehavior<ICommonGroup>().Log;
+        using var root = Build(new ServiceCollection().AddSingleton(world).AddSingleton<GroupLog>()
+            .AddSingleton(new BehaviorOptions<RedGroup> {
+                Resources = new Dictionary<Type, object> { [typeof(GroupName)] = new GroupName("red") }
+            })
+            .AddSingleton(typeof(BehaviorRuntime<>), typeof(BehaviorRuntime<>)));
+        BehaviorRuntime<RedGroup> red;
+        using (var scope = root.CreateScope()) {
+            red = scope.ServiceProvider.GetRequiredService<BehaviorRuntime<RedGroup>>();
+            red.Services.Should().BeSameAs(root.GetRequiredService<IServiceProvider>());
+            using var lease = red.Borrow<ICommonGroup>(world.Create(new GroupData()));
+            lease.GetBehavior<ICommonGroup>().Log.Should().BeSameAs(root.GetRequiredService<GroupLog>());
         }
-        log.Events.Should().Equal("red");
-        sp.GetRequiredService<GroupLog>().Should().BeSameAs(log);
-        scope.Dispose();
-        log.Events.Should().Equal("red", "service");
+        red.IsDisposed.Should().BeFalse();
+        red.Should().BeSameAs(root.GetRequiredService<BehaviorRuntime<RedGroup>>());
+        root.GetRequiredService<BehaviorRuntime<BlueGroup>>().World.Should().BeSameAs(world);
     }
 
     [Fact]
-    public void Lease_veto_leaves_every_group_open_for_retry() {
-        using var world = World.Create();
-        using var root = Build(Services(world));
-        using var scope = root.CreateBehaviorScope();
-        var red = scope.ServiceProvider.GetRequiredService<BehaviorRuntime<RedGroup>>();
-        var blue = scope.ServiceProvider.GetRequiredService<BehaviorRuntime<BlueGroup>>();
-        using (var lease = red.Borrow<IRed>(world.Create(new GroupData()))) {
-            Action close = scope.Dispose;
-            close.Should().Throw<InvalidOperationException>().WithMessage("*lease*");
-            red.IsDisposed.Should().BeFalse();
-            blue.IsDisposed.Should().BeFalse();
+    public void Scoped_system_reuses_pool_across_ticks_and_isolates_world_per_match() {
+        using var root = Build(new ServiceCollection()
+            .AddScoped<World>(_ => World.Create())
+            .AddScoped(typeof(BehaviorRuntime<>), typeof(BehaviorRuntime<>))
+            .AddScoped<GroupSystem>());
+        using var first = root.CreateScope();
+        using var second = root.CreateScope();
+        var system = first.ServiceProvider.GetRequiredService<GroupSystem>();
+        var world = system.Red.World;
+        system.Blue.World.Should().BeSameAs(world);
+        system.Red.Services.Should().BeSameAs(first.ServiceProvider);
+        var entity = world.Create(new GroupData());
+        var pool = system.Red.GetPool(world.GetArchetype(entity));
+        for (int i = 0; i < 2; i++) {
+            var tick = first.ServiceProvider.GetRequiredService<GroupSystem>();
+            tick.Should().BeSameAs(system);
+            tick.Red.ForEach<IRed>(static _ => { });
+            tick.Red.GetPool(world.GetArchetype(entity)).Should().BeSameAs(pool);
         }
-        scope.Dispose();
-        red.IsDisposed.Should().BeTrue();
-        blue.IsDisposed.Should().BeTrue();
+        second.ServiceProvider.GetRequiredService<GroupSystem>().Red.World.Should().NotBeSameAs(world);
+        first.Dispose();
+        system.Red.IsDisposed.Should().BeTrue();
+        system.Blue.IsDisposed.Should().BeTrue();
     }
 
     [Fact]
-    public async Task Async_only_veto_is_retryable_and_async_cleanup_precedes_lazy_service_disposal() {
+    public void Transient_runtimes_share_the_resolving_provider() {
         using var world = World.Create();
-        await using var root = Build(Services(world).AddBehaviors(o => o.Add(AsyncGroupBehavior.Descriptor)));
-        await using var scope = root.CreateBehaviorScope();
-        var runtime = scope.ServiceProvider.GetRequiredService<BehaviorRuntime>();
-        var blue = scope.ServiceProvider.GetRequiredService<BehaviorRuntime<BlueGroup>>();
-        (await runtime.PrepareAsync(world.GetArchetype(world.Create(new GroupData())), 1)).ThrowIfIncomplete();
-        var log = scope.ServiceProvider.GetRequiredService<GroupLog>();
-        Action close = scope.Dispose;
-        close.Should().Throw<InvalidOperationException>().WithMessage("*DisposeAsync*");
-        blue.IsDisposed.Should().BeFalse();
-        log.Events.Should().BeEmpty();
-        await scope.DisposeAsync();
-        log.Events.Should().Equal("async", "service");
-    }
-
-    [Fact]
-    public void Cleanup_failure_does_not_skip_other_groups_or_service_disposal() {
-        using var world = World.Create();
-        using var root = Build(Services(world).AddBehaviors(o => o.Add(FailingGroupBehavior.Descriptor)));
-        using var scope = root.CreateBehaviorScope();
-        var e = world.Create(new GroupData());
-        var red = scope.ServiceProvider.GetRequiredService<BehaviorRuntime<RedGroup>>();
-        var bad = scope.ServiceProvider.GetRequiredService<BehaviorRuntime>();
-        red.Prepare(world.GetArchetype(e), 1).ThrowIfIncomplete();
-        bad.Prepare(world.GetArchetype(e), 1).ThrowIfIncomplete();
-        var log = scope.ServiceProvider.GetRequiredService<GroupLog>();
-        Action close = scope.Dispose;
-        close.Should().Throw<AggregateException>().Which.Flatten().InnerExceptions.Should().ContainSingle()
-            .Which.Message.Should().Be("failed");
-        red.IsDisposed.Should().BeTrue();
-        log.Events.Should().Equal("red", "service");
-    }
-
-    [Fact]
-    public async Task Cleanup_can_introduce_an_async_only_graph_in_another_group_after_preflight() {
-        using var world = World.Create();
-        var a = world.GetArchetype(world.Create(new GroupData()));
-        await using var root = Build(new ServiceCollection().AddSingleton(world).AddScoped<GroupLog>()
-            .AddBehaviors(o => o.Add(AsyncGroupBehavior.Descriptor))
-            .AddBehaviors<RedGroup>(o => {
-                var other = o.Services.GetRequiredService<BehaviorRuntime>();
-                o.Resources.Add(typeof(Action), (Action)(() =>
-                    other.PrepareAsync(a, 1).GetAwaiter().GetResult().ThrowIfIncomplete()));
-                o.Add(OnCloseBehavior.Descriptor);
-            }));
-        await using var scope = root.CreateBehaviorScope();
+        using var root = Build(new ServiceCollection().AddSingleton(world).AddTransient<BehaviorRuntime>());
+        using var scope = root.CreateScope();
         var sp = scope.ServiceProvider;
-        var red = sp.GetRequiredService<BehaviorRuntime<RedGroup>>();
-        red.Prepare(a, 1).ThrowIfIncomplete();
-        Action close = scope.Dispose;
-        close.Should().Throw<AggregateException>().WithMessage("*still open*");
-        red.IsDisposed.Should().BeTrue();
-        var log = sp.GetRequiredService<GroupLog>();
-        log.Events.Should().BeEmpty();
-        await scope.DisposeAsync();
-        log.Events.Should().Equal("async", "service");
+        var first = sp.GetRequiredService<BehaviorRuntime>();
+        var second = sp.GetRequiredService<BehaviorRuntime>();
+        first.Should().NotBeSameAs(second);
+        first.Services.Should().BeSameAs(sp);
+        second.Services.Should().BeSameAs(sp);
     }
 
     [Fact]
-    public async Task Async_service_disposal_runs_after_behavior_cleanup() {
+    public void Scope_validation_rejects_direct_singleton_capture_of_scoped_world_or_runtime() {
+        Action worldCapture = () => Build(new ServiceCollection().AddScoped<World>(_ => World.Create())
+            .AddSingleton<BehaviorRuntime<RedGroup>>());
+        worldCapture.Should().Throw<AggregateException>().WithMessage("*scoped service*");
         using var world = World.Create();
-        await using var root = Build(new ServiceCollection().AddSingleton(world).AddScoped<AsyncGroupLog>()
-            .AddBehaviors(o => o.Add(AsyncLogConsumerBehavior.Descriptor)));
-        await using var scope = root.CreateBehaviorScope();
-        var runtime = scope.ServiceProvider.GetRequiredService<BehaviorRuntime>();
-        runtime.Prepare(world.GetArchetype(world.Create(new GroupData())), 1).ThrowIfIncomplete();
-        var log = scope.ServiceProvider.GetRequiredService<AsyncGroupLog>();
-        await scope.DisposeAsync();
-        log.Events.Should().Equal("consumer", "async service");
+        Action runtimeCapture = () => Build(Services(world).AddSingleton<GroupSystem>());
+        runtimeCapture.Should().Throw<AggregateException>().WithMessage("*scoped service*");
     }
 
     [Fact]
-    public void Duplicate_registration_is_not_silently_shadowed() {
-        var services = new ServiceCollection().AddBehaviors<RedGroup>();
-        Action duplicate = () => services.AddBehaviors<RedGroup>();
-        duplicate.Should().Throw<InvalidOperationException>();
+    public void Scoped_field_in_singleton_is_a_local_resolution_failure_with_scope_validation() {
+        using var world = World.Create();
+        using var root = Build(new ServiceCollection().AddSingleton(world).AddScoped<GroupLog>()
+            .AddSingleton(new BehaviorOptions<RedGroup> {
+                Resources = new Dictionary<Type, object> { [typeof(GroupName)] = new GroupName("red") }
+            })
+            .AddSingleton<BehaviorRuntime<RedGroup>>());
+        using var scope = root.CreateScope();
+        var runtime = scope.ServiceProvider.GetRequiredService<BehaviorRuntime<RedGroup>>();
+        using var lease = runtime.Borrow(world.Create(new GroupData()));
+        lease.GetBehaviorStatus<ICommonGroup>().Should().Be(BehaviorAvailability.Unavailable);
+        var error = lease.Report.Issues.Should().ContainSingle().Which.Error.Should().BeOfType<BehaviorInjectionException>().Subject;
+        error.DependencyType.Should().Be(typeof(GroupLog));
+        error.InnerException.Should().BeOfType<InvalidOperationException>();
+        lease.GetBehavior<IRed>().Should().NotBeNull();
     }
 }
 
@@ -254,7 +219,7 @@ internal sealed partial class BlueBehavior : BehaviorBase, IBlue;
 internal sealed partial class DisabledGroupBehavior : BehaviorBase, IBlue;
 
 [Behavior, BehaviorGroup<RedGroup>, BehaviorGroup<BlueGroup>]
-internal sealed partial class CommonGroupBehavior : BehaviorBase, ICommonGroup, IDisposable {
+internal sealed partial class CommonGroupBehavior : BehaviorBase, ICommonGroup {
     [FromBehavior] private IRed? _red;
     [FromComponent] private ComponentRef<GroupData> _data;
     [FromResource] private GroupName _name;
@@ -263,39 +228,4 @@ internal sealed partial class CommonGroupBehavior : BehaviorBase, ICommonGroup, 
     public bool HasRed => _red != null;
     public string Name => _name.Name;
     public GroupLog Log => _log;
-    public void Dispose() => _log.Events.Add(Name);
-}
-
-[Behavior(AutoRegister = false)]
-internal sealed partial class AsyncGroupBehavior : BehaviorBase, IBlue, IAsyncDisposable {
-    [FromService] private GroupLog _log;
-    public async ValueTask DisposeAsync() {
-        await Task.Yield();
-        _log.Events.Add("async");
-    }
-}
-
-[Behavior(AutoRegister = false)]
-internal sealed partial class FailingGroupBehavior : BehaviorBase, IBlue, IDisposable {
-    public void Dispose() => throw new InvalidOperationException("failed");
-}
-
-[Behavior(AutoRegister = false)]
-internal sealed partial class OnCloseBehavior : BehaviorBase, IBlue, IDisposable {
-    [FromResource] private Action _onClose;
-    public void Dispose() => _onClose();
-}
-
-internal sealed class AsyncGroupLog : IAsyncDisposable {
-    public List<string> Events { get; } = new();
-    public async ValueTask DisposeAsync() {
-        await Task.Yield();
-        Events.Add("async service");
-    }
-}
-
-[Behavior(AutoRegister = false)]
-internal sealed partial class AsyncLogConsumerBehavior : BehaviorBase, IBlue, IDisposable {
-    [FromService] private AsyncGroupLog _log;
-    public void Dispose() => _log.Events.Add("consumer");
 }

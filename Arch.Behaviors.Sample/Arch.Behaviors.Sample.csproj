@@ -21,7 +21,6 @@
         Arch.Behaviors package alone wires both — see build/Arch.Behaviors.props in the runtime package.
     -->
     <ItemGroup>
-        <ProjectReference Include="../Arch.Behaviors.DependencyInjection/Arch.Behaviors.DependencyInjection.csproj" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9"/>
         <ProjectReference Include="..\Arch.Behaviors\Arch.Behaviors.csproj" />
     </ItemGroup>

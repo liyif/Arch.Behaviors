@@ -13,12 +13,14 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
     public delegate void BehaviorPoolExhaustedHandler(ArchetypeBehaviorPool pool);
     public delegate void BehaviorAmbiguityHandler(ArchetypeBehaviorPool pool, Signature signature, int interfaceId);
 
-    public BehaviorRuntime(World world,
+    public BehaviorRuntime(World world, IServiceProvider? services = null, BehaviorOptions? options = null)
+        : this(world, options?.Resources, options?.Descriptors ?? BehaviorCatalog.Descriptors,
+            options?.InitialPoolSize ?? BehaviorOptions.DefaultPoolSize, services, options?.Descriptors is null) { }
+
+    public BehaviorRuntime(World world, IReadOnlyList<BehaviorDescriptor> descriptors,
         IReadOnlyDictionary<Type, object>? resources = null,
-        IEnumerable<BehaviorDescriptor>? descriptors = null,
-        int initialPoolSize = 8,
-        IServiceProvider? services = null)
-        : this(world, resources, descriptors ?? BehaviorCatalog.Descriptors, initialPoolSize, services, descriptors is null) { }
+        int initialPoolSize = BehaviorOptions.DefaultPoolSize, IServiceProvider? services = null)
+        : this(world, resources, descriptors, initialPoolSize, services, false) { }
 
     internal BehaviorRuntime(World world, IReadOnlyDictionary<Type, object>? resources,
         IEnumerable<BehaviorDescriptor> descriptors, int initialPoolSize, IServiceProvider? services, bool automaticOrder) {

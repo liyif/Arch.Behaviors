@@ -12,23 +12,25 @@ internal static class BehaviorGroupsDemo {
             .AddSingleton(world)
             .AddScoped<BattleLog>()
             .AddScoped<BattleSystem>()
-            .AddBehaviors<Combat>(options => {
-                options.InitialPoolSize = 1;
-                options.Resources.Add(typeof(DamageAmount), new DamageAmount(12));
+            .AddSingleton(new BehaviorOptions<Combat> {
+                InitialPoolSize = 1,
+                Resources = new Dictionary<Type, object> { [typeof(DamageAmount)] = new DamageAmount(12) }
             })
-            .AddBehaviors<Display>(options => options.InitialPoolSize = 1)
+            .AddScoped<BehaviorRuntime<Combat>>()
+            .AddScoped<BehaviorRuntime<Display>>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
         BattleLog log;
-        await using (var scope = provider.CreateBehaviorScope()) {
+        await using (var scope = provider.CreateAsyncScope()) {
             var system = scope.ServiceProvider.GetRequiredService<BattleSystem>();
             system.Tick();
+            system.Tick();
             log = scope.ServiceProvider.GetRequiredService<BattleLog>();
-            SampleOutput.Verify(log.Events.SequenceEqual(["hit", "display 88"]),
+            SampleOutput.Verify(log.Events.SequenceEqual(["hit", "display 88", "hit", "display 76"]),
                 "Separate runtime groups share the same ECS data and scoped service");
         }
-        SampleOutput.Verify(log.Events.SequenceEqual(["hit", "display 88", "combat closed", "log closed"]),
-            "Behavior cleanup can still use the service first resolved during graph construction");
+        SampleOutput.Verify(log.Events.SequenceEqual(["hit", "display 88", "hit", "display 76", "log closed"]),
+            "The DI scope owns the shared log");
     }
 }
 
@@ -52,7 +54,7 @@ internal interface IHit : IBehavior { void Hit(); }
 internal interface IShowHealth : IBehavior { void Show(); }
 
 [Behavior, BehaviorGroup<Combat>]
-internal sealed partial class HitBehavior : BehaviorBase, IHit, IDisposable {
+internal sealed partial class HitBehavior : BehaviorBase, IHit {
     [FromComponent] private ComponentRef<HitPoints> _health;
     [FromResource] private DamageAmount _amount;
     [FromService] private BattleLog _log;
@@ -61,7 +63,6 @@ internal sealed partial class HitBehavior : BehaviorBase, IHit, IDisposable {
         _health.Value.Current -= _amount.Value;
         _log.Events.Add("hit");
     }
-    public void Dispose() => _log?.Events.Add("combat closed");
 }
 
 [Behavior, BehaviorGroup<Display>]

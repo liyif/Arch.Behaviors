@@ -1,6 +1,6 @@
 # 同一 World 的行为分组与 Microsoft DI
 
-检查点为 `checkpoint/pre-di-groups-20261221`（`892e877`）。[可运行示例](../Arch.Behaviors.Sample/BehaviorGroupsDemo.cs)演示战斗与显示两个系统。运行 `dotnet run --project Arch.Behaviors.Sample -- groups`。
+检查点为 `checkpoint/pre-di-groups-20261221`（`892e877`）。[可运行示例](../Arch.Behaviors.Sample/BehaviorGroupsDemo.cs)演示同一个 System 使用战斗和显示两组行为。运行 `dotnet run --project Arch.Behaviors.Sample -- groups`。
 
 ## 分组边界
 
@@ -31,72 +31,58 @@ public sealed partial class HitBehavior : BehaviorBase, IHit {
 
 组之间的 `[FromBehavior]` 不会自动穿透。必需的 One 缺失会按原有规则剔除消费者，Optional 缺失为 null，Many 可以为空。共享能力可以让同一行为加入多组。若要共享实例状态，可使用同一 World 的组件或同一作用域的外部服务。每组都可能重复构造公共行为，按实际使用设置池大小。分组不会为 World 或 Runtime 增加并发保证。
 
-不用 Microsoft DI 时，直接构造 `new BehaviorRuntime<Combat>(world, initialPoolSize: 1)` 即可。构造接受现有的 resources、descriptors 和 services 参数。调用方负责先归还 Lease，再释放 Runtime，最后释放服务作用域与 World。
+## 注册和作用域
 
-## 注册与注入
-
-可选包 `Arch.Behaviors.DependencyInjection` 引用核心包和 Microsoft.Extensions.DependencyInjection.Abstractions。应用提供 Microsoft.Extensions.DependencyInjection 容器。核心包仍然只依赖 BCL 的 IServiceProvider 接口。使用与 Runtime 匹配的生成器重建行为声明。
+核心包只依赖 BCL 的 `IServiceProvider` 接口。应用直接用 Microsoft DI 注册 World、Runtime 和 System，容器按各自的注册方式构造它们。Runtime 保留收到的 provider，不推断 World 的生命周期，也不会创建或释放 scope。
 
 ```csharp
-using Arch.Behaviors;
-using Arch.Core;
-using Microsoft.Extensions.DependencyInjection;
-
 using var world = World.Create();
 await using var provider = new ServiceCollection()
     .AddSingleton(world)
     .AddScoped<BattleLog>()
-    .AddScoped<BattleSystem>()
-    .AddBehaviors<Combat>(o => {
-        o.InitialPoolSize = 1;
-        o.Resources.Add(typeof(DamageAmount), new DamageAmount(12));
+    .AddSingleton(new BehaviorOptions<Combat> {
+        InitialPoolSize = 1,
+        Resources = new Dictionary<Type, object> { [typeof(DamageAmount)] = new DamageAmount(12) }
     })
-    .AddBehaviors<Display>()
-    .BuildServiceProvider(new ServiceProviderOptions {
-        ValidateScopes = true,
-        ValidateOnBuild = true
-    });
+    .AddScoped<BehaviorRuntime<Combat>>()
+    .AddScoped<BehaviorRuntime<Display>>()
+    .AddScoped<BattleSystem>()
+    .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
-await using var scope = provider.CreateBehaviorScope();
-scope.ServiceProvider.GetRequiredService<BattleSystem>().Tick();
+await using var match = provider.CreateAsyncScope();
+var system = match.ServiceProvider.GetRequiredService<BattleSystem>();
+system.Tick();
+system.Tick();
 ```
+
+| World | Runtime | 用法 |
+|---|---|---|
+| Singleton | Singleton | 单世界长期运行。即使首次从子 scope 解析，行为也从根 provider 获取服务。System 可注册为 Singleton |
+| Singleton | Scoped | 同一 World 上每个 scope 拥有独立的池和 Scoped 服务。适合需要隔离会话状态的 System |
+| Scoped | Scoped | 每局创建一个 scope，使用 `AddScoped<World>(_ => World.Create())`。同一局的 System 和组共享 World，跨帧复用池 |
+| Scoped | Singleton | Singleton 会持有短生命周期的 World。开启上面的作用域验证后，普通闭合类型注册会在构建容器时报告错误 |
+
+使用 Scoped Runtime 的 System 通常也注册为 Scoped。Singleton System 不应捕获 Scoped Runtime。Transient Runtime 每次解析都会新建一套计划缓存和池，使用解析它的 provider。避免每帧新建 scope 或解析 Transient Runtime。共享 World 的组仍需由宿主安排访问顺序。
+
+默认组用 `services.AddScoped<BehaviorRuntime>()`。所有类型组采用同一种生命周期时，可注册开放泛型 `services.AddSingleton(typeof(BehaviorRuntime<>), typeof(BehaviorRuntime<>))` 或对应的 Scoped 形式。各组生命周期不同时，分别注册具体类型即可。
+
+## 配置与手动构造
+
+默认组使用 `BehaviorOptions`，类型组使用 `BehaviorOptions<TGroup>`。配置可以省略，初始池大小默认为 8。需要每局独立资源时，可按 Scoped 注册对应的配置工厂。Runtime 在构造时复制资源映射并冻结描述符，资源对象本身仍归调用方所有。容器中的 `IEnumerable<BehaviorDescriptor>` 不参与自动目录选择。
 
 ```csharp
-public sealed class BattleSystem(BehaviorRuntime<Combat> combat,
-                                 BehaviorRuntime<Display> display) {
-    public void Tick() {
-        combat.ForEach<IHit>(static target => target.Hit());
-        display.ForEach<IShowHealth>(static target => target.Show());
-    }
-}
+using var combat = new BehaviorRuntime<Combat>(world, options: new() {
+    InitialPoolSize = 1,
+    Resources = new Dictionary<Type, object> { [typeof(DamageAmount)] = new DamageAmount(12) }
+});
 ```
 
-- `AddBehaviors()` 注册默认 Runtime。每种 Runtime 只注册一次。请使用这些工厂入口，直接 `AddScoped<BehaviorRuntime>()` 会让容器自动提供 IEnumerable&lt;BehaviorDescriptor&gt;，即使它为空也会覆盖默认目录，且绕过释放协调。
-- 配置回调在每个作用域第一次解析该 Runtime 时执行。默认从当前 provider 解析 World。可设置 `o.World`，也可通过 `o.Services` 取得当前作用域的资源。World 应由应用显式共享，或在一个 scope 中注册为 Scoped。Transient World 无法保证组间共享。
-- 显式模式使用 `o.Add(HitBehavior.Descriptor)` 或 `o.Descriptors = [HitBehavior.Descriptor]`。首次 Add 切换到显式列表。使用 `o.Descriptors = []` 明确选择空目录。初始池大小默认 8，可以逐组指定 0、1 或其他非负值。
-- 每组在同一 scope 内获得固定 Runtime。同一 Scoped 注册在各组和普通业务系统中共享。不同 scope 之间重新解析。Transient 每个 Graph 的每个字段解析一次，复用期间保留。服务、外部资源和 World 的释放归其原始所有者负责。
-- 配置工厂不会提前构造 Graph。容器的 ValidateOnBuild 无法验证行为字段。启动验收可在目标 Archetype 上调用 `Prepare(a, 1).RequireReady<IHit>().ThrowIfIncomplete()`，异步行为使用 PrepareAsync。
+手动指定实现时可用 `new BehaviorRuntime(world, descriptors: [HitBehavior.Descriptor], resources: resources)`。旧版只传 `initialPoolSize` 或 `resources` 的调用改用 `options:`。可枚举的延迟序列可传给 `BehaviorOptions.Descriptors`。
 
-## 释放顺序
+## 服务解析和释放
 
-Graph 可能晚于 Runtime 很久才第一次请求 Scoped 服务。仅让容器逆序释放，服务可能在行为清理前就被销毁。集成包显式协调关闭，保留当前 scope 内的服务身份。
+`[FromService]` 在 Graph 装配时逐字段解析一次。池复用、切换实体和 Tick 都不重新注入。Singleton Runtime 不应依赖 Scoped 服务。字段由生成代码延迟解析，容器构建时看不到这条依赖。开启 `ValidateScopes` 时，根 provider 拒绝解析 Scoped 服务，必需字段的消费者会变为 Unavailable，独立行为仍然可用。可选字段按原有规则取默认值并记录诊断。
 
-1. `CreateBehaviorScope()` 创建并拥有一个普通 DI scope。若已有外部 IServiceScope，先用 `BeginBehaviors()` 接入，结束时只关闭 Runtime。
-2. 在解析依赖 Runtime 的系统之前打开作用域。未打开时，注册工厂会报告使用入口。每个 DI scope 允许一次行为生命周期。结束后不再解析或使用该 scope 的 Runtime。
-3. 归还全部 Lease。关闭前统一调用 `EnsureCanDispose`，任何组存在活动 Lease、运行中的装配操作或同步关闭遇到异步专用行为，均可排除原因后重试，预检失败不会先关闭其他组。
-4. 按 Runtime 创建顺序的逆序清理已使用的组，行为仍可使用已注入的服务。清理回调应避免重新借用其他组。如果回调改变其他组导致它拒绝关闭，保留服务并允许重试，已关闭的组保持关闭。
-5. 已完成关闭的 Runtime 即使报告清理错误也不会阻止其他组清理。自有 scope 最后释放，多个失败合并报告。容器再次释放 Runtime 是幂等操作。外部 scope 仍由宿主释放。普通服务的 Dispose 此时不能再使用已关闭的 Runtime。
+宿主在结束 scope 前停止 System 并归还全部 Lease。有仅支持异步释放的对象时使用 `await using` 和 `CreateAsyncScope()`。Runtime 只清理自己接管的行为实例。外部服务、资源和 World 由容器或创建者管理。延迟解析的服务可能先于行为释放，因此 `Behavior.Dispose` 只清理自有资源。需要服务参与的结算或保存工作应在 scope 有效时由 System 显式完成。
 
-已有作用域的写法如下，两个句柄按声明的逆序释放。
-
-```csharp
-await using var hostScope = provider.CreateAsyncScope();
-await using var behaviors = hostScope.BeginBehaviors();
-hostScope.ServiceProvider.GetRequiredService<BattleSystem>().Tick();
-```
-
-只要服务或行为可能仅实现 IAsyncDisposable，就使用 await using。Runtime 只能预检自己拥有的行为，无法预检容器内所有服务。外部宿主应在关闭自己的 scope 之前等待行为清理完成。不要在共享同一 World 的不同组之间并发读写不安全的数据。
-
-## 验证入口
-
-[分组与生命周期测试](../Arch.Behaviors.Tests/Runtime/BehaviorGroupTests.cs)覆盖默认目录、显式空组、跨组隔离、同一 World、跨 scope 实例、同步与异步清理、失败继续和重试。[独立消费者脚本](../scripts/verify-packages.py)对运行库包、单独生成器和 DI 包分别在 net8.0 / net10.0 验证。DI 消费者只直接引用集成包和容器包，借此检查运行库、生成器传递依赖与跨程序集分组。
+[集成测试](../Arch.Behaviors.Tests/Runtime/BehaviorGroupTests.cs)覆盖作用域、目录和分组隔离。[独立消费者验证](../scripts/verify-packages.py)在 net8.0 和 net10.0 分别检查运行库包、单独生成器和标准 DI 跨程序集分组。

@@ -10,8 +10,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arch.Behaviors.Sample", "Ar
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arch.Behaviors.Tests.TemplateLibrary", "Arch.Behaviors.Tests.TemplateLibrary\Arch.Behaviors.Tests.TemplateLibrary.csproj", "{F6DFF8FD-5B83-409C-A112-24038A6453E3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arch.Behaviors.DependencyInjection", "Arch.Behaviors.DependencyInjection\Arch.Behaviors.DependencyInjection.csproj", "{3983082D-1D54-4C9D-8E25-6C355FAB32C6}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -82,18 +80,6 @@ Global
 		{F6DFF8FD-5B83-409C-A112-24038A6453E3}.Release|x64.Build.0 = Release|Any CPU
 		{F6DFF8FD-5B83-409C-A112-24038A6453E3}.Release|x86.ActiveCfg = Release|Any CPU
 		{F6DFF8FD-5B83-409C-A112-24038A6453E3}.Release|x86.Build.0 = Release|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Debug|x64.Build.0 = Debug|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Debug|x86.Build.0 = Debug|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Release|x64.ActiveCfg = Release|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Release|x64.Build.0 = Release|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Release|x86.ActiveCfg = Release|Any CPU
-		{3983082D-1D54-4C9D-8E25-6C355FAB32C6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

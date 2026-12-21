@@ -235,7 +235,7 @@ public class BehaviorRegistrationSnapshotTests {
     public void Existing_runtime_uses_one_registration_snapshot_for_all_archetypes() {
         using var world = World.Create();
         BehaviorCatalog.Descriptors.Should().NotContain(x => x.Type == typeof(LateRegistrationProbeBehavior));
-        var runtime = new BehaviorRuntime(world, initialPoolSize: 1);
+        var runtime = new BehaviorRuntime(world, options: new() { InitialPoolSize = 1 });
         var firstEntity = world.Create(new RegistrationComponent());
         int initialCount;
         using (var first = runtime.Borrow(firstEntity)) {
@@ -251,7 +251,7 @@ public class BehaviorRegistrationSnapshotTests {
         later.GetBehaviors<IRegistrationProbe>().Count.Should().Be(initialCount);
         runtime.Descriptors.Any(descriptor => descriptor.Type == typeof(LateRegistrationProbeBehavior)).Should().BeFalse();
 
-        var newRuntime = new BehaviorRuntime(world, initialPoolSize: 1);
+        var newRuntime = new BehaviorRuntime(world, options: new() { InitialPoolSize = 1 });
         using var newLease = newRuntime.Borrow(otherArchetype);
         newLease.GetBehaviors<IRegistrationProbe>().Count.Should().Be(initialCount + 1);
     }

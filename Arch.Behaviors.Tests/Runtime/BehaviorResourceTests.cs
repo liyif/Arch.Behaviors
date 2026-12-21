@@ -19,7 +19,7 @@ public class StrictResourceTests {
         var descriptor = RequiredResourceBehavior.Descriptor;
         var resources = new Dictionary<Type, object> { [typeof(int)] = 3 };
         if (nullValue) resources[typeof(ResourceToken)] = null!;
-        using var runtime = new BehaviorRuntime(world, resources, [descriptor with { Factory = b => { calls++; return descriptor.Factory(b); } }]);
+        using var runtime = new BehaviorRuntime(world, resources: resources, descriptors: [descriptor with { Factory = b => { calls++; return descriptor.Factory(b); } }]);
         var e = world.Create();
         var archetype = world.GetEntityData(e).Archetype;
         runtime.Explain(archetype).CanInstantiate.Should().BeTrue(); // pure behavior plan
@@ -41,10 +41,10 @@ public class StrictResourceTests {
         var first = new ResourceToken { Value = 1 };
         var second = new ResourceToken { Value = 9 };
         var resources = new Dictionary<Type, object> { [typeof(ResourceToken)] = first, [typeof(int)] = 1 };
-        using var runtime = new BehaviorRuntime(world, resources, [RequiredResourceBehavior.Descriptor], initialPoolSize: 1);
+        using var runtime = new BehaviorRuntime(world, resources: resources, descriptors: [RequiredResourceBehavior.Descriptor], initialPoolSize: 1);
         resources[typeof(ResourceToken)] = second;
         resources[typeof(int)] = 9;
-        using var newer = new BehaviorRuntime(world, resources, [RequiredResourceBehavior.Descriptor], initialPoolSize: 1);
+        using var newer = new BehaviorRuntime(world, resources: resources, descriptors: [RequiredResourceBehavior.Descriptor], initialPoolSize: 1);
         var e = world.Create();
         using (var lease = runtime.Borrow(e)) {
             var behavior = lease.GetBehavior<IResourceProbe>();
@@ -68,7 +68,7 @@ public class StrictResourceTests {
         using var world = World.Create();
         var resources = new Dictionary<Type, object> { [typeof(int)] = 7 }; // not Nullable<int>
         if (supplyNull) resources[typeof(ResourceToken)] = null!;
-        using var runtime = new BehaviorRuntime(world, resources, [OptionalResourceBehavior.Descriptor]);
+        using var runtime = new BehaviorRuntime(world, resources: resources, descriptors: [OptionalResourceBehavior.Descriptor]);
         var e = world.Create();
         using var lease = runtime.Borrow(e);
         var b = lease.GetBehavior<IOptionalResourceProbe>();
@@ -79,7 +79,7 @@ public class StrictResourceTests {
     [Fact]
     public void Optional_nullable_value_resource_accepts_a_boxed_underlying_value_at_the_exact_nullable_key() {
         using var world = World.Create();
-        using var runtime = new BehaviorRuntime(world, new Dictionary<Type, object> { [typeof(int?)] = 7 }, [OptionalResourceBehavior.Descriptor]);
+        using var runtime = new BehaviorRuntime(world, resources: new Dictionary<Type, object> { [typeof(int?)] = 7 }, descriptors: [OptionalResourceBehavior.Descriptor]);
         var e = world.Create();
         using var lease = runtime.Borrow(e);
         lease.GetBehavior<IOptionalResourceProbe>().Number.Should().Be(7);
@@ -88,7 +88,7 @@ public class StrictResourceTests {
     [Fact]
     public void Wrong_resource_mapping_is_rejected_even_when_no_behavior_requests_it() {
         using var world = World.Create();
-        Action configure = () => new BehaviorRuntime(world, new Dictionary<Type, object> { [typeof(ResourceToken)] = new object() }, []);
+        Action configure = () => new BehaviorRuntime(world, resources: new Dictionary<Type, object> { [typeof(ResourceToken)] = new object() }, descriptors: []);
         configure.Should().Throw<ArgumentException>().WithMessage("*ResourceToken*incompatible*");
     }
 

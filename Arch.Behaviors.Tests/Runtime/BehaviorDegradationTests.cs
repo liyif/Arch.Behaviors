@@ -119,7 +119,7 @@ public class BehaviorDegradationTests {
         BehaviorDescriptor[] descriptors = [StrictCycleABehavior.Descriptor,
             StrictCycleBBehavior.Descriptor with { Factory = _ => throw new InvalidOperationException("cycle failure") },
             ComponentValueBehavior.Descriptor];
-        using var runtime = new BehaviorRuntime(world, descriptors: reverse ? descriptors.Reverse() : descriptors, initialPoolSize: 1);
+        using var runtime = new BehaviorRuntime(world, descriptors: reverse ? descriptors.Reverse().ToArray() : descriptors, initialPoolSize: 1);
         var entity = world.Create(new ComponentA { V = 19 });
         using var lease = runtime.Borrow(entity);
         lease.GetBehaviorStatus<IStrictCycleA>().Should().Be(BehaviorAvailability.Unavailable);

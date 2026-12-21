@@ -25,7 +25,7 @@ dotnet run --project Arch.Behaviors.Sample -- --list
 |---|---|---|
 | gameplay | [GameplayDemo](Gameplay/GameplayDemo.cs)、[Contracts](Gameplay/Contracts.cs) 和同目录行为 | 组件选择、One/Many、优先级、排除条件、状态与渲染遍历 |
 | services | [ServiceInjectionDemo](ServiceInjectionDemo.cs) | 抽象模板的私有注入字段、资源、Scoped 服务、MoveTo、Graph 与实体状态 |
-| groups | [BehaviorGroupsDemo](BehaviorGroupsDemo.cs) | 战斗和显示各自拥有 Runtime，共享 World 和 Scoped 服务，先清理行为再释放服务 |
+| groups | [BehaviorGroupsDemo](BehaviorGroupsDemo.cs) | 战斗和显示各自拥有 Runtime，在同一作用域中连续运行两帧，共享 World 和 Scoped 服务 |
 | resilience | [DegradationDemo](DegradationDemo.cs) | 必需服务失败、强弱依赖、故障报告、冻结选择与显式恢复 |
 | async | [AsyncLifetimeDemo](AsyncLifetimeDemo.cs) | PrepareAsync、Busy、同步租借和异步释放 |
 

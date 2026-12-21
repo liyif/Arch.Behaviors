@@ -6,7 +6,7 @@ internal static class Program {
     private static readonly (string Name, string Description, Func<Task> Run)[] Scenarios = [
         ("gameplay", "Components, One/Many, priority, exclusions and status traversal", () => { GameplayDemo.Run(); return Task.CompletedTask; }),
         ("services", "Templates, resources, scoped services and entity/graph state", () => { ServiceInjectionDemo.Run(); return Task.CompletedTask; }),
-        ("groups", "Typed runtimes, shared World and ordered scoped disposal", BehaviorGroupsDemo.RunAsync),
+        ("groups", "Typed runtimes, shared World and shared scoped services", BehaviorGroupsDemo.RunAsync),
         ("resilience", "Strong/weak dependencies, diagnostics, frozen selection and repair", DegradationDemo.RunAsync),
         ("async", "Async-only preparation, capability borrowing and cleanup", AsyncLifetimeDemo.RunAsync)
     ];

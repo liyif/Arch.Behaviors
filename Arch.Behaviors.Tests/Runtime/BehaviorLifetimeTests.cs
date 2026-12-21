@@ -3,6 +3,7 @@
 using Arch.Behaviors.Attributes;
 using Arch.Core;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 #endregion
@@ -10,6 +11,29 @@ using Xunit;
 namespace Arch.Behaviors.Tests.Runtime;
 
 public class BehaviorLifetimeTests {
+    [Fact]
+    public async Task Standard_async_scope_cleans_owned_behavior_and_lazily_resolved_service_once() {
+        using var world = World.Create();
+        var trace = new LifetimeTrace();
+        await using var root = new ServiceCollection()
+            .AddSingleton(world)
+            .AddSingleton(new BehaviorOptions { Descriptors = [Async(trace)] })
+            .AddScoped<ILifetimeGate, LifetimeGate>()
+            .AddScoped<BehaviorRuntime>()
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+        LifetimeGate gate;
+        await using (var scope = root.CreateAsyncScope()) {
+            var runtime = scope.ServiceProvider.GetRequiredService<BehaviorRuntime>();
+            (await runtime.PrepareAsync(world.GetArchetype(world.Create()), 1)).ThrowIfIncomplete();
+            gate = (LifetimeGate)scope.ServiceProvider.GetRequiredService<ILifetimeGate>();
+            gate.Disposals.Should().Be(0);
+            trace.Cleanup.Should().BeEmpty();
+        }
+        gate.Disposals.Should().Be(1);
+        trace.Cleanup.Should().Equal("async");
+    }
+
     [Fact]
     public void Injection_failure_cleans_only_unavailable_owned_behaviors_and_preserves_both_errors() {
         using var world = World.Create();

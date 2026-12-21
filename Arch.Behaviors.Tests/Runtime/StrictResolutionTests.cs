@@ -121,7 +121,7 @@ public class StrictResolutionTests {
         var b = StrictCycleBBehavior.Descriptor;
         // Two distinct concrete peers implementing the same cycle contracts are generated below.
         BehaviorDescriptor[] descriptors = [a, b, StrictCycleXBehavior.Descriptor, StrictCycleYBehavior.Descriptor];
-        var runtime = new BehaviorRuntime(world, descriptors: reverse ? descriptors.Reverse() : descriptors);
+        var runtime = new BehaviorRuntime(world, descriptors: reverse ? descriptors.Reverse().ToArray() : descriptors);
         var e = world.Create();
         var report = runtime.Explain(world.GetEntityData(e).Archetype);
         report.Implementations.Should().OnlyContain(i => i.IsApplicable);

@@ -120,19 +120,13 @@ public partial class BehaviorRuntime {
         return created.Count;
     }
 
-    /// <summary>Check shutdown preconditions without closing any graphs. Useful for owners of multiple runtimes.</summary>
-    public void EnsureCanDispose(bool asynchronous = false) {
+    private bool BeginClose(bool asynchronous) {
         if (_operationInProgress) throw new InvalidOperationException("Cannot reenter runtime cleanup.");
-        if (_disposed) return;
+        if (_disposed) return false;
         if (ActiveLeaseCount != 0)
             throw new InvalidOperationException($"Return all {ActiveLeaseCount} active behavior leases before closing the runtime.");
         if (!asynchronous && Pools.Values.Any(pool => pool.Graphs.Any(graph => graph.RequiresAsyncCleanup)))
             throw new InvalidOperationException("Runtime owns async-only behaviors. Use DisposeAsync.");
-    }
-
-    private bool BeginClose(bool asynchronous) {
-        EnsureCanDispose(asynchronous);
-        if (_disposed) return false;
         _operationInProgress = true;
         _disposed = true;
         return true;

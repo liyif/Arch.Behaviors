@@ -4,7 +4,7 @@
 
 - Use a .NET 10 SDK. From this root run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj`.
 - Runtime targets net6/net8/net10; generator netstandard2; tests/sample net10; independent TemplateLibrary net8/net10. PolySharp supplies required-member attributes where needed.
-- Verify runtime, generator and DI packages in Release and a separate PackageReference consumer. Runtime bundles one generator under analyzers/dotnet/cs/. Generator has no runtime assembly reference and no lib payload.
+- Verify runtime and generator packages in Release and a separate PackageReference consumer. Runtime bundles one generator under analyzers/dotnet/cs/. Generator has no runtime assembly reference and no lib payload.
 - Tests use xUnit/FluentAssertions and GeneratorAssembly alias for direct Roslyn diagnostics. TestTile.X emits known CS0649. Generated binding constructors locally suppress CS8618. Never edit obj-generated/ignored output.
 - Current redesign specification is docs/di-redesign.zh-CN.md; actual verification is docs/di-redesign-implementation.zh-CN.md. Original di-strategy/di-implementation-plan files document alpha4 history.
 
@@ -28,7 +28,7 @@
 ## Behavior groups and Microsoft DI
 
 - See docs/di-groups.zh-CN.md. Group attributes route generated registration only to the designated typed catalogs. Each typed runtime owns separate plans and pools. Null descriptors select the matching automatic catalog, explicit lists replace it even when empty.
-- Keep Microsoft DI dependencies in Arch.Behaviors.DependencyInjection. CreateBehaviorScope owns the outer scope, BeginBehaviors attaches to one supplied by the host. Close used runtimes before lazy scoped services. Preflight all groups before shutdown and preserve retry on active leases or async-only ownership.
+- Use ordinary DI registrations for BehaviorRuntime and BehaviorRuntime<TGroup>. The container supplies World, IServiceProvider and optional BehaviorOptions or BehaviorOptions<TGroup>. Keep the core container-neutral. The host controls scopes and shutdown. Behavior cleanup must tolerate external services having already been disposed.
 
 ## Resolution and assembly
 

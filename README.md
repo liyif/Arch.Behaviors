@@ -89,26 +89,31 @@ A nullable collection declaration, such as `TI[]?`, still means `Many` and recei
 
 Place `[Behavior, BehaviorGroup<Combat>]` on a concrete implementation to register it only in the Combat catalog. Use multiple group attributes for shared implementations. Each `BehaviorRuntime<TGroup>` has independent plans, pools and instances over the supplied World. The untyped runtime uses the default catalog. Direct construction works without a DI package.
 
-The optional `Arch.Behaviors.DependencyInjection` package registers runtimes for constructor injection. Use the application’s Microsoft DI container and open a behavior scope before resolving a system.
+Register each runtime with its usual Microsoft DI lifetime. A scoped system can reuse its runtimes and graph pools for an entire match.
 
 ```csharp
 using var world = World.Create();
 await using var provider = new ServiceCollection()
     .AddSingleton(world)
     .AddScoped<BattleLog>()
-    .AddScoped<BattleSystem>()
-    .AddBehaviors<Combat>(o => {
-        o.InitialPoolSize = 1;
-        o.Resources.Add(typeof(DamageAmount), new DamageAmount(12));
+    .AddSingleton(new BehaviorOptions<Combat> {
+        InitialPoolSize = 1,
+        Resources = new Dictionary<Type, object> { [typeof(DamageAmount)] = new DamageAmount(12) }
     })
-    .AddBehaviors<Display>()
-    .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+    .AddScoped<BehaviorRuntime<Combat>>()
+    .AddScoped<BehaviorRuntime<Display>>()
+    .AddScoped<BattleSystem>()
+    .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
-await using var scope = provider.CreateBehaviorScope();
-scope.ServiceProvider.GetRequiredService<BattleSystem>().Tick();
+await using var scope = provider.CreateAsyncScope();
+var system = scope.ServiceProvider.GetRequiredService<BattleSystem>();
+system.Tick();
+system.Tick();
 ```
 
-Use `AddBehaviors()` for the default catalog. Plain `AddScoped<BehaviorRuntime>()` can inject an empty descriptor sequence and bypass ordered shutdown. To integrate an existing `IServiceScope`, open `await using var handle = existingScope.BeginBehaviors();` before resolving runtimes and close the handle before the host releases its scope. Runtimes close before lazily injected services. Each DI scope supports one behavior lifetime. Use async disposal for async-only services or behaviors. See the [working example](Arch.Behaviors.Sample/BehaviorGroupsDemo.cs) and [group and lifetime guide](docs/di-groups.zh-CN.md).
+Use `AddScoped<BehaviorRuntime>()` for the default catalog. Open generic registration works too, e.g. `services.AddScoped(typeof(BehaviorRuntime<>), typeof(BehaviorRuntime<>))`. Register `BehaviorOptions` or `BehaviorOptions<TGroup>` only to customize the corresponding runtime. Leaving `Descriptors` null selects its catalog. An explicit sequence replaces that catalog, including when empty.
+
+A singleton runtime uses the root provider and requires a singleton World and root-safe services. A scoped runtime uses its resolving scope and can share a singleton World or use a scoped World. The host owns the scope. Return leases before closing it and use async disposal for async-only dependencies. Services first resolved during graph construction can be disposed before behaviors. Run any shutdown work that needs them while the scope is still active. See the [working example](Arch.Behaviors.Sample/BehaviorGroupsDemo.cs) and [group and lifetime guide](docs/di-groups.zh-CN.md).
 
 ## Standard DI services
 
@@ -197,13 +202,12 @@ Update diagnostic suppression/severity configuration to the new IDs. Historical 
 ## Project layout
 
 - `Arch.Behaviors/`: runtime, targeting `net6.0;net8.0;net10.0`. References Arch 2.1.0 and PolySharp. It has a build-order-only generator reference; the generator does not run on the runtime's own compilation.
-- `Arch.Behaviors.DependencyInjection/`: optional Microsoft DI integration for the same three runtime targets.
 - `Arch.Behaviors.SourceGenerators/`: incremental generator, targeting `netstandard2.0`. No runtime assembly reference; fully qualified runtime names are kept explicitly in the generator.
 - `Arch.Behaviors.Tests/`: xUnit and FluentAssertions tests, targeting `net10.0`, with an analyzer-style generator reference.
 - `Arch.Behaviors.Tests.TemplateLibrary/`: independent net8/net10 assembly for hidden component/contract and private template-field regressions.
 - `Arch.Behaviors.Sample/`: runnable gameplay, services, groups, resilience and async scenarios, with generated declarations and explicit composition roots. See the [sample guide](Arch.Behaviors.Sample/README.md).
 
-Run the sample without arguments for all scenarios, or append `-- gameplay`, `-- services`, `-- groups`, `-- resilience` or `-- async`. Each scenario checks its expected outcomes and can run independently. It covers component-driven polymorphism, One/Optional/Many/RequireAll, priority and exclusions, status traversal, template resources and scoped services, fault reports and explicit repair, and async-only preparation/cleanup. Runtime, DI and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
+Run the sample without arguments for all scenarios, or append `-- gameplay`, `-- services`, `-- groups`, `-- resilience` or `-- async`. Each scenario checks its expected outcomes and can run independently. It covers component-driven polymorphism, One/Optional/Many/RequireAll, priority and exclusions, status traversal, template resources and scoped services, fault reports and explicit repair, and async-only preparation/cleanup. Runtime and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
 
 ## Build and verify
 
@@ -215,7 +219,6 @@ dotnet test Arch.Behaviors.sln
 dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj
 dotnet pack Arch.Behaviors/Arch.Behaviors.csproj -c Release
 dotnet pack Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj -c Release
-dotnet pack Arch.Behaviors.DependencyInjection/Arch.Behaviors.DependencyInjection.csproj -c Release
 python3 scripts/verify-packages.py
 ```
 
