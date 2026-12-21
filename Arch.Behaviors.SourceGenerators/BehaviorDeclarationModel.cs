@@ -29,6 +29,7 @@ internal sealed record BehaviorDeclarationModel {
 
     public required int Priority;
     public required bool AutoRegister;
+    public required EquatableArray<string> Groups;
     public required bool IsTemplate;
     public required string? BaseTemplateType;
     public required bool HasPriority;

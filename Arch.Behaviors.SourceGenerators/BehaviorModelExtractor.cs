@@ -129,7 +129,15 @@ internal static class BehaviorModelExtractor {
             .Replace("global::", "")
             .Replace('<', '_').Replace('>', '_').Replace(',', '_'));
 
+        var groups = type.GetAttributes().Select(attr => attr.AttributeClass)
+            .OfType<INamedTypeSymbol>()
+            .Where(attr => SymbolEqualityComparer.Default.Equals(attr.OriginalDefinition, known.BehaviorGroupAttribute))
+            .Select(attr => attr.TypeArguments[0].ToDisplayString(FullyQualified)).Distinct().ToEquatableArray();
+        if (type.IsAbstract && groups.Count != 0)
+            diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.GroupOnTemplate.Id, declLocation, type.Name));
+
         var model = new BehaviorDeclarationModel {
+            Groups = groups,
             Namespace = ns,
             ClassName = "@" + type.Name,
             Accessibility = AccessibilityKeyword(type.DeclaredAccessibility),

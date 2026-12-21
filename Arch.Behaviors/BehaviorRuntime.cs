@@ -17,7 +17,11 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
         IReadOnlyDictionary<Type, object>? resources = null,
         IEnumerable<BehaviorDescriptor>? descriptors = null,
         int initialPoolSize = 8,
-        IServiceProvider? services = null) {
+        IServiceProvider? services = null)
+        : this(world, resources, descriptors ?? BehaviorCatalog.Descriptors, initialPoolSize, services, descriptors is null) { }
+
+    internal BehaviorRuntime(World world, IReadOnlyDictionary<Type, object>? resources,
+        IEnumerable<BehaviorDescriptor> descriptors, int initialPoolSize, IServiceProvider? services, bool automaticOrder) {
         if (world is null) throw new ArgumentNullException(nameof(world));
         if (initialPoolSize < 0) throw new ArgumentOutOfRangeException(nameof(initialPoolSize));
         World = world;
@@ -27,7 +31,7 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
             if (entry.Value is not null && !entry.Key.IsInstanceOfType(entry.Value))
                 throw new ArgumentException($"Resource mapping for '{entry.Key}' contains incompatible value type '{entry.Value.GetType()}'.", nameof(resources));
         Resources = new System.Collections.ObjectModel.ReadOnlyDictionary<Type, object>(resourceCopy);
-        _configuration = new BehaviorConfiguration(descriptors ?? BehaviorCatalog.Descriptors, descriptors is null);
+        _configuration = new BehaviorConfiguration(descriptors, automaticOrder);
         Pools = new Dictionary<Archetype, ArchetypeBehaviorPool>();
         InitialPoolSize = initialPoolSize;
     }

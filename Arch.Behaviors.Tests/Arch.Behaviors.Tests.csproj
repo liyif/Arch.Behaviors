@@ -21,6 +21,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="../Arch.Behaviors.DependencyInjection/Arch.Behaviors.DependencyInjection.csproj" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9"/>
         <ProjectReference Include="..\Arch.Behaviors\Arch.Behaviors.csproj"/>
         <ProjectReference Include="../Arch.Behaviors.Tests.TemplateLibrary/Arch.Behaviors.Tests.TemplateLibrary.csproj" />

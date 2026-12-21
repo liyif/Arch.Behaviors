@@ -6,6 +6,7 @@ internal static class Program {
     private static readonly (string Name, string Description, Func<Task> Run)[] Scenarios = [
         ("gameplay", "Components, One/Many, priority, exclusions and status traversal", () => { GameplayDemo.Run(); return Task.CompletedTask; }),
         ("services", "Templates, resources, scoped services and entity/graph state", () => { ServiceInjectionDemo.Run(); return Task.CompletedTask; }),
+        ("groups", "Typed runtimes, shared World and ordered scoped disposal", BehaviorGroupsDemo.RunAsync),
         ("resilience", "Strong/weak dependencies, diagnostics, frozen selection and repair", DegradationDemo.RunAsync),
         ("async", "Async-only preparation, capability borrowing and cleanup", AsyncLifetimeDemo.RunAsync)
     ];
@@ -30,7 +31,7 @@ internal static class Program {
     }
 
     private static void PrintUsage() {
-        Console.WriteLine("dotnet run --project Arch.Behaviors.Sample -- [all|gameplay|services|resilience|async]");
+        Console.WriteLine("dotnet run --project Arch.Behaviors.Sample -- [all|gameplay|services|groups|resilience|async]");
         Console.WriteLine("No arguments runs every scenario. --list/--help shows this guide.");
         foreach (var scenario in Scenarios) Console.WriteLine($"  {scenario.Name,-12} {scenario.Description}");
     }

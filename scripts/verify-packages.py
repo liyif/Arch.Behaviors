@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack and execute independent net8/net10 consumers of both supported analyzer delivery paths."""
+"""Pack and execute independent net8/net10 consumers of the runtime, generator and DI packages."""
 import argparse
 import hashlib
 from html import escape
@@ -16,6 +16,10 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = ET.parse(ROOT / "Arch.Behaviors/Arch.Behaviors.csproj").findtext("PropertyGroup/Version")
 assert VERSION == ET.parse(ROOT / "Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj").findtext("PropertyGroup/Version")
+
+DI = "Arch.Behaviors.DependencyInjection"
+assert VERSION == ET.parse(ROOT / DI / f"{DI}.csproj").findtext("PropertyGroup/Version")
+PACKAGES = ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators", DI]
 
 TEMPLATE = '''using Arch.Behaviors;
 using Arch.Behaviors.Attributes;
@@ -128,6 +132,52 @@ public sealed partial class AsyncAsset : BehaviorBase, IAsyncAsset, IAsyncDispos
 '''
 
 
+DI_CONSUMER = '''using Arch.Behaviors;
+using Arch.Behaviors.Attributes;
+using Arch.Core;
+using ConsumerTemplates;
+using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
+
+using var world = World.Create();
+var e = world.Create(new Tag());
+await using var provider = new ServiceCollection().AddSingleton(world).AddScoped<ScopeProbe>()
+    .AddBehaviors<First>(o => o.InitialPoolSize = 1)
+    .AddBehaviors<Second>(o => o.InitialPoolSize = 1)
+    .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+ScopeProbe stamp;
+await using (var scope = provider.CreateBehaviorScope()) {
+    var sp = scope.ServiceProvider;
+    var a = sp.GetRequiredService<BehaviorRuntime<First>>();
+    var b = sp.GetRequiredService<BehaviorRuntime<Second>>();
+    if (a.Descriptors.Count != 2 || b.Descriptors.Count != 1) throw new Exception("Group membership");
+    a.ForEach<IWriter>(x => x.Write());
+    b.ForEach<IReader>(x => { if (x.Read() != 42) throw new Exception("World data"); });
+    stamp = sp.GetRequiredService<ScopeProbe>();
+    if (stamp.Disposed || !ReferenceEquals(Writer.Stamp, stamp)) throw new Exception("Scoped identity");
+}
+if (!stamp.Disposed || !Writer.ClosedWhileAlive || !world.IsAlive(e)) throw new Exception("Cleanup order");
+Console.WriteLine(JsonSerializer.Serialize(new { status = "passed", groups = 2, orderedCleanup = true }));
+public struct Tag { public int Value; }
+public sealed class Second;
+public interface IWriter : IBehavior { void Write(); }
+public interface IReader : IBehavior { int Read(); }
+[Behavior, BehaviorGroup<First>]
+public sealed partial class Writer : BehaviorBase, IWriter, IDisposable {
+    [FromService] private ScopeProbe _stamp;
+    [FromComponent] private ComponentRef<Tag> _tag;
+    public static ScopeProbe? Stamp;
+    public static bool ClosedWhileAlive;
+    public void Write() { _tag.Value.Value = 42; Stamp = _stamp; }
+    public void Dispose() => ClosedWhileAlive = !_stamp.Disposed;
+}
+[Behavior, BehaviorGroup<Second>]
+public sealed partial class Reader : BehaviorBase, IReader {
+    [FromComponent] private ComponentRef<Tag> _tag;
+    public int Read() => _tag.Value.Value;
+}'''
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New or empty output directory; an existing package cache is rejected")
@@ -140,19 +190,23 @@ def main():
     feed.mkdir(exist_ok=True)
     env = os.environ.copy()
     env["DOTNET_TieredCompilation"] = "0"
-    for project in ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]:
+    for project in PACKAGES:
         subprocess.run(["dotnet", "pack", f"{project}/{project}.csproj", "-c", "Release", "--no-restore", "-o", str(feed), "--verbosity", "quiet"], cwd=ROOT, env=env, check=True)
     layouts = []
-    for name in ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]:
+    for name in PACKAGES:
         path = feed / f"{name}.{VERSION}.nupkg"
         with zipfile.ZipFile(path) as package:
             analyzers = [p for p in package.namelist() if p.startswith("analyzers/") and p.endswith(".dll")]
             libs = [p for p in package.namelist() if p.startswith("lib/") and p.endswith(".dll")]
-            assert analyzers == ["analyzers/dotnet/cs/Arch.Behaviors.SourceGenerators.dll"], analyzers
-            expected = {f"lib/{tfm}/Arch.Behaviors.dll" for tfm in ["net6.0", "net8.0", "net10.0"]} if name == "Arch.Behaviors" else set()
+            assert analyzers == ([] if name == DI else ["analyzers/dotnet/cs/Arch.Behaviors.SourceGenerators.dll"]), analyzers
+            expected = {f"lib/{tfm}/{name}.dll" for tfm in ["net6.0", "net8.0", "net10.0"]} if name != "Arch.Behaviors.SourceGenerators" else set()
             assert set(libs) == expected, libs
             nuspec = package.read(next(p for p in package.namelist() if p.endswith(".nuspec"))).decode()
-            assert "Microsoft.Extensions.DependencyInjection" not in nuspec
+            if name == DI:
+                assert 'id="Microsoft.Extensions.DependencyInjection.Abstractions"' in nuspec
+                assert 'id="Arch.Behaviors"' in nuspec
+            else:
+                assert "Microsoft.Extensions.DependencyInjection" not in nuspec
         layouts.append(dict(package=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), analyzers=analyzers, libs=libs))
     # The standalone path compiles a fresh runtime ProjectReference, never a copied binary.
     snapshot = output / "source"
@@ -167,24 +221,33 @@ def main():
     </packageSources></configuration>''')
     cache = output / "packages"
     results = []
-    for kind in ["runtime-package", "standalone-generator"]:
+    for kind in ["runtime-package", "standalone-generator", "di-package"]:
         for framework in ["net8.0", "net10.0"]:
             case = output / kind / framework
             template = case / "TemplateLibrary"
             consumer = case / "Consumer"
             template.mkdir(parents=True, exist_ok=True)
             consumer.mkdir(parents=True, exist_ok=True)
-            if kind == "runtime-package":
+            if kind == "di-package":
+                references = f'<PackageReference Include="{DI}" Version="{VERSION}" />'
+            elif kind == "runtime-package":
                 references = f'<PackageReference Include="Arch.Behaviors" Version="{VERSION}" />'
             else:
                 runtime_project = escape(str(snapshot / "Arch.Behaviors/Arch.Behaviors.csproj"))
                 references = f'<PackageReference Include="Arch.Behaviors.SourceGenerators" Version="{VERSION}" /><ProjectReference Include="{runtime_project}" />'
             properties = f'<TargetFramework>{framework}</TargetFramework><LangVersion>latest</LangVersion><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>'
             (template / "TemplateLibrary.csproj").write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>{properties}</PropertyGroup><ItemGroup>{references}</ItemGroup></Project>')
-            (template / "Template.cs").write_text(TEMPLATE)
+            template_source = TEMPLATE
+            if kind == "di-package":
+                template_source += """public sealed class First;
+public interface IExtra : IBehavior;
+[Behavior, BehaviorGroup<First>]
+public sealed partial class Extra : BehaviorBase, IExtra;
+"""
+            (template / "Template.cs").write_text(template_source)
             (consumer / "Consumer.csproj").write_text(f'''<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>{properties}<OutputType>Exe</OutputType><UseAppHost>false</UseAppHost></PropertyGroup>
               <ItemGroup>{references}<ProjectReference Include="../TemplateLibrary/TemplateLibrary.csproj" /><PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9" /></ItemGroup></Project>''')
-            (consumer / "Program.cs").write_text(CONSUMER)
+            (consumer / "Program.cs").write_text(DI_CONSUMER if kind == "di-package" else CONSUMER)
             project = consumer / "Consumer.csproj"
             log = case / "verification.log"
             try:

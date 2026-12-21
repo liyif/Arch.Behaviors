@@ -6,11 +6,12 @@
 dotnet run --project Arch.Behaviors.Sample
 ```
 
-默认按顺序执行全部四个场景。也可以单独运行：
+默认按顺序执行全部五个场景。也可以单独运行：
 
 ```bash
 dotnet run --project Arch.Behaviors.Sample -- gameplay
 dotnet run --project Arch.Behaviors.Sample -- services
+dotnet run --project Arch.Behaviors.Sample -- groups
 dotnet run --project Arch.Behaviors.Sample -- resilience
 dotnet run --project Arch.Behaviors.Sample -- async
 dotnet run --project Arch.Behaviors.Sample -- --list
@@ -24,10 +25,11 @@ dotnet run --project Arch.Behaviors.Sample -- --list
 |---|---|---|
 | gameplay | [GameplayDemo](Gameplay/GameplayDemo.cs)、[Contracts](Gameplay/Contracts.cs) 和同目录行为 | 组件选择、One/Many、优先级、排除条件、状态与渲染遍历 |
 | services | [ServiceInjectionDemo](ServiceInjectionDemo.cs) | 抽象模板的私有注入字段、资源、Scoped 服务、MoveTo、Graph 与实体状态 |
+| groups | [BehaviorGroupsDemo](BehaviorGroupsDemo.cs) | 战斗和显示各自拥有 Runtime，共享 World 和 Scoped 服务，先清理行为再释放服务 |
 | resilience | [DegradationDemo](DegradationDemo.cs) | 必需服务失败、强弱依赖、故障报告、冻结选择与显式恢复 |
 | async | [AsyncLifetimeDemo](AsyncLifetimeDemo.cs) | PrepareAsync、Busy、同步租借和异步释放 |
 
-[Program](Program.cs) 仅负责场景选择；[SampleOutput](SampleOutput.cs) 负责输出和结果检查。所有具体行为使用 `AutoRegister = false`，每个场景显式列出 Descriptor，避免增加一个场景时污染其他 Runtime 的目录。正常应用也可使用默认自动注册；两种方式都使用同一份生成元数据。
+[Program](Program.cs) 仅负责场景选择；[SampleOutput](SampleOutput.cs) 负责输出和结果检查。分组示例使用自动注册。其他场景的具体行为使用 `AutoRegister = false`，每个场景显式列出 Descriptor，避免增加一个场景时污染其他 Runtime 的目录。正常应用也可使用默认自动注册；两种方式都使用同一份生成元数据。
 
 ## gameplay：组合与实际状态变化
 

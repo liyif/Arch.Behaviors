@@ -21,6 +21,7 @@ ARCHBEHAVIOR013 | Arch.Behaviors | Error | Component conditions conflict.
 
 ARCHBEHAVIOR014 | Arch.Behaviors | Error | Base must be a compatible generated abstract template with schema 2 metadata.
 ARCHBEHAVIOR015 | Arch.Behaviors | Error | RequireAll requires a behavior collection.
+ARCHBEHAVIOR016 | Arch.Behaviors | Error | Group membership requires a concrete behavior.
 
 ### Removed Rules
 

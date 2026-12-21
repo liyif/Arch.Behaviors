@@ -75,6 +75,11 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR015", "RequireAll needs a behavior collection",
         "[FromBehavior(RequireAll = true)] field '{0}' must be a behavior collection", Category, DiagnosticSeverity.Error, true);
 
+    public static readonly DiagnosticDescriptor GroupOnTemplate = new(
+        "ARCHBEHAVIOR016", "Groups require a concrete behavior",
+        "Template '{0}' cannot register a behavior group. Apply [BehaviorGroup<T>] to its concrete implementations.",
+        Category, DiagnosticSeverity.Error, true);
+
     public static DiagnosticDescriptor ById(string id) => id switch {
         "ARCHBEHAVIOR001" => NotPartial,
         "ARCHBEHAVIOR002" => NotBehaviorBase,
@@ -91,6 +96,7 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR013" => ConflictingConditions,
         "ARCHBEHAVIOR014" => InvalidTemplateBase,
         "ARCHBEHAVIOR015" => InvalidRequireAll,
+        "ARCHBEHAVIOR016" => GroupOnTemplate,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
     };
 }

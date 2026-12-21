@@ -9,6 +9,7 @@ internal sealed class WellKnownSymbols {
     public required INamedTypeSymbol? BehaviorBase;
     public required INamedTypeSymbol? ComponentRefT;
     public required INamedTypeSymbol? BehaviorAttribute;
+    public required INamedTypeSymbol? BehaviorGroupAttribute;
     public required INamedTypeSymbol? BehaviorTemplateMetadataAttribute;
     public required INamedTypeSymbol? RequiresComponentAttribute;
     public required INamedTypeSymbol? ExcludesComponentAttribute;
@@ -27,6 +28,7 @@ internal sealed class WellKnownSymbols {
         BehaviorBase = c.GetTypeByMetadataName("Arch.Behaviors.BehaviorBase"),
         ComponentRefT = c.GetTypeByMetadataName("Arch.Behaviors.ComponentRef`1"),
         BehaviorTemplateMetadataAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.BehaviorTemplateMetadataAttribute"),
+        BehaviorGroupAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.BehaviorGroupAttribute`1"),
         BehaviorAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.BehaviorAttribute"),
         RequiresComponentAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.RequiresComponentAttribute"),
         ExcludesComponentAttribute = c.GetTypeByMetadataName("Arch.Behaviors.Attributes.ExcludesComponentAttribute"),

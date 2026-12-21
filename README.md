@@ -44,7 +44,7 @@ public sealed partial class GridPositionBehavior : BehaviorBase, IPosition {
 }
 ```
 
-The generator emits the `BehaviorBindingContext` constructor, `BindComponents`, `ResolveExternalDependencies`, `ConnectBehaviors`, a static `Descriptor` and a module initializer that calls `BehaviorCatalog.Register`. Consumer overrides use `protected`; an implementation in the runtime assembly uses `protected internal`.
+The generator emits the `BehaviorBindingContext` constructor, `BindComponents`, `ResolveExternalDependencies`, `ConnectBehaviors`, a static `Descriptor` and a module initializer that calls `BehaviorCatalog.Register` or the declared group catalogs. Consumer overrides use `protected`; an implementation in the runtime assembly uses `protected internal`.
 
 ## Borrow and access
 
@@ -84,6 +84,31 @@ A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the c
 | `IReadOnlyList<TI>`, `IEnumerable<TI>`, `TI[]` | `Many` | Injects an empty collection. |
 
 A nullable collection declaration, such as `TI[]?`, still means `Many` and receives a non-null collection. Ordinary Many contains healthy providers only. Use `[FromBehavior(RequireAll = true)]` on a collection when every structurally eligible provider must succeed; an empty planned set is valid. One ambiguity blocks its consumer; Optional ambiguity injects null with diagnostics.
+
+## Typed groups and Microsoft DI
+
+Place `[Behavior, BehaviorGroup<Combat>]` on a concrete implementation to register it only in the Combat catalog. Use multiple group attributes for shared implementations. Each `BehaviorRuntime<TGroup>` has independent plans, pools and instances over the supplied World. The untyped runtime uses the default catalog. Direct construction works without a DI package.
+
+The optional `Arch.Behaviors.DependencyInjection` package registers runtimes for constructor injection. Use the application’s Microsoft DI container and open a behavior scope before resolving a system.
+
+```csharp
+using var world = World.Create();
+await using var provider = new ServiceCollection()
+    .AddSingleton(world)
+    .AddScoped<BattleLog>()
+    .AddScoped<BattleSystem>()
+    .AddBehaviors<Combat>(o => {
+        o.InitialPoolSize = 1;
+        o.Resources.Add(typeof(DamageAmount), new DamageAmount(12));
+    })
+    .AddBehaviors<Display>()
+    .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+
+await using var scope = provider.CreateBehaviorScope();
+scope.ServiceProvider.GetRequiredService<BattleSystem>().Tick();
+```
+
+Use `AddBehaviors()` for the default catalog. Plain `AddScoped<BehaviorRuntime>()` can inject an empty descriptor sequence and bypass ordered shutdown. To integrate an existing `IServiceScope`, open `await using var handle = existingScope.BeginBehaviors();` before resolving runtimes and close the handle before the host releases its scope. Runtimes close before lazily injected services. Each DI scope supports one behavior lifetime. Use async disposal for async-only services or behaviors. See the [working example](Arch.Behaviors.Sample/BehaviorGroupsDemo.cs) and [group and lifetime guide](docs/di-groups.zh-CN.md).
 
 ## Standard DI services
 
@@ -165,18 +190,20 @@ All diagnostics have Error severity. The public IDs changed with the package ide
 | ARCHBEHAVIOR007 | ARCHBEAN007 | A component condition references a behavior type. |
 | ARCHBEHAVIOR008–014 | — | Invalid fields, sources, declarations, constructors, conditions or template protocol. |
 | ARCHBEHAVIOR015 | — | RequireAll is used on a non-collection Behavior field. |
+| ARCHBEHAVIOR016 | — | Group membership declared on an abstract template. |
 
 Update diagnostic suppression/severity configuration to the new IDs. Historical release tracking is retained.
 
 ## Project layout
 
 - `Arch.Behaviors/`: runtime, targeting `net6.0;net8.0;net10.0`. References Arch 2.1.0 and PolySharp. It has a build-order-only generator reference; the generator does not run on the runtime's own compilation.
+- `Arch.Behaviors.DependencyInjection/`: optional Microsoft DI integration for the same three runtime targets.
 - `Arch.Behaviors.SourceGenerators/`: incremental generator, targeting `netstandard2.0`. No runtime assembly reference; fully qualified runtime names are kept explicitly in the generator.
 - `Arch.Behaviors.Tests/`: xUnit and FluentAssertions tests, targeting `net10.0`, with an analyzer-style generator reference.
 - `Arch.Behaviors.Tests.TemplateLibrary/`: independent net8/net10 assembly for hidden component/contract and private template-field regressions.
-- `Arch.Behaviors.Sample/`: runnable gameplay, services, resilience and async scenarios, with generated declarations and explicit composition roots. See the [sample guide](Arch.Behaviors.Sample/README.md).
+- `Arch.Behaviors.Sample/`: runnable gameplay, services, groups, resilience and async scenarios, with generated declarations and explicit composition roots. See the [sample guide](Arch.Behaviors.Sample/README.md).
 
-Run the sample without arguments for all scenarios, or append `-- gameplay`, `-- services`, `-- resilience` or `-- async`. Each scenario checks its expected outcomes and can run independently. It covers component-driven polymorphism, One/Optional/Many/RequireAll, priority and exclusions, status traversal, template resources and scoped services, fault reports and explicit repair, and async-only preparation/cleanup. Both runtime and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
+Run the sample without arguments for all scenarios, or append `-- gameplay`, `-- services`, `-- groups`, `-- resilience` or `-- async`. Each scenario checks its expected outcomes and can run independently. It covers component-driven polymorphism, One/Optional/Many/RequireAll, priority and exclusions, status traversal, template resources and scoped services, fault reports and explicit repair, and async-only preparation/cleanup. Runtime, DI and standalone generator packages can be built. `net6.0` uses PolySharp for required-member metadata; `net8.0` and `net10.0` provide the relevant attributes natively.
 
 ## Build and verify
 
@@ -188,6 +215,8 @@ dotnet test Arch.Behaviors.sln
 dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj
 dotnet pack Arch.Behaviors/Arch.Behaviors.csproj -c Release
 dotnet pack Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj -c Release
+dotnet pack Arch.Behaviors.DependencyInjection/Arch.Behaviors.DependencyInjection.csproj -c Release
+python3 scripts/verify-packages.py
 ```
 
 The test suite covers configuration/plan isolation, strict resolution, services/resources, immutable collections, lifetimes, graph reuse and simultaneous borrow isolation, entity identity and same-/cross-assembly templates, plus generator diagnostics. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Abstract implementation templates and inherited private fields are supported through generated composition; generic/nested templates and deriving from concrete behaviors are unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Execution metadata is deep-frozen; public Descriptors returns detached declaration copies. Duplicate concrete implementation registrations and inconsistent type/ID metadata are rejected. The runtime is not synchronized for concurrent use.

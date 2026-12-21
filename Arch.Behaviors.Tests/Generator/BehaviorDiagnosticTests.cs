@@ -35,6 +35,7 @@ public class BehaviorDiagnosticTests {
     }
 
     [Theory]
+    [InlineData("[Behavior, BehaviorGroup<int>] public abstract partial class Probe : BehaviorBase {}", "ARCHBEHAVIOR016")]
     [InlineData("[Behavior] public sealed partial class Probe<T> : BehaviorBase, IProbe {}", "ARCHBEHAVIOR010")]
     [InlineData("public class Outer { [Behavior] public sealed partial class Probe : BehaviorBase, IProbe {} }", "ARCHBEHAVIOR010")]
     [InlineData("[Behavior, RequiresComponent(typeof(int)), ExcludesComponent(typeof(int))] public sealed partial class Probe : BehaviorBase, IProbe {}", "ARCHBEHAVIOR013")]

@@ -4,7 +4,7 @@
 
 - Use a .NET 10 SDK. From this root run `dotnet build Arch.Behaviors.sln`, `dotnet test Arch.Behaviors.sln`, and `dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj`.
 - Runtime targets net6/net8/net10; generator netstandard2; tests/sample net10; independent TemplateLibrary net8/net10. PolySharp supplies required-member attributes where needed.
-- Verify both packages in Release and a separate PackageReference consumer. Runtime bundles one generator under analyzers/dotnet/cs/. Generator has no runtime assembly reference and no lib payload.
+- Verify runtime, generator and DI packages in Release and a separate PackageReference consumer. Runtime bundles one generator under analyzers/dotnet/cs/. Generator has no runtime assembly reference and no lib payload.
 - Tests use xUnit/FluentAssertions and GeneratorAssembly alias for direct Roslyn diagnostics. TestTile.X emits known CS0649. Generated binding constructors locally suppress CS8618. Never edit obj-generated/ignored output.
 - Current redesign specification is docs/di-redesign.zh-CN.md; actual verification is docs/di-redesign-implementation.zh-CN.md. Original di-strategy/di-implementation-plan files document alpha4 history.
 
@@ -22,8 +22,13 @@
 - FromBehavior: T is One, T? Optional, IReadOnlyList<T>/IEnumerable<T>/T[] Many. Nullable outer collections remain Many and non-null. RequireAll=true is allowed only on Many; empty planned Many satisfies it.
 - Generate binding constructor, BindComponents, ResolveExternalDependencies, ConnectBehaviors, Descriptor and optional module registration. External fields resolve before Behavior references connect. Methods call their immediate template base once per phase; private/hidden ancestor fields remain assigned by their own declaration layer.
 - Descriptor schema 5, template schema 2. Old/incomplete cross-assembly protocols fail explicitly. Keep hardcoded symbol metadata names and arities aligned with runtime; models remain value-equatable.
-- ARCHBEHAVIOR001–015 validate declarations, sources, field mutability, component conditions, reserved binding constructor, template protocol and RequireAll shape. Parent contracts are transitive and diamond-deduplicated; IBehavior is only a marker.
+- ARCHBEHAVIOR001–016 validate declarations, sources, field mutability, component conditions, reserved binding constructor, template protocol, RequireAll shape and concrete group membership. Parent contracts are transitive and diamond-deduplicated; IBehavior is only a marker.
 - AutoRegister=false preserves complete metadata without module initializer. Catalog is process-global, mutable and not concurrency-safe; Runtime captures and deep-freezes it. Explicit descriptor order is preserved; automatic order sorts assembly/type identities. Public Descriptors allocates detached declaration copies.
+
+## Behavior groups and Microsoft DI
+
+- See docs/di-groups.zh-CN.md. Group attributes route generated registration only to the designated typed catalogs. Each typed runtime owns separate plans and pools. Null descriptors select the matching automatic catalog, explicit lists replace it even when empty.
+- Keep Microsoft DI dependencies in Arch.Behaviors.DependencyInjection. CreateBehaviorScope owns the outer scope, BeginBehaviors attaches to one supplied by the host. Close used runtimes before lazy scoped services. Preflight all groups before shutdown and preserve retry on active leases or async-only ownership.
 
 ## Resolution and assembly
 
