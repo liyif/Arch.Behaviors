@@ -6,7 +6,7 @@ using Arch.Core;
 
 namespace Arch.Behaviors;
 
-public class ArchetypeBehaviorPool {
+public sealed class ArchetypeBehaviorPool {
     internal ArchetypeBehaviorPool(
         BehaviorRuntime runtime,
         Archetype archetype, BehaviorResolutionPlan plan) {
@@ -23,9 +23,6 @@ public class ArchetypeBehaviorPool {
         SparseList = plan.SparseList;
         SparseUnique = plan.SparseUnique;
         SurvivingDescriptors = plan.Survivors;
-
-
-
     }
 
     internal BehaviorResolutionPlan Plan { get; }
@@ -36,9 +33,9 @@ public class ArchetypeBehaviorPool {
     public Archetype Archetype { get; }
     internal Queue<BehaviorGraph> Buffer { get; }
 
-    internal int[] Sparse { get; private set; }
-    internal bool[] SparseUnique { get; private set; }
-    internal int[]?[] SparseList { get; private set; }
+    internal int[] Sparse { get; }
+    internal bool[] SparseUnique { get; }
+    internal int[]?[] SparseList { get; }
     internal IReadOnlyList<FrozenBehaviorDescriptor> Descriptors { get; }
 
     /// <summary>
@@ -47,7 +44,7 @@ public class ArchetypeBehaviorPool {
     /// run. Indices stored in <see cref="Sparse"/>/<see cref="SparseList"/> refer to slots in this
     /// array, not in <see cref="Descriptors"/>.
     /// </summary>
-    internal FrozenBehaviorDescriptor[] SurvivingDescriptors { get; private set; } = Array.Empty<FrozenBehaviorDescriptor>();
+    internal FrozenBehaviorDescriptor[] SurvivingDescriptors { get; }
 
 
     internal List<BehaviorGraph> Graphs { get; } = new();

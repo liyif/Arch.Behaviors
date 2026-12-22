@@ -17,6 +17,8 @@ public class StartupBenchmarks {
     [GlobalSetup(Target = nameof(ArchSpecialized))] public void SetupSpecialized() => Prepare(ArchSpecialized);
     [GlobalSetup(Target = nameof(Behaviors))] public void SetupBehaviors() => Prepare(Behaviors);
 
+    [GlobalSetup(Target = nameof(BehaviorsSingleGraph))] public void SetupSingleGraph() => Prepare(BehaviorsSingleGraph);
+
     private void Prepare(Action lifecycle) {
         Verification.AllPaths(Case);
         var start = Stopwatch.GetTimestamp();
@@ -39,6 +41,13 @@ public class StartupBenchmarks {
     public void ArchSpecialized() {
         using var scene = new Scene(Case);
         new SpecializedPass(scene.World, scene.Masks).Run();
+    }
+
+    [Benchmark]
+    public void BehaviorsSingleGraph() {
+        using var scene = new Scene(Case);
+        using var pass = new BehaviorPass(scene.World, poolSize: 1);
+        pass.Run();
     }
 
     [Benchmark]

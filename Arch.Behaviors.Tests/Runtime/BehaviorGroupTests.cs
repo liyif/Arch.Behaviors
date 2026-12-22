@@ -30,6 +30,29 @@ public class BehaviorGroupTests {
         .AddScoped<BehaviorRuntime<BlueGroup>>();
 
     [Fact]
+    public void Automatic_catalogs_expose_read_only_membership() {
+        ((ICollection<BehaviorDescriptor>)BehaviorCatalog.Descriptors).IsReadOnly.Should().BeTrue();
+        ((ICollection<BehaviorDescriptor>)BehaviorCatalog<RedGroup>.Descriptors).IsReadOnly.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Default_sync_pool_prewarms_one_graph_and_grows_for_nested_borrows() {
+        using var world = World.Create();
+        using var runtime = new BehaviorRuntime<RedGroup>(world);
+        var entity = world.Create(new GroupData());
+        var pool = runtime.GetPool(world.GetArchetype(entity));
+        pool.AvailableCount.Should().Be(1);
+        using (var first = runtime.Borrow<IRed>(entity)) {
+            pool.AvailableCount.Should().Be(0);
+            using var second = runtime.Borrow<IRed>(entity);
+            second.GetBehavior<IRed>().Should().NotBeSameAs(first.GetBehavior<IRed>());
+            runtime.ActiveLeaseCount.Should().Be(2);
+        }
+        pool.AvailableCount.Should().Be(2);
+        runtime.ActiveLeaseCount.Should().Be(0);
+    }
+
+    [Fact]
     public void Default_and_typed_catalogs_are_distinct_and_do_not_consume_DI_enumerables() {
         using var world = World.Create();
         using var root = Build(Services(world).AddScoped<BehaviorRuntime>().AddSingleton(DisabledGroupBehavior.Descriptor));

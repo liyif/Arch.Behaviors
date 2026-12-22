@@ -86,4 +86,4 @@ AsyncAssetBehavior 只实现 IAsyncDisposable，并拥有一个内存流。异�
 
 Lease 保持在同步辅助方法作用域，不跨 await。清理方法容忍外部字段尚未赋值，以支持部分构造后的撤销。
 
-生成源可在 `obj/Debug/net10.0/generated/` 查看。不要编辑这些文件；修改 `[Behavior]` 声明后重新编译。更多规则见 [迁移指南](../docs/di-migration.zh-CN.md)。
+生成源可在 `obj/Debug/net10.0/generated/` 查看。不要编辑这些文件；修改 `[Behavior]` 声明后重新编译。更多规则见[行为解析与恢复](../docs/di-redesign.zh-CN.md)。

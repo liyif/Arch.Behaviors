@@ -61,7 +61,7 @@ This packs both packages, checks their analyzer/lib layouts and SHA-256 hashes, 
 
 The script requires all dependency packages already in the normal cache; it does not silently substitute a published Arch.Behaviors package. Missing dependencies fail restore. It only builds local artifacts and does not publish packages.
 
-Current implementation conclusions and limitations are recorded in [optimization implementation](../docs/optimization-implementation.zh-CN.md). Raw results in `results/` identify the exact source fingerprints used; older S1/S2 files are intermediate diagnostics, not the final matching-harness comparison.
+Raw results in `results/` identify the exact source fingerprints used; older S1/S2 files are intermediate diagnostics, not the final matching-harness comparison.
 
 ## Fully prefilled graph buffers
 

@@ -74,5 +74,25 @@ Ryzen 9 7900X，Linux x64，.NET SDK 10.0.116，运行时 10.0.16，Release，�
 
 两轮 Full 和 Mixed 都是特化式最快，多系统其次，Behaviors 快于分支式。多系统在 Mixed 需要 5 倍的实体回调，依然比 Behaviors 快。单凭遍历次数无法预测总耗时。这里的多系统能顺序处理组件，单个回调很短，反伤也允许延后记录。结果不支持仅为提速把这种系统改写成行为图。
 
-Sparse 首轮分支式标准差约 52 µs，特化式在最后两个样本也出现阶跃。多系统从首轮约 17.6 µs 到复测 5.3 µs，差异足以改变排名。不能据首轮结果声称 Behaviors 在稀疏场景比多系统快，也不能把全部变化归因于 CPU 亲和性。两轮均未排除系统负载、分层编译和代码布局的影响。dan
+Sparse 首轮分支式标准差约 52 µs，特化式在最后两个样本也出现阶跃。多系统从首轮约 17.6 µs 到复测 5.3 µs，差异足以改变排名。不能据首轮结果声称 Behaviors 在稀疏场景比多系统快，也不能把全部变化归因于 CPU 亲和性。两轮均未排除系统负载、分层编译和代码布局的影响。
+
 [完整校验输出](../benchmarks/results/damage-20261221/verification.txt)列出每个场景的调度和访问次数。原始 JSON 的 Measurements 包含预热与正式样本，Statistics 包含 BenchmarkDotNet 统计结果，Memory 包含每次操作的分配。
+
+## Beta 默认预填量复测
+
+在同一次 BenchmarkDotNet 运行中比较每池预填 1 和 8 个 Graph。4,096 个实体，32 个 Archetype，单线程，无嵌套。以新建 World、建场、预填、执行首帧和释放为一次操作。下表给出均值和每次操作的托管分配量。[原始测量](../benchmarks/results/damage-20261221/startup-pool-size.json)包含 15 个测例。
+
+| 场景 | 1 个 Graph，µs / KiB | 8 个 Graph，µs / KiB |
+|---|---:|---:|
+| Full | 1074.9 / 2588 | 1797.0 / 4364 |
+| Mixed | 963.9 / 2477 | 1633.3 / 3998 |
+| Sparse | 795.6 / 2429 | 1199.3 / 3528 |
+
+本轮 CPU 亲和性为 4 和 5，和上面的单核结果分开解读。每池预填 1 个 Graph 时，三组耗时下降约 34%–41%，分配量降低约 31%–41%。这些数据描述整个建场和首帧流程，无法推出稳态帧耗时变化。两种配置都通过连续 8 帧的逐实体结果校验。
+
+在基准项目目录用以下命令复现。BehaviorsSingleGraph 显式预填 1 个，Behaviors 保留历史对照的 8 个，二者都不依赖 Runtime 的默认值。
+
+```sh
+dotnet build -c Release
+taskset -c 4,5 dotnet run -c Release --no-build -- --startup --filter '*' --job short --iterationCount 8 --warmupCount 4 --iterationTime 300 --exporters json
+```

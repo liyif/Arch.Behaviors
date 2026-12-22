@@ -13,9 +13,13 @@
         <PackageId>Arch.Behaviors.SourceGenerators</PackageId>
 
         <!-- NuGet metadata — analyzer-only development dependency. -->
-        <Version>0.3.0-alpha5</Version>
+        <Version>0.3.0-beta1</Version>
         <Authors>liyif</Authors>
-        <Description>Arch.Behaviors source generator. Emits the per-`[Behavior]` partial class boilerplate (ctor forwarding, `BindComponents`, `ResolveExternalDependencies/ConnectBehaviors`, `Descriptor`, `[ModuleInitializer]` registration) and auto-registers behavior impls into the global `BehaviorCatalog` at assembly-load time. Consumed transitively by the `Arch.Behaviors` runtime package; usually not referenced directly.</Description>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <RepositoryType>git</RepositoryType>
+        <RepositoryUrl>https://github.com/liyif/Arch.Bean.git</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/liyif/Arch.Bean</PackageProjectUrl>
+        <Description>Source generator for Arch.Behaviors. Generates component bindings, dependency wiring and behavior catalog registrations. Included in the runtime package.</Description>
         <PackageTags>arch;ecs;behavior;di;source-generator;roslyn;analyzer</PackageTags>
         <DevelopmentDependency>true</DevelopmentDependency>
         <IncludeBuildOutput>false</IncludeBuildOutput>
@@ -28,6 +32,7 @@
 
     <ItemGroup>
         <!-- Pack the repo-root README as the package README. -->
+        <None Include="..\LICENSE" Pack="true" PackagePath="\" />
         <None Include="..\README.md" Pack="true" PackagePath="\" />
     </ItemGroup>
 

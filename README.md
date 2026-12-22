@@ -2,14 +2,16 @@
 
 Composable behavior objects over the [Arch](https://github.com/genaray/Arch) ECS. Define business contracts such as `IPosition` or `IDamageable`, implement them with `[Behavior]`, and compose collaborators with `[FromBehavior]`. Implementations are selected per archetype from component requirements and exclusions.
 
-**Status: `0.3.0-alpha5` (local-failure DI redesign).** This is the breaking naming successor to Arch.Bean. The runtime targets `net6.0`, `net8.0` and `net10.0`; the generator targets `netstandard2.0`. Frozen resolution, local failure isolation, explicit repair and owned behavior cleanup are implemented; abstract implementation templates are implemented. The source is prepared for packaging; this repository does not establish that the new package has been published.
+**0.3.0-beta1** · [MIT](LICENSE) · Runtime for .NET 6, 8 and 10 · Source generator for .NET Standard 2.0
+
+[Beta migration notes](CHANGELOG.md) · [Sample scenarios](Arch.Behaviors.Sample/README.md) · [中文文档](docs/README.md)
 
 ## Install
 
-Once the new package is published, consumers reference `Arch.Behaviors` alone:
+Use the `Arch.Behaviors` package from a feed containing the beta. For a local build, see [Build and verify](#build-and-verify) and add the generated `feed/` directory to your NuGet sources.
 
 ```bash
-dotnet add package Arch.Behaviors --version 0.3.0-alpha5
+dotnet add package Arch.Behaviors --version 0.3.0-beta1
 ```
 
 The package includes `Arch.Behaviors.SourceGenerators.dll` under `analyzers/dotnet/cs/`. C# consumers discover the analyzer through NuGet. `build/Arch.Behaviors.props` provides the generator configuration. Set `ArchBehaviorsSkipGenerator=true` to opt out of generation.
@@ -60,7 +62,13 @@ using (var lease = runtime.Borrow(entity)) {
 runtime.ForEach<IPosition>(position => Console.WriteLine(position.X));
 ```
 
-A `BehaviorLease` borrows a reusable `BehaviorGraph`. Its behaviors access the current entity through their shared `Binding`. Moving the lease changes which entity those same objects represent. Copies share one borrow, which must be returned exactly once. After any copy is disposed, no copy may be used or disposed again. Query and movement APIs do not validate lease generations; non-default active leases and valid bindings are caller preconditions. Do not retain a behavior after moving or returning its lease, or store per-entity state in ordinary behavior fields. Keep entity state in ECS components. Borrow(Entity) and MoveTo(Entity) validate world ownership and entity liveness. MoveTo also requires the entity to remain in the lease’s archetype; borrow a new lease for another archetype. Structural changes while a binding is in use still require care. Entity/component reads require a bound graph and an active lease; these preconditions are not checked on each access. BindChunk resets EntityIndex to zero; MoveToIndex only assigns the index and may be called before binding, but does not itself bind component arrays. IsBound remains available for observation.
+### Lifetime and access rules
+
+- Return each `BehaviorLease` exactly once. Copies share a single borrow. After returning any copy, discard every copy. The hot path skips generation checks.
+- Keep behavior and component references within the active binding. Ordinary behavior fields survive reuse. Store entity state in ECS components.
+- `Borrow(entity)` and `MoveTo(entity)` check ownership and liveness. To switch archetypes, borrow again. `Borrow(archetype)` starts unbound. `BindChunk` selects a chunk and sets index zero. `MoveToIndex` only sets the index. Entity and component reads assume a valid binding.
+- Serialize access to each Runtime. Defer structural edits that could move entities or invalidate chunks until after traversal and lease return.
+- Keep World, provider and external resources alive while using the Runtime. Return outstanding leases before closing it. Use `await using` when cleanup is asynchronous.
 
 ## Field sources and conditions
 
@@ -137,11 +145,11 @@ In a `[Behavior]` implementation:
 
 The provider constructs ordinary services and owns their disposal. Service fields resolve once per graph, including prewarming; moving entities or returning/rerenting a graph does not resolve again. A transient service is therefore retained by its graph, not recreated per entity or borrow. Keep the provider scope alive throughout all runtime use. The runtime does not create or dispose scopes, and field injection cannot automatically validate every captured lifetime. Required service failures disable their consumer and strong dependents. Optional service failures inject default values and remain visible in the graph report. Cancellation and infrastructure failures abort the operation.
 
-Collections such as `IEnumerable<T>` use the provider's normal semantics. Arch.Behaviors does not convert arrays or IReadOnlyList<T> into provider collections. Resource dictionary entries and service registrations are independent. See `docs/di-integration.md` for the design decision and verification.
+Collections such as `IEnumerable<T>` use the provider's normal semantics. Arch.Behaviors does not convert arrays or IReadOnlyList<T> into provider collections. Resource dictionary entries and service registrations are independent.
 
 ## Resources
 
-Pass an `IReadOnlyDictionary<Type, object>` to the `resources` constructor argument. The type-to-object mapping is copied into a read-only snapshot. Objects retain caller ownership. Generated resource injection looks up `typeof(T)` exactly and casts the result; it does not search assignable types or construct resources.
+Set `BehaviorOptions.Resources` to an `IReadOnlyDictionary<Type, object>`. When supplying an explicit descriptor list, you can also pass `resources:` directly. The type-to-object mapping is copied into a read-only snapshot. Objects retain caller ownership. Generated resource injection looks up `typeof(T)` exactly and casts the result; it does not search assignable types or construct resources.
 
 `[FromResource]` fields are assigned when a graph is created, including initial pool prewarming. Renting or moving a graph does not reinject them. Reference-type resources can be shared across behaviors and runtimes; value-type resources are copied. The caller owns resource lifetime and disposal. Non-nullable fields require a non-null resource, validated before any behavior factory runs. Nullable fields permit absence or null. Wrong mapping types are rejected at Runtime construction. Missing required resources statically block only their consumer and strong dependents, before their factories execute.
 
@@ -168,7 +176,7 @@ Each archetype has one plan and one pool. Each graph has an immutable healthy su
 
 `TryGetBehavior<T>()` returns false/null for Missing, Ambiguous and Unavailable. `GetBehaviorStatus<T>()` distinguishes these from Ready. `GetBehavior<T>()` throws a contextual query error for every non-Ready state. Graph/Lease `HasUniqueBehavior` means Ready; pool `HasUniqueCandidate` describes the static plan only. Checked raw integer queries retain absent sentinel behavior for unknown/negative IDs.
 
-`initialPoolSize` defaults to 8 prewarmed graphs and is not a capacity limit. Empty sync-cleanable pools expand; async-only plans require PrepareAsync. GetBehaviors uses per-graph read-only caches; each array field gets its own snapshot. Entity/component access requires MoveTo or low-level binding; return clears that state.
+Synchronous pools prewarm one graph per archetype on first use. Nested borrows grow the pool as needed. Set `BehaviorOptions.InitialPoolSize` to prewarm more or use `Prepare(archetype, count)` to top up a specific pool. Async-only plans require `PrepareAsync`. GetBehaviors uses per-graph read-only caches; each array field gets its own snapshot. Entity/component access requires MoveTo or low-level binding; return clears that state.
 
 `Borrow<TContract>` / `TryBorrow<TContract>` select an idle graph whose selected provider is Ready, using the same full plan and pool. If idle degraded graphs exist but none have that capability, these calls return/throw a specific unavailable or busy reason and do not retry factories. `ForEach<TContract>` skips unavailable/ambiguous archetypes and returns an iteration report. Business callback exceptions propagate after returning the lease; they do not change DI health.
 
@@ -211,26 +219,17 @@ Run the sample without arguments for all scenarios, or append `-- gameplay`, `--
 
 ## Build and verify
 
-Use a .NET 10 SDK:
+Build and test with the .NET 10 SDK. The isolated package checks also use the .NET 8 runtime and Python 3. Run from the repository root.
 
 ```bash
-dotnet build Arch.Behaviors.sln
-dotnet test Arch.Behaviors.sln
-dotnet run --project Arch.Behaviors.Sample/Arch.Behaviors.Sample.csproj
-dotnet pack Arch.Behaviors/Arch.Behaviors.csproj -c Release
-dotnet pack Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj -c Release
+dotnet build Arch.Behaviors.sln -c Release
+dotnet test Arch.Behaviors.sln -c Release --no-build
+dotnet run --project Arch.Behaviors.Sample -c Release --no-build
+dotnet run --project benchmarks/Arch.Behaviors.DamageBenchmarks -c Release -- --verify
 python3 scripts/verify-packages.py
 ```
 
-The test suite covers configuration/plan isolation, strict resolution, services/resources, immutable collections, lifetimes, graph reuse and simultaneous borrow isolation, entity identity and same-/cross-assembly templates, plus generator diagnostics. Declared business contracts include transitive parent interfaces, with diamond duplicates removed and IBehavior excluded as a marker. Abstract implementation templates and inherited private fields are supported through generated composition; generic/nested templates and deriving from concrete behaviors are unsupported. Registration is process-global and mutable; each BehaviorRuntime captures a membership snapshot at construction, so late registrations apply to new runtimes. Execution metadata is deep-frozen; public Descriptors returns detached declaration copies. Duplicate concrete implementation registrations and inconsistent type/ID metadata are rejected. The runtime is not synchronized for concurrent use.
-
-The full type/member migration reference is in `docs/naming-strategy.zh-CN.md`; the retained test scope is in `docs/testing-targets.md`.
-
-The current correctness fixes and acceptance criteria are recorded in `docs/runtime-correctness.md`.
-
-The current DI design is in [docs/di-redesign.zh-CN.md](docs/di-redesign.zh-CN.md); the original strict strategy remains historical in docs/di-strategy.zh-CN.md. Current breaking changes and the complete acceptance mapping are in [docs/di-migration.zh-CN.md](docs/di-migration.zh-CN.md).
-
-Current verification is recorded in [docs/di-redesign-implementation.zh-CN.md](docs/di-redesign-implementation.zh-CN.md); docs/di-implementation-plan.zh-CN.md retains alpha4 history.
+The last command packs the runtime and standalone generator, verifies their contents, then runs independent .NET 8 and .NET 10 consumers including a cross-assembly DI scenario. It prints the output directory containing `feed/` and `verification.json`. The [CI workflow](.github/workflows/verify.yml) saves these files without publishing packages.
 
 ## Implementation templates
 
@@ -257,6 +256,6 @@ Authoring errors ARCHBEHAVIOR008–015 cover unwritable fields, multiple injecti
 
 ## Runtime performance
 
-Warm capability borrowing has a constant-time path when the queue head is Ready. Mixed-health queues retain ordered scanning. Archetype ownership uses the current World's signature lookup and reference identity. ForEach uses a per-call pooled snapshot; fully matching warmed traversal allocates only its immutable report, while skipped-archetype data has an additional result cost. These changes preserve the alpha5 resolution and lifetime rules.
+Warm capability borrowing has a constant-time path when the queue head is Ready. Mixed-health queues retain ordered scanning. Archetype ownership uses the current World's signature lookup and reference identity. ForEach uses a per-call pooled snapshot; fully matching warmed traversal allocates only its immutable report, while skipped-archetype data has an additional result cost.
 
-See the [benchmark guide](benchmarks/README.md) for reproducible workloads and both source snapshots, and the [optimization implementation record](docs/optimization-implementation.zh-CN.md) for measured results and remaining limits.
+See the [benchmark guide](benchmarks/README.md) for reproducible workloads and the [damage simulation results](docs/damage-benchmark.zh-CN.md) for comparisons with Arch queries and measurements of prewarming costs.

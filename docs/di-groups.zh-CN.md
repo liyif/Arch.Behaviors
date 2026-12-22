@@ -68,7 +68,7 @@ system.Tick();
 
 ## 配置与手动构造
 
-默认组使用 `BehaviorOptions`，类型组使用 `BehaviorOptions<TGroup>`。配置可以省略，初始池大小默认为 8。需要每局独立资源时，可按 Scoped 注册对应的配置工厂。Runtime 在构造时复制资源映射并冻结描述符，资源对象本身仍归调用方所有。容器中的 `IEnumerable<BehaviorDescriptor>` 不参与自动目录选择。
+默认组使用 `BehaviorOptions`，类型组使用 `BehaviorOptions<TGroup>`。配置可以省略，同步池首次使用时默认预填 1 个 Graph。同步嵌套借用可按需扩容。需要固定预热量时显式设置 InitialPoolSize，异步池使用 PrepareAsync。需要每局独立资源时，可按 Scoped 注册对应的配置工厂。Runtime 在构造时复制资源映射并冻结描述符，资源对象本身仍归调用方所有。容器中的 `IEnumerable<BehaviorDescriptor>` 不参与自动目录选择。
 
 ```csharp
 using var combat = new BehaviorRuntime<Combat>(world, options: new() {

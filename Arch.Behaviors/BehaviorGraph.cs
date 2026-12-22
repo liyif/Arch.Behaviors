@@ -7,7 +7,7 @@ using Arch.Core;
 
 namespace Arch.Behaviors;
 
-public class BehaviorGraph {
+public sealed class BehaviorGraph {
     private bool _canQuery, _destroyed, _resolvingExternal;
     private int _constructingIndex = -1;
     private readonly BehaviorBase?[] _slots;

@@ -1,14 +1,10 @@
-# Arch.Behaviors DI 重新设计：稳定解析、局部失败与显式恢复
+# 行为解析、局部失败与显式恢复
 
-日期：2026-10-16。实现基线：`2358fbc`，0.3.0-alpha4，现有测试 162 项。
+每个 Runtime 独立管理自己的目录快照、计划和池。注册方式和服务作用域见[分组与 DI](di-groups.zh-CN.md)。
 
-**状态：alpha5 已实现并通过验收。** 本文是本轮实现规范；实际验证记录见 [重新设计实施记录](di-redesign-implementation.zh-CN.md)。alpha4 实现和历史验收见 [原策略](di-strategy.zh-CN.md)、[实施计划](di-implementation-plan.zh-CN.md)。本轮根据用户“做吧”的指令实施。
+## 1. 装配与失败隔离
 
-## 1. 要解决的问题和最终选择
-
-目前，一个适用实现的 One/Optional 歧义、必需资源缺失、服务解析异常或构造异常，都可能阻止整个 Graph 创建。在游戏中，一个可选效果实现出错，不应顺带使移动、战斗等独立能力消失。
-
-重新设计保留每 archetype 一个计划、一个池；每个 Graph 装配该计划中的全部可用实现，并发布引用完整的健康子集。故障只沿强依赖传播。Optional 和普通 Many 接受降级；严格查询和启动验收由调用方显式选择。
+每个 Archetype 对应一个计划和一个池。每个 Graph 按计划装配全部可用实现。某个效果构造失败时，依赖它的必需消费者也会失效，独立的移动和战斗能力仍可用。
 
 | 决策 | 约定 |
 |---|---|
@@ -40,7 +36,7 @@ Behavior 是有身份、有实现继承、有协作引用的对象；它通过 B
 5. 发布集合对所有强边封闭；发布集合之外的实例不会出现在任何已发布 Behavior 字段或查询缓存中。
 6. Graph 发布后，健康集合、Behavior 引用、外部依赖和诊断快照保持稳定，直到销毁。
 7. 没有消费者的健康实现仍可被公开查询。不能按“是否被引用”清除这些实现。
-8. 所有权规则和公开 Entity 入口的身份验证继续有效。2026-10-23 性能契约调整：Lease 不再维护/验证代次；活动 Lease、绑定后访问和归还后不再使用均为调用方前提，见 [检查精简记录](hot-path-contract.zh-CN.md)。
+8. 每次借用只归还一次。Lease 的副本共享同一次借用。归还后所有副本失效，运行库不做代际检查。访问组件前必须完成绑定，详见[借用规则](../README.md#lifetime-and-access-rules)。
 
 ## 3. 四种来源和故障语义
 
@@ -60,7 +56,7 @@ RequireAll 是新增的显式选项，只允许用于 FromBehavior 集合，其�
 
 nullable 外层集合仍为 Many，始终赋非 null 集合。行为集合形状与外部服务集合语义保持分离：FromService 的 IEnumerable<T> 仍按精确 CLR 服务类型交给 provider，运行库不拆解其元素。
 
-可空外部依赖的异常降级是对现有语义的显式修改。缺失是正常情况，抛错是可观测故障；两者都可注入默认值，但报告必须区分。OperationCanceledException、内存耗尽及运行库协议错误不按普通可选故障吞掉。
+缺失是正常情况，抛错是可观测故障；两者都可注入默认值，但报告必须区分。OperationCanceledException、内存耗尽及运行库协议错误不按普通可选故障吞掉。
 
 ## 4. 纯计划：先确定意义，再处理运行结果
 
@@ -106,7 +102,7 @@ U 只增不减，最多新增 |V| 个节点，因此一定终止。它是包含 
 
 保证针对固定失败种子成立。用户工厂和服务的外部副作用可能改变后续尝试的失败种子，运行库不承诺这些用户代码任意重排都等价。实际执行采用固定描述符/字段顺序。
 
-可空字段是否为 null、Many 的长度以及业务回调的判断，不反向参与可用性求解。本轮不允许“缺少某 Behavior 时启用另一个 Behavior”这类负依赖规则。组件排除条件可保留，因为 archetype 的组件签名在计划中固定。
+可空字段是否为 null、Many 的长度以及业务回调的判断，不反向参与可用性求解。不支持“缺少某 Behavior 时启用另一个 Behavior”这类负依赖规则。组件排除条件可保留，因为 archetype 的组件签名在计划中固定。
 
 ### 5.1 典型结果
 
@@ -128,29 +124,9 @@ U 只增不减，最多新增 |V| 个节点，因此一定终止。它是包含 
 
 此时 GetBehaviors<IA>() 可返回 X，但 GetBehavior<IA>() 仍是 Ambiguous。移除 A 后不重新把 X 判为唯一，再复活 B，再恢复 A。用户需通过组件约束、优先级或契约设计消除这种歧义。
 
-## 6. 装配流程：完整引用发布，局部失败隔离
+## 6. Graph 装配顺序
 
-### 6.1 与原有实现对照
-
-这里必须区分**依赖计划解析**、**外部对象解析**和**Behavior 引用连接**。依赖计划一定先于实例创建，不能把整个过程说成“先创建实例再解析依赖”。
-
-当前源码的实际顺序：
-
-1. BehaviorPlanCompiler.Compile 先按组件条件过滤，再用 One 提供者存在性求不动点，最后产生 Sparse/SparseUnique/SparseList 与报告。
-2. ArchetypeBehaviorPool 在任何 Graph 工厂之前拒绝 CanInstantiate=false，并校验必需资源。
-3. BehaviorGraph.Construct 调用所有存活 descriptor.Factory(Binding)，验证并接管实例。
-4. BuildCollections 创建集合，然后 InjectDependencies 执行字段赋值。
-5. 生成的 InjectDependencies 在每个声明层依次处理 Behavior、Service、Resource，模板基类先执行。
-
-完整 DI 改造前的 d293f27 也是先由池确定 Survivors/Sparse，再在 Graph 中批量 Factory，最后批量 InjectDependencies。新设计沿用原有“计划先行、对象后建、引用后连”的骨架。
-
-需要修改的是：池的全局不可构造门禁、构造失败的全图回滚粒度，以及混在同一生成方法中的外部解析和引用连接。原有结构并不缺少先期解析，不能为了重设计重复发明这一层。
-
-生成构造函数目前仅为 `Behavior(BehaviorBindingContext ctx) : base(ctx) { }`，不提供用户的服务构造函数注入。因此 Service/Resource 在实例创建之后赋字段，是现有字段注入协议的选择。只有循环 Behavior 引用需要等目标对象创建后才能连接；外部服务本身没有必须后置的约束。
-
-本轮继续使用字段注入，保留外部解析在构造后的顺序，避免另引入一套外部依赖暂存包和构造参数协议；必需资源仍提前静态检查。将来若明确支持服务构造函数注入，应设计“外部依赖先取值 → 构造对象 → 连接循环 Behavior 引用”的独立迁移，不能在本提案中含糊承诺。
-
-### 6.2 拟议阶段
+生成的构造函数只接收 BehaviorBindingContext。构造后先解析外部字段，再连接行为引用。先创建对象再连接引用，允许行为之间存在循环依赖。
 
 | 阶段 | 执行内容 | 可执行用户代码 |
 |---|---|---|
@@ -166,7 +142,7 @@ U 只增不减，最多新增 |V| 个节点，因此一定终止。它是包含 
 
 阶段 4 不能调用用户属性 setter 或任意 OnReady 回调，也不能再次调用 provider。字段的最终内容从 Ready 和冻结绑定直接计算，循环只需要对象引用已经创建，无需按依赖拓扑构造。
 
-生成器将现有 InjectDependencies 拆为 ResolveExternalDependencies 和 ConnectBehaviors；构造、BindComponents 继续独立。每个抽象模板的各阶段调用其直接基类一次，私有继承字段仍由所在声明层赋值。具体方法名属实现细节，不增加公共可替换容器接口。
+生成器分别生成 ResolveExternalDependencies、ConnectBehaviors 和 BindComponents。每个抽象模板的各阶段调用其直接基类一次，私有继承字段仍由所在声明层赋值。具体方法名属实现细节，不增加公共可替换容器接口。
 
 如果阶段 4 出现缓存类型错配、生成协议不兼容等错误，应撤销本次 Graph，清理全部已拥有对象。不能发布字段只连接了一半的对象。这类内部故障与“某个可选服务工厂失败”有不同的处理层级。
 
@@ -186,7 +162,7 @@ Runtime 关闭仍拒绝活动 Lease；同步关闭拒绝实际拥有的 async-on
 
 ## 8. 查询：计划身份与实例健康分开
 
-新增统一状态 BehaviorAvailability：
+BehaviorAvailability 由计划与当前 Graph 共同决定。
 
 | 计划状态 | 本 Graph 状态 | 查询状态 |
 |---|---|---|
@@ -204,14 +180,15 @@ lease.GetBehaviorStatus<IMovement>();       // 不解析服务，不构造对象
 lease.TryGetBehavior<IMovement>(out var m); // 仅 Ready 为 true
 lease.GetBehavior<IMovement>();             // 非 Ready 给出具体领域错误
 lease.GetBehaviors<IEffect>();              // 全部健康提供者，稳定顺序
-lease.Report;                              // 本 Graph 的不可变装配报告
+var report = lease.Report;                              // 本 Graph 的不可变装配报告
 ```
 
-上面接口已在 alpha5 实现。TryGetBehavior 对 Missing/Ambiguous/Unavailable 都返回 false/null，这是显式破坏性修改；需要区分原因时查询状态或报告。失效 Lease、错误 World、已关闭 Runtime 仍抛程序使用错误。原始整数 ID 查询保留现有 unsigned 范围检查，负数/未知 ID 视为 Missing；元数据中的非法 ID 则在配置冻结时拒绝。
+TryGetBehavior 对 Missing、Ambiguous、Unavailable 返回 false 或 null。需要区分原因时查询状态或报告。原始整数 ID 查询将负数和未知 ID 视为 Missing，配置冻结时会拒绝元数据中的非法 ID。
+
 
 GetBehaviors 返回按计划顺序过滤后的只读缓存，不能为空引用。每个数组字段取得独立快照；不同字段不能通过数组修改影响缓存或其他对象。Graph.Behaviors 只暴露 Ready 实例，不泄露内部含空槽的创建数组。
 
-Graph/Lease 的 HasUniqueBehavior 改为“唯一绑定且对象 Ready”。池只掌握候选计划时使用 HasUniqueCandidate，避免把静态唯一性误称为实例可用性。任何查询、MoveTo、租借归还都不触发 provider 或健康状态重算。
+Graph/Lease 的 HasUniqueBehavior 改为“唯一绑定且对象 Ready”。池只掌握候选计划时使用 HasUniqueCandidate，避免把静态唯一性误称为实例可用性。复用现有 Graph 时，查询、移动和归还均不重新解析服务。
 
 ## 9. 池和游戏遍历
 
@@ -219,7 +196,7 @@ Graph/Lease 的 HasUniqueBehavior 改为“唯一绑定且对象 Ready”。池�
 
 Borrow(entity/archetype) 借出一个已发布 Graph，允许 Degraded；调用方通过 TryGetBehavior 或 Many 使用其中的能力。池为空时，保留同步可清理计划的按需扩容；异步计划必须预热。
 
-增加 Borrow<TContract>/TryBorrow<TContract>，含义是借出的 Graph 必须已经有该单值 Ready。仍装配同一个全量计划、使用同一个池；TContract 不改变候选集合和池身份。TryBorrow 用 out BehaviorLease 返回结果，失败时 Lease 为 default，另提供精简的失败原因。
+Borrow<TContract> 和 TryBorrow<TContract> 要求借出的 Graph 必须已经有该单值 Ready。仍装配同一个全量计划、使用同一个池；TContract 不改变候选集合和池身份。TryBorrow 用 out BehaviorLease 返回结果，失败时 Lease 为 default，另提供精简的失败原因。
 
 池查找具有该能力的空闲 Graph，必要时扫描空闲队列，不分裂为按能力的对象池。没有匹配项时区分：结构缺失、歧义、观察到的不可用、匹配实例正在借用、需要异步预热。不可根据某一个失败 Graph 推断整个契约永远不可用。
 
@@ -237,7 +214,7 @@ ForEach 为每个相关 archetype 选择具有 TContract Ready 的空闲 Graph�
 
 外部 transient 服务、工厂和环境状态可能使同池 G1 有 ICombat，G2 没有。Runtime 不承诺池内能力完全一致。能力借用保证当前 Lease；普通借用只保证所借 Graph 的引用完整性。确定性游戏应在启动时准备实例、显式验收所需能力，并使用稳定外部配置。
 
-初始池大小继续是预热数量而非上限。报告和缓存按 Graph 保存；池可维护可用能力计数加速查找，但不得用一个池级别的故障位污染全部实例。暂不添加线程安全、每实体容器 scope 或 per-Behavior lifetime。
+同步池首次使用默认预填 1 个 Graph。嵌套借用耗尽空闲实例时，池可按需扩容。仅支持异步清理的实现需要提前调用 PrepareAsync。
 
 ## 10. Prepare、验收和恢复
 
@@ -303,77 +280,8 @@ Complete 表示没有装配故障、静态阻塞或字段降级；正常结构�
 | 生成连接协议损坏、缓存类型错误 | 撤销本次新 Graph/准备批次 |
 | 取消、进程资源耗尽 | 操作级传播，尽力清理；不伪装为插件缺失 |
 | 用户 Apply/Tick/遍历回调异常 | 业务执行层处理，DI 健康不自动变化 |
-| 错误 World、失效 Lease、非法元数据 ID、重入 | 立即报使用错误 |
+| 错误 World、非法元数据 ID、装配期间重入 | 立即报使用错误 |
 
 保留原始异常和实现/字段上下文，不把所有错误改成一句“Graph 不可构造”。插件目录本身损坏若需隔离，应由应用加载器在交给 Runtime 前验证并排除；DI 不应容忍冲突身份。
 
-通知应基于装配/修复结果发出，不在每次 TryGet 中重复记录。诊断观察者的普通异常隔离并计入操作通知错误，不撤销已发布 Graph；取消等操作级信号仍有明确处理。观察回调不能在尚未发布的对象上执行，也不能重入装配。原 PoolExhausted/歧义事件需要迁移到这套发布后通知规则。
-
-## 12. 实现组织与版本迁移
-
-内部保持三个主要职责：BehaviorPlanCompiler 产生不可变计划；Graph 装配器执行阶段和故障传播；Runtime/ArchetypeBehaviorPool 管理发布、借还及维护。反向边、失败位图、字段成功位和装配暂存对象均为内部结构，不导出公共 Resolver、ContainerBackend、ClosureBuilder 等扩展接口。
-
-外部 provider 是已有的真实可替换入口。Microsoft DI、Autofac 或其他容器由调用方在应用组合入口构建一次，传入 IServiceProvider；高级 scope 生命周期也由调用方管理。Arch.Behaviors 负责 ECS 适用性、循环行为引用和池化，不让容器接管这些职责。
-
-| 现状 | 新设计 |
-|---|---|
-| One/Optional 歧义导致全局 CanInstantiate=false | One 局部阻塞，Optional 降级；契约状态保留歧义 |
-| 任一构造/必需外部依赖失败，整个 Graph 撤销 | 实现故障传播，健康子集发布 |
-| InjectDependencies 混合 Behavior 与外部注入 | 分离外部解析和最终 Behavior 连接 |
-| Resource 缺失在全计划前置抛错 | 每实现静态阻塞并传播 |
-| nullable service provider 异常仍传播 | 默认值加故障报告 |
-| TryGet 在歧义时抛错 | 对领域非 Ready 返回 false；状态入口给出原因 |
-| Many 是全部存活计划提供者 | 是本 Graph 的健康计划提供者 |
-| 池、Graph、Lease 共用静态唯一性 | 候选唯一性和实例 Ready 分开 |
-| ForEach 全局严格预检 | 能力借用、局部跳过、返回报告 |
-| Prepare 只成功或抛错 | 返回准备报告，支持显式严格验收 |
-| 没有显式恢复 | 无活动 Lease 的 RepairAsync，整 Graph 替换 |
-
-构造期间的 Binding 服务/资源解析方法收束为生成装配协议可调用的入口；业务方法不再通过它偷偷重新解析依赖。业务需要动态服务时应显式注入其业务工厂/访问器，动态结果不计入 DI 的构造保证。这是拟议破坏性修改，需要检查手写 descriptor 用户并给出迁移说明。
-
-生成协议需升级：拟使用 descriptor schema 5、template schema 2，发布时确认未被其他变更占用。旧生成物必须清晰报版本不兼容，不能混用新阶段与旧 InjectDependencies。跨程序集模板、手写 descriptor、包消费者和 analyzer 全部重建。包版本进入下一预发布版本，不把语义改变伪装成兼容补丁。
-
-AGENTS、原策略、集成说明、迁移指南、示例和原有严格测试，在实现相应切片时同步更新。历史文件保留 alpha4 验收并明确标注；当前规则写入 README、AGENTS 和迁移指南。
-
-## 13. 验收矩阵
-
-| 场景 | 必须证明 |
-|---|---|
-| 一个 Many 元素的构造失败 | 消费者及其他元素仍可用；顺序不变；报告定位故障 |
-| One 链、强环、自依赖、RequireAll | 正确传播且无悬空引用；无故障环可创建 |
-| 弱环/混合环 | 不把软边加入失效闭包 |
-| 单值胜出者失败 | 不提升落选者；TryGet=false；Many 保留健康落选者 |
-| 歧义环 | 不重排、不复活；纯 Explain 不调用工厂 |
-| 健康孤立实现 | 消费者失败后依然可公开查询 |
-| 可选服务缺失/抛错/错误类型/合法默认值 | 缺失正常，异常可诊断，成功位不靠值是否等于 default |
-| 必需资源缺失 | 不调用被静态阻塞对象的工厂，不影响独立实现 |
-| 模板继承/跨程序集私有字段 | 每阶段各声明层一次；不因拆阶段漏注入或重复 provider 调用 |
-| 部分初始化/Dispose 异常/重复实例返回 | 所有权正确、清理至多尝试一次、独立对象可发布 |
-| 池内 G1 Ready / G2 不可用 | 能力借用选 G1；普通借用报告真实健康；忙与失败区分 |
-| 多 archetype ForEach | 无关故障不阻止健康回调；业务异常可靠归还 Lease |
-| Prepare(0)/零实例验收 | 不调用用户代码，不把未观察服务视为已验证 |
-| 批次基础设施失败/取消 | 新增 Graph 回滚，原池保持，原始错误不丢失 |
-| Repair 部分改善/能力退化 | 前者可替换，后者保留旧对象；活动 Lease 时拒绝维护 |
-| Repair 提交后清理失败 | 新 Graph 仍可借，不尝试复活已清理旧对象 |
-| async-only 类型 | 同步路径提前拒绝，异步失败能完整清理 |
-| 查询/移动/归还 | 无工厂/provider 调用，无引用重连接，无隐式恢复 |
-| 包与目标框架 | net6/net8/net10 运行库、netstandard2 生成器及真实 PackageReference 消费者 |
-
-## 14. 实施切片
-
-1. **计划与不动点。** 引入冻结绑定、强边和静态阻塞；以公开 Explain/查询场景验证强弱环、歧义和顺序。保持工厂零执行。
-2. **生成协议。** 增加 RequireAll 诊断、分离外部解析/行为连接、升级两类 schema，先贯通模板继承与包消费者。
-3. **局部装配。** 实现节点失败、外部依赖成功位、最终缓存和报告；验证所有权、部分初始化和清理。
-4. **查询与池。** 接通 Ready 状态、TryGet、能力借用、池内差异、ForEach 局部跳过；删除旧全局 CanInstantiate 门禁。
-5. **准备与恢复。** 报告式 Prepare、显式严格验收、事务式 RepairAsync；验证取消和提交后的清理。
-6. **迁移和游戏示例。** 演示故障效果插件不影响移动、显式恢复、业务调度异常处理；更新文档，完成全套构建/测试/示例/打包/独立消费验收。
-
-每个切片保留可运行的纵向路径，不先堆叠未使用的公共抽象。新行为对应新的验收场景；现有 162 项测试是基线，不能被当作新语义已经验证的证据。
-
-## 15. 设计验证范围
-
-本提案另以有限图模型验证两阶段固定点、强边失败传播、处理顺序无关、失败种子单调性、健康集合封闭性，以及冻结选择和恢复接受条件。2026-10-16 验证通过 102,902 条断言，覆盖不超过三个节点的全部 530 张有向强依赖图（包含自环）、4,164 个失败种子场景、24,708 个队列处理顺序场景和 5,832 个结构候选场景。
-
-这些是设计模型验证，不是新增运行库测试；不能替代生成器、对象生命周期或 .NET 集成测试。原实现核对范围包括当前 PlanCompiler、Graph、Pool、Lifetime、生成构造函数及 DependencyInjectionEmitter，并对照 d293f27 的 Graph。
-
-完整设计的关键保证是：适用性和单值意义先固定，故障只沿强边扩散，发布前一次性完成引用连接，恢复在下一次明确尝试中进行。业务调用因此能看到稳定、可诊断的健康子集。
+装配和修复通知在发布后发出。观察者的普通异常记录在操作报告或 LastNotificationErrors 中，已发布的 Graph 仍然有效。观察回调不能重入同一 Runtime 的装配流程。

@@ -6,13 +6,13 @@
 - Runtime targets net6/net8/net10; generator netstandard2; tests/sample net10; independent TemplateLibrary net8/net10. PolySharp supplies required-member attributes where needed.
 - Verify runtime and generator packages in Release and a separate PackageReference consumer. Runtime bundles one generator under analyzers/dotnet/cs/. Generator has no runtime assembly reference and no lib payload.
 - Tests use xUnit/FluentAssertions and GeneratorAssembly alias for direct Roslyn diagnostics. TestTile.X emits known CS0649. Generated binding constructors locally suppress CS8618. Never edit obj-generated/ignored output.
-- Current redesign specification is docs/di-redesign.zh-CN.md; actual verification is docs/di-redesign-implementation.zh-CN.md. Original di-strategy/di-implementation-plan files document alpha4 history.
+- See docs/README.md for the documentation index and docs/di-redesign.zh-CN.md for resolution and recovery rules. Verify packages with scripts/verify-packages.py.
 
 ## Layout and naming
 
 - Runtime, generator, tests, TemplateLibrary and sample are separate projects. Do not restore duplicate nested generator directories or the removed runtime handwritten example.
 - Behavior is a composable object backed by ECS Binding. Business contracts derive IBehavior; implementations usually end in Behavior. Runtime owns archetype pools; Lease borrows a movable Graph; Descriptor declares one implementation.
-- Preserve Arch.Behaviors naming. docs/naming-strategy.zh-CN.md records historical names. Do not introduce Bean/Autowired/Impl vocabulary or rename accurate generic utilities.
+- Preserve Arch.Behaviors naming. Do not introduce Bean/Autowired/Impl vocabulary or rename accurate generic utilities.
 - Runtime files use #region usings and file-scoped namespace. Nullable is enabled; generated code uses global-qualified names and #nullable enable. Same-assembly overrides use protected internal; consumer overrides use protected.
 
 ## Generator protocol
@@ -46,7 +46,7 @@
 - GetBehaviorStatus distinguishes Missing/Ambiguous/Unavailable/Ready. TryGet is false/null for all non-Ready domain states; GetBehavior throws contextual BehaviorQueryException. Raw integer query unsigned bounds retain absent sentinel behavior for negative/unknown IDs. Invalid descriptor IDs are rejected at freeze.
 - GetBehaviors returns cached readonly healthy providers in plan order; each injected array is an independent snapshot. Graph.Behaviors exposes only healthy objects. HasUniqueBehavior on Graph/Lease means Ready; pool HasUniqueCandidate describes static selection.
 - Cached Many views use an internal array-backed ReadOnlyCollection subclass that reimplements IReadOnlyList Count/index access directly. Preserve IList/non-generic readonly behavior and covariance; do not expose the backing array.
-- Ordinary Borrow may return Degraded. Borrow<T>/TryBorrow<T> select a Ready idle Graph using the same full pool. No factory retry when idle degraded graphs exist; distinguish Busy, Unavailable, Missing, Ambiguous and AsyncPreparationRequired. Empty sync-cleanable pools expand; InitialPoolSize (default 8) is a prewarm count, not a limit.
+- Ordinary Borrow may return Degraded. Borrow<T>/TryBorrow<T> select a Ready idle Graph using the same full pool. No factory retry when idle degraded graphs exist; distinguish Busy, Unavailable, Missing, Ambiguous and AsyncPreparationRequired. Empty sync-cleanable pools expand; InitialPoolSize (default 1) is a prewarm count, not a limit.
 - ForEach skips unavailable/ambiguous archetypes and returns an iteration report; unrelated faults do not block healthy callbacks. Business exceptions propagate after Lease return and do not mutate DI health.
 - ForEach trusts its own World archetype snapshot, resolves the contract ID once and uses the capability core with cached plans; a successful borrow permits direct internal Ready-slot access. Public archetype entrypoints still validate World ownership/liveness. This does not extend structural-edit safety while bindings are active.
 - Prepare/PrepareAsync top up idle graphs and return observations. Prepare(0) performs static validation without factories/provider; zero observations never prove service readiness. RequireReady<T>/ThrowIfIncomplete are explicit startup checks. Cancellation/infrastructure failure rolls back only new graphs, preserving the old pool.

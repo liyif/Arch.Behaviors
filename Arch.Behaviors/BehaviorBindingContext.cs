@@ -6,21 +6,21 @@ using Arch.Core;
 
 namespace Arch.Behaviors;
 
-public class BehaviorBindingContext {
+public sealed class BehaviorBindingContext {
     private bool _isBound;
     public bool IsBound => _isBound;
     internal void ClearBinding() => _isBound = false;
     internal void MarkBound() => _isBound = true;
     /// <summary>Accesses the current entity. Requires a bound graph and an active lease.</summary>
     public ref readonly Entity Entity => ref Archetype.GetChunk(ChunkIndex).Entity(EntityIndex);
-    public World World { get; internal set; }
-    public BehaviorRuntime Runtime { get; internal set; }
-    public BehaviorGraph Graph { get; internal set; }
-    public Archetype Archetype { get; internal set; }
+    public World World { get; }
+    public BehaviorRuntime Runtime { get; }
+    public BehaviorGraph Graph { get; }
+    public Archetype Archetype { get; }
     public int ChunkIndex { get; internal set; }
     public int EntityIndex { get; internal set; }
 
-    public BehaviorBindingContext(BehaviorGraph graph) {
+    internal BehaviorBindingContext(BehaviorGraph graph) {
         World = graph.Pool.World;
         Archetype = graph.Pool.Archetype;
         Runtime = graph.Pool.Runtime;

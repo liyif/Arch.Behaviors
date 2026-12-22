@@ -2,8 +2,9 @@ namespace Arch.Behaviors;
 
 /// <summary>Construction settings for the default runtime. Resource values remain caller-owned.</summary>
 public class BehaviorOptions {
-    internal const int DefaultPoolSize = 8;
+    internal const int DefaultPoolSize = 1;
 
+    /// <summary>Graphs prewarmed per synchronous pool on first use. Defaults to one. Nested borrows can grow the pool.</summary>
     public int InitialPoolSize { get; init; } = DefaultPoolSize;
     public IReadOnlyDictionary<Type, object>? Resources { get; init; }
 

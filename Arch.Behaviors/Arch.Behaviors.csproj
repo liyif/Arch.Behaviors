@@ -9,9 +9,13 @@
         <!-- NuGet packaging — runtime library bundling the source generator as an analyzer DLL. -->
         <IsPackable>true</IsPackable>
         <PackageId>Arch.Behaviors</PackageId>
-        <Version>0.3.0-alpha5</Version>
+        <Version>0.3.0-beta1</Version>
         <Authors>liyif</Authors>
-        <Description>Dependency-injection layer for the Arch ECS: declare behavior implementations with [Behavior], inject collaborators with [FromBehavior], expose components with [FromComponent], gate by archetype with [RequiresComponent]/[ExcludesComponent]. The source generator emits the per-impl ctor/BindComponents/ResolveExternalDependencies/ConnectBehaviors/Descriptor boilerplate and auto-registers impls into the global BehaviorCatalog at assembly-load time via [ModuleInitializer].</Description>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <RepositoryType>git</RepositoryType>
+        <RepositoryUrl>https://github.com/liyif/Arch.Bean.git</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/liyif/Arch.Bean</PackageProjectUrl>
+        <Description>Compose behavior objects for Arch ECS using generated component bindings, typed behavior groups and pooled object graphs.</Description>
         <PackageTags>arch;ecs;behavior;di;dependency-injection;source-generator</PackageTags>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -46,6 +50,7 @@
                           PrivateAssets="all" />
         <None Include="build\Arch.Behaviors.props" Pack="true" PackagePath="build\" />
         <!-- Pack the repo-root README as the package README. -->
+        <None Include="..\LICENSE" Pack="true" PackagePath="\" />
         <None Include="..\README.md" Pack="true" PackagePath="\" />
     </ItemGroup>
 

@@ -76,7 +76,7 @@ internal static class Verification {
         var spec = scene.Spec;
         var expected = new State[spec.Entities];
         for (var i = 0; i < spec.Entities; i++) expected[i] = State.Create(i, spec.Strikes);
-        // One complete pool rotation and two shield recharge cycles.
+        // At least one complete pool rotation and two shield recharge cycles.
         for (var frame = 1; frame <= 8; frame++) {
             run();
             behaviors?.Check(spec.Entities);
@@ -103,6 +103,8 @@ internal static class Verification {
         using (var scene = new Scene(spec)) Check(scene, new SpecializedPass(scene.World, scene.Masks).Run);
         using (var scene = new Scene(spec))
         using (var pass = new BehaviorPass(scene.World)) Check(scene, pass.Run, pass);
+        using (var scene = new Scene(spec))
+        using (var pass = new BehaviorPass(scene.World, poolSize: 1)) Check(scene, pass.Run, pass);
         Console.WriteLine("OK");
     }
 }

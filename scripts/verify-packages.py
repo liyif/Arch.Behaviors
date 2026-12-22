@@ -140,23 +140,32 @@ using System.Text.Json;
 using var world = World.Create();
 var e = world.Create(new Tag());
 await using var provider = new ServiceCollection().AddSingleton(world).AddScoped<ScopeProbe>()
-    .AddSingleton(new BehaviorOptions<First> { InitialPoolSize = 1 })
+    .AddSingleton(new BehaviorOptions<First> { InitialPoolSize = 2 })
     .AddScoped<BehaviorRuntime<First>>()
     .AddSingleton<BehaviorRuntime<Second>>()
     .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-ScopeProbe stamp;
-await using (var scope = provider.CreateAsyncScope()) {
-    var sp = scope.ServiceProvider;
-    var a = sp.GetRequiredService<BehaviorRuntime<First>>();
-    var b = sp.GetRequiredService<BehaviorRuntime<Second>>();
-    if (a.InitialPoolSize != 1 || a.Descriptors.Count != 2 || b.Descriptors.Count != 1) throw new Exception("Group membership");
-    a.ForEach<IWriter>(x => x.Write());
-    b.ForEach<IReader>(x => { if (x.Read() != 42) throw new Exception("World data"); });
-    stamp = sp.GetRequiredService<ScopeProbe>();
-    if (stamp.Disposed || !ReferenceEquals(Writer.Stamp, stamp)) throw new Exception("Scoped identity");
+var reader = provider.GetRequiredService<BehaviorRuntime<Second>>();
+for (int match = 1; match <= 2; match++) {
+    ScopeProbe stamp;
+    Writer.Closed = 0;
+    await using (var scope = provider.CreateAsyncScope()) {
+        var sp = scope.ServiceProvider;
+        var a = sp.GetRequiredService<BehaviorRuntime<First>>();
+        var b = sp.GetRequiredService<BehaviorRuntime<Second>>();
+        if (!ReferenceEquals(reader, b) || a.InitialPoolSize != 2 || b.InitialPoolSize != 1 ||
+            a.Descriptors.Count != 2 || b.Descriptors.Count != 1) throw new Exception("Group configuration");
+        for (int tick = 1; tick <= 3; tick++) {
+            int expected = (match - 1) * 3 + tick;
+            a.ForEach<IWriter>(x => x.Write());
+            var report = b.ForEach<IReader>(x => { if (x.Read() != expected) throw new Exception("World data"); });
+            if (report.ProcessedEntityCount != 1) throw new Exception("Missed tick");
+        }
+        stamp = sp.GetRequiredService<ScopeProbe>();
+        if (stamp.Disposed || !ReferenceEquals(Writer.Stamp, stamp)) throw new Exception("Scoped identity");
+    }
+    if (!stamp.Disposed || Writer.Closed != 2 || !world.IsAlive(e)) throw new Exception("Cleanup ownership");
 }
-if (!stamp.Disposed || !Writer.Closed || !world.IsAlive(e)) throw new Exception("Cleanup ownership");
-Console.WriteLine(JsonSerializer.Serialize(new { status = "passed", groups = 2, independentCleanup = true }));
+Console.WriteLine(JsonSerializer.Serialize(new { status = "passed", groups = 2, scopes = 2, ticks = 6 }));
 public struct Tag { public int Value; }
 public sealed class Second;
 public interface IWriter : IBehavior { void Write(); }
@@ -166,9 +175,9 @@ public sealed partial class Writer : BehaviorBase, IWriter, IDisposable {
     [FromService] private ScopeProbe _stamp;
     [FromComponent] private ComponentRef<Tag> _tag;
     public static ScopeProbe? Stamp;
-    public static bool Closed;
-    public void Write() { _tag.Value.Value = 42; Stamp = _stamp; }
-    public void Dispose() => Closed = true;
+    public static int Closed;
+    public void Write() { _tag.Value.Value++; Stamp = _stamp; }
+    public void Dispose() => Closed++;
 }
 [Behavior, BehaviorGroup<Second>]
 public sealed partial class Reader : BehaviorBase, IReader {
@@ -202,17 +211,25 @@ def main():
             assert set(libs) == expected, libs
             nuspec = package.read(next(p for p in package.namelist() if p.endswith(".nuspec"))).decode()
             assert "Microsoft.Extensions.DependencyInjection" not in nuspec
+            metadata = ET.fromstring(nuspec).find("{*}metadata")
+            assert metadata.findtext("{*}version") == VERSION
+            assert metadata.findtext("{*}license") == "MIT"
+            assert metadata.find("{*}repository").get("type") == "git"
+            for filename in ["LICENSE", "README.md"]:
+                assert package.read(filename) == (ROOT / filename).read_bytes(), filename
         layouts.append(dict(package=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), analyzers=analyzers, libs=libs))
     # The standalone path compiles a fresh runtime ProjectReference, never a copied binary.
     snapshot = output / "source"
     snapshot.mkdir(exist_ok=True)
     for directory in ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]:
         shutil.copytree(ROOT / directory, snapshot / directory, ignore=shutil.ignore_patterns("bin", "obj"), dirs_exist_ok=True)
-    shutil.copy2(ROOT / "README.md", snapshot / "README.md")
+    for filename in ["README.md", "LICENSE"]:
+        shutil.copy2(ROOT / filename, snapshot / filename)
+    dependencies = Path(env.get("NUGET_PACKAGES", Path.home() / ".nuget/packages")).resolve()
     config = output / "NuGet.Config"
     config.write_text(f'''<configuration><packageSources><clear />
       <add key="candidate" value="{escape(str(feed))}" />
-      <add key="cached-dependencies" value="{escape(str(Path.home() / '.nuget/packages'))}" />
+      <add key="cached-dependencies" value="{escape(str(dependencies))}" />
     </packageSources></configuration>''')
     cache = output / "packages"
     results = []
