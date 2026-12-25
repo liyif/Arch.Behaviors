@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack and execute independent net8/net10 consumers of the runtime and generator packages, including standard DI."""
+"""Pack and execute the net6 README example and independent net8/net10 consumers of the runtime and generator packages, including standard DI."""
 import argparse
 import hashlib
 from html import escape
@@ -197,6 +197,30 @@ public sealed partial class Reader : BehaviorBase, IReader {
 }'''
 
 
+def verify_quick_start(output, config, cache, env):
+    # Compile the actual README example with the default language version for net6.0.
+    case = output / "quick-start"
+    case.mkdir()
+    example = (ROOT / "README.md").read_text().split("## Try it", 1)[1].split("```csharp\n", 1)[1].split("```", 1)[0]
+    (case / "Program.cs").write_text(example)
+    (case / "QuickStart.csproj").write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
+      <PropertyGroup>
+        <TargetFramework>net6.0</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <UseAppHost>false</UseAppHost>
+        <Nullable>enable</Nullable>
+      </PropertyGroup>
+      <ItemGroup><PackageReference Include="Arch.Behaviors" Version="{VERSION}" /></ItemGroup>
+    </Project>""")
+    subprocess.run(["dotnet", "restore", "--configfile", str(config), "--packages", str(cache), "-v:q"],
+                   cwd=case, env=env, check=True)
+    subprocess.run(["dotnet", "build", "-c", "Release", "--no-restore", "-v:q"], cwd=case, env=env, check=True)
+    lines = subprocess.check_output(["dotnet", "bin/Release/net6.0/QuickStart.dll"], cwd=case, env=env, text=True).splitlines()
+    assert lines == ["90", "94"], lines
+    print("quick-start net6.0", lines, flush=True)
+    return dict(kind="quick-start", framework="net6.0", status="passed", health=lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New or empty output directory; an existing package cache is rejected")
@@ -248,7 +272,7 @@ def main():
       <add key="cached-dependencies" value="{escape(str(dependencies))}" />
     </packageSources></configuration>''')
     cache = output / "packages"
-    results = []
+    results = [verify_quick_start(output, config, cache, env)]
     cases = [("runtime-package", None), ("standalone-generator", None), ("standard-di", None)]
     cases.extend(("runtime-package", version) for version in arguments.arch_version)
     for kind, arch_version in cases:

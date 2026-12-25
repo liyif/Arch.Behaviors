@@ -17,9 +17,9 @@
         <Authors>liyif</Authors>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <RepositoryType>git</RepositoryType>
-        <RepositoryUrl>https://github.com/liyif/Arch.Bean.git</RepositoryUrl>
-        <PackageProjectUrl>https://github.com/liyif/Arch.Bean</PackageProjectUrl>
-        <Description>Source generator for Arch.Behaviors. Generates component bindings, dependency wiring and behavior catalog registrations. Included in the runtime package.</Description>
+        <RepositoryUrl>https://github.com/liyif/Arch.Behaviors.git</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/liyif/Arch.Behaviors</PackageProjectUrl>
+        <Description>Roslyn source generator for Arch.Behaviors. Generates component bindings, dependency injection and behavior registration. Install Arch.Behaviors for normal use. It already includes this generator.</Description>
         <PackageTags>arch;ecs;behavior;di;source-generator;roslyn;analyzer</PackageTags>
         <DevelopmentDependency>true</DevelopmentDependency>
         <IncludeBuildOutput>false</IncludeBuildOutput>

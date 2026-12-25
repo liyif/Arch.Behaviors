@@ -48,10 +48,10 @@ internal static class BehaviorDescriptorEmitter {
 
         // BehaviorDependencies: one BehaviorDependency per [FromBehavior] field.
         if (model.BehaviorInjections.Count == 0) {
-            sb.Append(pad1).AppendLine("BehaviorDependencies = [],");
+            sb.Append(pad1).Append("BehaviorDependencies = global::System.Array.Empty<").Append(GeneratedTypeNames.BehaviorDependency).AppendLine(">(),");
         }
         else {
-            sb.Append(pad1).AppendLine("BehaviorDependencies = [");
+            sb.Append(pad1).AppendLine("BehaviorDependencies = new[] {");
             for (var i = 0; i < model.BehaviorInjections.Count; i++) {
                 var dep = model.BehaviorInjections[i];
                 var trailing = i == model.BehaviorInjections.Count - 1 ? "" : ",";
@@ -65,22 +65,24 @@ internal static class BehaviorDescriptorEmitter {
                 sb.Append(pad3).Append("RequireAll = ").Append(dep.RequireAll ? "true" : "false").AppendLine();
                 sb.Append(pad2).Append('}').AppendLine(trailing);
             }
-            sb.Append(pad1).AppendLine("],");
+            sb.Append(pad1).AppendLine("},");
         }
 
-        sb.Append(pad1).AppendLine("ExternalDependencies = [");
-        foreach (var service in model.ServiceInjections)
-            AppendExternal(sb, service, "Service", implementationTypeName, pad2, pad3);
-        foreach (var resource in model.ResourceInjections)
-            AppendExternal(sb, resource, "Resource", implementationTypeName, pad2, pad3);
-        sb.Append(pad1).AppendLine("],");
+        if (model.ServiceInjections.Count != 0 || model.ResourceInjections.Count != 0) {
+            sb.Append(pad1).AppendLine("ExternalDependencies = new[] {");
+            foreach (var service in model.ServiceInjections)
+                AppendExternal(sb, service, "Service", implementationTypeName, pad2, pad3);
+            foreach (var resource in model.ResourceInjections)
+                AppendExternal(sb, resource, "Resource", implementationTypeName, pad2, pad3);
+            sb.Append(pad1).AppendLine("},");
+        }
 
         // ComponentDependencies: one ComponentDependency per [FromComponent] field.
         if (model.ComponentBindings.Count == 0) {
-            sb.Append(pad1).AppendLine("ComponentDependencies = []");
+            sb.Append(pad1).Append("ComponentDependencies = global::System.Array.Empty<").Append(GeneratedTypeNames.ComponentDependency).AppendLine(">()");
         }
         else {
-            sb.Append(pad1).AppendLine("ComponentDependencies = [");
+            sb.Append(pad1).AppendLine("ComponentDependencies = new[] {");
             for (var i = 0; i < model.ComponentBindings.Count; i++) {
                 var comp = model.ComponentBindings[i];
                 var trailing = i == model.ComponentBindings.Count - 1 ? "" : ",";
@@ -91,7 +93,7 @@ internal static class BehaviorDescriptorEmitter {
                     .Append(".FromComponent<").Append(comp.ComponentTypeName).AppendLine(">()");
                 sb.Append(pad2).Append('}').AppendLine(trailing);
             }
-            sb.Append(pad1).AppendLine("]");
+            sb.Append(pad1).AppendLine("}");
         }
 
         sb.Append(pad).Append('}');
@@ -104,8 +106,7 @@ internal static class BehaviorDescriptorEmitter {
     }
 
     /// <summary>
-    /// Emits a collection-expression initializer of registered types, choosing FromContract vs FromComponent.
-    /// Empty lists collapse to <c>Name = [],</c>.
+    /// Use array initializers and Array.Empty so generated descriptors compile with C# 10.
     /// </summary>
     private static void AppendRegisteredTypes(
         StringBuilder sb,
@@ -115,18 +116,18 @@ internal static class BehaviorDescriptorEmitter {
         string pad1,
         string pad2) {
         if (typeNames.Count == 0) {
-            sb.Append(pad1).Append(propertyName).AppendLine(" = [],");
+            sb.Append(pad1).Append(propertyName).Append(" = global::System.Array.Empty<").Append(GeneratedTypeNames.RegisteredType).AppendLine(">(),");
             return;
         }
 
         var factory = isContract ? "FromContract" : "FromComponent";
-        sb.Append(pad1).Append(propertyName).AppendLine(" = [");
+        sb.Append(pad1).Append(propertyName).AppendLine(" = new[] {");
         for (var i = 0; i < typeNames.Count; i++) {
             var trailing = i == typeNames.Count - 1 ? "" : ",";
             sb.Append(pad2).Append(GeneratedTypeNames.RegisteredType).Append('.').Append(factory)
                 .Append('<').Append(typeNames[i]).Append(">()").AppendLine(trailing);
         }
-        sb.Append(pad1).AppendLine("],");
+        sb.Append(pad1).AppendLine("},");
     }
 
     private static void AppendExternal(StringBuilder sb, ExternalInjectionFieldModel field, string source,

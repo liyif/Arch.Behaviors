@@ -2,6 +2,7 @@
 
 ## 0.3.0-beta1
 
+- Generated bindings now compile with the default C# 10 settings of .NET 6 projects. The optional generic group attribute requires C# 11.
 - Fixed entity borrowing and movement with Arch 3.1 and 3.2 while retaining the Arch 2.1 minimum.
 - Added [ParallelForEach](README.md#parallel-traversal) for independent synchronous callbacks. Callers are responsible for thread safety of external dependencies.
 

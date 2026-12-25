@@ -13,9 +13,9 @@
         <Authors>liyif</Authors>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <RepositoryType>git</RepositoryType>
-        <RepositoryUrl>https://github.com/liyif/Arch.Bean.git</RepositoryUrl>
-        <PackageProjectUrl>https://github.com/liyif/Arch.Bean</PackageProjectUrl>
-        <Description>Compose behavior objects for Arch ECS using generated component bindings, typed behavior groups and pooled object graphs.</Description>
+        <RepositoryUrl>https://github.com/liyif/Arch.Behaviors.git</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/liyif/Arch.Behaviors</PackageProjectUrl>
+        <Description>Compose gameplay logic with C# interfaces on top of Arch ECS. Bind behaviors to components, inject dependencies, and select implementations by archetype. Includes a source generator and pooled behavior graphs.</Description>
         <PackageTags>arch;ecs;behavior;di;dependency-injection;source-generator</PackageTags>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
