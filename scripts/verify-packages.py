@@ -14,8 +14,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = ET.parse(ROOT / "Arch.Behaviors/Arch.Behaviors.csproj").findtext("PropertyGroup/Version")
-assert VERSION == ET.parse(ROOT / "Arch.Behaviors.SourceGenerators/Arch.Behaviors.SourceGenerators.csproj").findtext("PropertyGroup/Version")
+VERSION = ET.parse(ROOT / "Directory.Build.props").findtext("PropertyGroup/Version")
 
 PACKAGES = ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]
 
@@ -216,7 +215,7 @@ def verify_quick_start(output, config, cache, env):
                    cwd=case, env=env, check=True)
     subprocess.run(["dotnet", "build", "-c", "Release", "--no-restore", "-v:q"], cwd=case, env=env, check=True)
     lines = subprocess.check_output(["dotnet", "bin/Release/net6.0/QuickStart.dll"], cwd=case, env=env, text=True).splitlines()
-    assert lines == ["90", "94"], lines
+    assert lines == ["94", "96", "98"], lines
     print("quick-start net6.0", lines, flush=True)
     return dict(kind="quick-start", framework="net6.0", status="passed", health=lines)
 
@@ -252,18 +251,24 @@ def main():
             nuspec = package.read(next(p for p in package.namelist() if p.endswith(".nuspec"))).decode()
             assert "Microsoft.Extensions.DependencyInjection" not in nuspec
             metadata = ET.fromstring(nuspec).find("{*}metadata")
+            assert metadata.findtext("{*}id") == name
             assert metadata.findtext("{*}version") == VERSION
             assert metadata.findtext("{*}license") == "MIT"
             assert metadata.find("{*}repository").get("type") == "git"
             for filename in ["LICENSE", "README.md"]:
                 assert package.read(filename) == (ROOT / filename).read_bytes(), filename
+        if name == "Arch.Behaviors":
+            with zipfile.ZipFile(feed / f"{name}.{VERSION}.snupkg") as symbols:
+                pdbs = {p for p in symbols.namelist() if p.endswith(".pdb")}
+                assert pdbs == {p.replace(".dll", ".pdb") for p in libs}, pdbs
+                assert symbols.testzip() is None
         layouts.append(dict(package=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), analyzers=analyzers, libs=libs))
     # The standalone path compiles a fresh runtime ProjectReference, never a copied binary.
     snapshot = output / "source"
     snapshot.mkdir(exist_ok=True)
     for directory in ["Arch.Behaviors", "Arch.Behaviors.SourceGenerators"]:
         shutil.copytree(ROOT / directory, snapshot / directory, ignore=shutil.ignore_patterns("bin", "obj"), dirs_exist_ok=True)
-    for filename in ["README.md", "LICENSE"]:
+    for filename in ["Directory.Build.props", "README.md", "LICENSE"]:
         shutil.copy2(ROOT / filename, snapshot / filename)
     dependencies = Path(env.get("NUGET_PACKAGES", Path.home() / ".nuget/packages")).resolve()
     config = output / "NuGet.Config"

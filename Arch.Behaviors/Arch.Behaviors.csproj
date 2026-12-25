@@ -9,7 +9,6 @@
         <!-- NuGet packaging — runtime library bundling the source generator as an analyzer DLL. -->
         <IsPackable>true</IsPackable>
         <PackageId>Arch.Behaviors</PackageId>
-        <Version>0.3.0-beta1</Version>
         <Authors>liyif</Authors>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <RepositoryType>git</RepositoryType>

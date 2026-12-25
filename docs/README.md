@@ -1,4 +1,4 @@
-# Arch.Behaviors 0.3.0-beta1 文档
+# Arch.Behaviors 0.3.0 文档
 
 | 目标 | 入口 |
 |---|---|
@@ -10,6 +10,6 @@
 | 了解 Lease、绑定与结构修改约束 | [借用规则](../README.md#lifetime-and-access-rules) |
 | 选择默认池大小或对照 Arch | [伤害结算基准](damage-benchmark.zh-CN.md) · [复现命令](../benchmarks/README.md) |
 
-## Beta 验证范围
+## 验证范围
 
 运行库面向 net6.0、net8.0、net10.0。测试与示例运行在 net10.0。独立消费者使用 net8.0 和 net10.0，覆盖运行库包、单独生成器和标准 DI。net6.0 使用默认 C# 10 编译并运行 README 示例。泛型特性 `[BehaviorGroup<TGroup>]` 需要 C# 11，C# 10 可[显式传入描述符](reference.md#typed-groups-and-microsoft-di)。源码生成器面向 netstandard2.0。运行方法见[本地验证](reference.md#build-and-verify)。

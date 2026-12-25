@@ -13,7 +13,6 @@
         <PackageId>Arch.Behaviors.SourceGenerators</PackageId>
 
         <!-- NuGet metadata — analyzer-only development dependency. -->
-        <Version>0.3.0-beta1</Version>
         <Authors>liyif</Authors>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <RepositoryType>git</RepositoryType>

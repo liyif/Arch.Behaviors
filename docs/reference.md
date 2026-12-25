@@ -104,7 +104,7 @@ The generic `[BehaviorGroup<TGroup>]` attribute requires C# 11. In C# 10, pass d
 
 ```csharp
 using var combat = new BehaviorRuntime<Combat>(world, descriptors: new[] {
-    DamageBehavior.Descriptor, ArmorBehavior.Descriptor
+    DamageBehavior.Descriptor, StandardDamageRule.Descriptor, CappedDamageRule.Descriptor
 });
 ```
 
