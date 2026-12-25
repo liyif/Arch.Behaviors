@@ -61,7 +61,7 @@ public class BehaviorLifetimeTests {
         var descriptor = original with { Factory = binding => ++attempt == 2 ? throw new InvalidOperationException("second graph failed") : original.Factory(binding) };
         using var runtime = new BehaviorRuntime(world, descriptors: [descriptor], initialPoolSize: 3);
         var e = world.Create();
-        var archetype = world.GetEntityData(e).Archetype;
+        var archetype = world.GetArchetype(e);
         var pool = runtime.GetPool(archetype);
         pool.AssemblyReports.Select(x => x.Health).Should().Equal(BehaviorHealth.Complete, BehaviorHealth.Degraded, BehaviorHealth.Complete);
         trace.Cleanup.Should().BeEmpty();
@@ -155,7 +155,7 @@ public class BehaviorLifetimeTests {
         var e = world.Create();
         BehaviorRuntime runtime = null!;
         var original = First(new LifetimeTrace());
-        var descriptor = original with { Factory = binding => { runtime.Prepare(world.GetEntityData(e).Archetype, 0); return original.Factory(binding); } };
+        var descriptor = original with { Factory = binding => { runtime.Prepare(world.GetArchetype(e), 0); return original.Factory(binding); } };
         runtime = new BehaviorRuntime(world, descriptors: [descriptor]);
         using (var lease = runtime.Borrow(e)) {
             lease.GetBehaviorStatus<ILifetimeFirst>().Should().Be(BehaviorAvailability.Unavailable);
@@ -185,7 +185,7 @@ public class BehaviorLifetimeTests {
         var original = First(new LifetimeTrace());
         using var runtime = new BehaviorRuntime(world, descriptors: [original with { Factory = b => { calls++; return original.Factory(b); } }], initialPoolSize: 8);
         var e = world.Create();
-        var archetype = world.GetEntityData(e).Archetype;
+        var archetype = world.GetArchetype(e);
         runtime.Prepare(archetype, 0);
         calls.Should().Be(0);
         runtime.Prepare(archetype, 2);
@@ -202,7 +202,7 @@ public class BehaviorLifetimeTests {
         var trace = new LifetimeTrace();
         var runtime = new BehaviorRuntime(world, descriptors: [Async(trace)], services: new GateProvider(new LifetimeGate()));
         var e = world.Create();
-        var archetype = world.GetEntityData(e).Archetype;
+        var archetype = world.GetArchetype(e);
         Action borrow = () => { using var lease = runtime.Borrow(e); };
         borrow.Should().Throw<InvalidOperationException>().WithMessage("*PrepareAsync*");
         await runtime.PrepareAsync(archetype, 1);
@@ -225,7 +225,7 @@ public class BehaviorLifetimeTests {
         var trace = new LifetimeTrace { CleanupRelease = new(TaskCreationOptions.RunContinuationsAsynchronously) };
         var runtime = new BehaviorRuntime(world, descriptors: [Async(trace)]); // required gate missing
         var e = world.Create();
-        var archetype = world.GetEntityData(e).Archetype;
+        var archetype = world.GetArchetype(e);
         var pending = runtime.PrepareAsync(archetype, 1).AsTask();
         await trace.CleanupStarted.Task;
         pending.IsCompleted.Should().BeFalse();
@@ -284,7 +284,7 @@ public class BehaviorLifetimeTests {
         using var runtime = new BehaviorRuntime(world, descriptors: [original with { Factory = b =>
             ++calls == 3 ? throw new OperationCanceledException("batch canceled") : original.Factory(b) }], initialPoolSize: 0);
         var e = world.Create();
-        var archetype = world.GetEntityData(e).Archetype;
+        var archetype = world.GetArchetype(e);
         runtime.Prepare(archetype, 1);
         var pool = runtime.GetPool(archetype);
         Action prepare = () => runtime.Prepare(archetype, 3);
@@ -302,7 +302,7 @@ public class BehaviorLifetimeTests {
         var provider = new FailingSecondGateProvider();
         var runtime = new BehaviorRuntime(world, descriptors: [Async(trace)], services: provider);
         var e = world.Create();
-        var archetype = world.GetEntityData(e).Archetype;
+        var archetype = world.GetArchetype(e);
         Func<Task> prepare = () => runtime.PrepareAsync(archetype, 2).AsTask();
         await prepare.Should().ThrowAsync<OperationCanceledException>();
         trace.Cleanup.Should().Equal("async", "async");

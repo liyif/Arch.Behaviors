@@ -16,6 +16,8 @@ dotnet add package Arch.Behaviors --version 0.3.0-beta1
 
 The package includes `Arch.Behaviors.SourceGenerators.dll` under `analyzers/dotnet/cs/`. C# consumers discover the analyzer through NuGet. `build/Arch.Behaviors.props` provides the generator configuration. Set `ArchBehaviorsSkipGenerator=true` to opt out of generation.
 
+For Pure ECS, supply Arch built with `Release-PureECS` to the application and its libraries. The same `Arch.Behaviors` package works with both Entity layouts. Defining `PURE_ECS` in the application alone does not change the Arch binary.
+
 ## Declare a behavior
 
 ```csharp
@@ -66,9 +68,22 @@ runtime.ForEach<IPosition>(position => Console.WriteLine(position.X));
 
 - Return each `BehaviorLease` exactly once. Copies share a single borrow. After returning any copy, discard every copy. The hot path skips generation checks.
 - Keep behavior and component references within the active binding. Ordinary behavior fields survive reuse. Store entity state in ECS components.
-- `Borrow(entity)` and `MoveTo(entity)` check ownership and liveness. To switch archetypes, borrow again. `Borrow(archetype)` starts unbound. `BindChunk` selects a chunk and sets index zero. `MoveToIndex` only sets the index. Entity and component reads assume a valid binding.
-- Serialize access to each Runtime. Defer structural edits that could move entities or invalidate chunks until after traversal and lease return.
+- Pass live entities and current archetypes from the runtime's World. Only use `MoveTo(entity)` within the lease's archetype. Borrow again after an archetype change. These preconditions are unchecked. A stale handle can silently target a different entity.
+- `Borrow(archetype)` starts unbound. `BindChunk` selects a chunk and sets index zero. `MoveToIndex` only sets the index. Entity and component reads assume a valid binding.
+- Serialize access to each Runtime. Defer structural edits that could move entities or invalidate chunks until after traversal and lease return, including edits from pool notifications. Discard cached archetypes and pools when their archetypes are removed.
 - Keep World, provider and external resources alive while using the Runtime. Return outstanding leases before closing it. Use `await using` when cleanup is asynchronous.
+
+### Parallel traversal
+
+```csharp
+var report = runtime.ParallelForEach<IPosition>(
+    static position => position.X += 1,
+    maxDegreeOfParallelism: 4);
+```
+
+Use this synchronous API only when callbacks can run concurrently in any order. **The caller must ensure thread safety of shared services, resources, captured state and any cross-entity access.** Scoped and singleton dependencies may be shared across workers. Keep structural changes outside the pass. Do not call back into the same Runtime, retain behavior references or pass an async lambda.
+
+The calling thread borrows graphs, resolves dependencies and returns graphs after all workers finish. Each chunk range has an exclusive graph. The default degree (`-1`) uses the processor count. A positive limit bounds concurrent work across all archetypes. Each synchronous pool can grow up to that many participating graphs, limited by its chunk count. Prewarm async-only pools with `PrepareAsync`. One ready graph can process an entire archetype. Skips use the same report as `ForEach`. Callback failures surface as `AggregateException` after workers stop. Completed writes remain in place.
 
 ## Field sources and conditions
 
@@ -209,7 +224,7 @@ Update diagnostic suppression/severity configuration to the new IDs. Historical 
 
 ## Project layout
 
-- `Arch.Behaviors/`: runtime, targeting `net6.0;net8.0;net10.0`. References Arch 2.1.0 and PolySharp. It has a build-order-only generator reference; the generator does not run on the runtime's own compilation.
+- `Arch.Behaviors/`: runtime, targeting `net6.0;net8.0;net10.0`. Builds against Arch 2.1.0 and uses PolySharp. CI also exercises the compiled runtime with Arch 3.2.0. It has a build-order-only generator reference; the generator does not run on the runtime's own compilation.
 - `Arch.Behaviors.SourceGenerators/`: incremental generator, targeting `netstandard2.0`. No runtime assembly reference; fully qualified runtime names are kept explicitly in the generator.
 - `Arch.Behaviors.Tests/`: xUnit and FluentAssertions tests, targeting `net10.0`, with an analyzer-style generator reference.
 - `Arch.Behaviors.Tests.TemplateLibrary/`: independent net8/net10 assembly for hidden component/contract and private template-field regressions.
@@ -256,6 +271,6 @@ Authoring errors ARCHBEHAVIOR008–015 cover unwritable fields, multiple injecti
 
 ## Runtime performance
 
-Warm capability borrowing has a constant-time path when the queue head is Ready. Mixed-health queues retain ordered scanning. Archetype ownership uses the current World's signature lookup and reference identity. ForEach uses a per-call pooled snapshot; fully matching warmed traversal allocates only its immutable report, while skipped-archetype data has an additional result cost.
+Warm capability borrowing has a constant-time path when the queue head is Ready. Mixed-health queues retain ordered scanning. ForEach uses a per-call pooled snapshot; fully matching warmed traversal allocates only its immutable report, while skipped-archetype data has an additional result cost.
 
 See the [benchmark guide](benchmarks/README.md) for reproducible workloads and the [damage simulation results](docs/damage-benchmark.zh-CN.md) for comparisons with Arch queries and measurements of prewarming costs.

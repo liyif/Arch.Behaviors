@@ -15,7 +15,7 @@ public partial class BehaviorRuntime {
 
     internal void EnsureAvailable() {
         if (_disposed) throw new ObjectDisposedException(nameof(BehaviorRuntime));
-        if (_operationInProgress) throw new InvalidOperationException("Cannot reenter or concurrently mutate this runtime during graph construction, preparation or cleanup.");
+        if (_operationInProgress) throw new InvalidOperationException("Cannot reenter or concurrently mutate this runtime during graph construction, preparation, parallel traversal or cleanup.");
     }
     internal bool TakeOwnership(BehaviorBase behavior) => _ownedBehaviors.Add(behavior);
     internal void ReleaseOwnership(BehaviorBase behavior) => _ownedBehaviors.Remove(behavior);
@@ -39,7 +39,6 @@ public partial class BehaviorRuntime {
 
     internal BehaviorLease Rent(ArchetypeBehaviorPool pool) {
         EnsureAvailable();
-        ValidateArchetype(pool.Archetype);
         if (pool.Buffer.TryDequeue(out var graph)) return new BehaviorLease(pool, graph);
         if (pool.RequiresAsyncPreparation)
             throw new InvalidOperationException("This pool requires PrepareAsync before borrowing or after exhaustion.");

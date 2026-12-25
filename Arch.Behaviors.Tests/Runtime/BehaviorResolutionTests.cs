@@ -18,8 +18,7 @@ namespace Arch.Behaviors.Tests.Runtime;
 /// </summary>
 public class BehaviorResolutionTests {
     private static ArchetypeBehaviorPool PoolFor(BehaviorRuntime runtime, Entity entity) {
-        var data = runtime.World.GetEntityData(entity);
-        return runtime.GetPool(data.Archetype);
+        return runtime.GetPool(runtime.World.GetArchetype(entity));
     }
 
     // ── Empty impl list ────────────────────────────────────────────────────────
@@ -308,7 +307,7 @@ public class BehaviorPoolLeaseTests {
         // Rent #1 — within buffer.
         var c1 = runtime.Borrow(entity);
         // Rent #2 — overflow.
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         var c2 = runtime.GetPool(archetype).Rent();
 
         overflows.Should().Be(1);
@@ -326,12 +325,12 @@ public class BehaviorPoolLeaseTests {
             initialPoolSize: 1);
         var entity = world.Create(new ComponentA { V = 3 });
 
-        var rent1 = runtime.GetPool(world.GetEntityData(entity).Archetype).Rent();
+        var rent1 = runtime.GetPool(world.GetArchetype(entity)).Rent();
         rent1.Dispose();
         // After Dispose, the graph re-enters the buffer — next Rent doesn't overflow.
         var overflows = 0;
         runtime.PoolExhausted += _ => overflows++;
-        var rent2 = runtime.GetPool(world.GetEntityData(entity).Archetype).Rent();
+        var rent2 = runtime.GetPool(world.GetArchetype(entity)).Rent();
         overflows.Should().Be(0);
         rent2.Dispose();
     }
@@ -413,7 +412,7 @@ public class BehaviorPoolCachingTests {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [PlainBehavior.Descriptor]);
         var entity = world.Create();
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         ReferenceEquals(runtime.GetPool(archetype), runtime.GetPool(archetype)).Should().BeTrue();
     }
 }

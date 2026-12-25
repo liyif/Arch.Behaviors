@@ -32,7 +32,7 @@ public class BehaviorDegradationTests {
             Factory = binding => ++attempts == 1 ? throw new InvalidOperationException("transient") : descriptor.Factory(binding)
         }], initialPoolSize: 0);
         var entity = world.Create(new ComponentA());
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         var zero = runtime.Prepare(archetype, 0);
         zero.HasObservations.Should().BeFalse();
         Action validate = () => zero.RequireReady<IComponentValue>();
@@ -57,7 +57,7 @@ public class BehaviorDegradationTests {
             Factory = binding => { calls++; return broken ? throw new InvalidOperationException("temporarily broken") : descriptor.Factory(binding); }
         }], initialPoolSize: 1);
         var entity = world.Create(new ComponentA { V = 11 });
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         using (var lease = runtime.Borrow(entity)) {
             lease.TryGetBehavior<IComponentValue>(out _).Should().BeFalse();
             lease.GetBehaviorStatus<IComponentValue>().Should().Be(BehaviorAvailability.Unavailable);
@@ -178,7 +178,7 @@ public class BehaviorDegradationTests {
         IWeakCycleA original;
         using (var lease = runtime.Borrow(entity)) original = lease.GetBehavior<IWeakCycleA>();
         improving = true;
-        var report = await runtime.RepairAsync(world.GetEntityData(entity).Archetype);
+        var report = await runtime.RepairAsync(world.GetArchetype(entity));
         report.ReplacedCount.Should().Be(0);
         report.RetainedCount.Should().Be(1);
         using (var lease = runtime.Borrow(entity)) {
@@ -199,7 +199,7 @@ public class BehaviorDegradationTests {
         var entity = world.Create(new ComponentA(), new ServiceComponent());
         using (var lease = runtime.Borrow(entity)) lease.GetBehavior<IOptionalServiceConsumer>().Service.Should().NotBeNull();
         improve = true;
-        var report = await runtime.RepairAsync(world.GetEntityData(entity).Archetype);
+        var report = await runtime.RepairAsync(world.GetArchetype(entity));
         report.ReplacedCount.Should().Be(0);
         using (var lease = runtime.Borrow(entity)) lease.GetBehavior<IOptionalServiceConsumer>().Service.Should().NotBeNull();
     }
@@ -241,7 +241,7 @@ public class BehaviorDegradationTests {
         using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 0);
         var failure = new InvalidOperationException("observer");
         runtime.AssemblyCompleted += _ => throw failure;
-        var report = runtime.Prepare(world.GetEntityData(entity).Archetype, 1);
+        var report = runtime.Prepare(world.GetArchetype(entity), 1);
         report.NotificationErrors.Should().ContainSingle().Which.Should().BeSameAs(failure);
         using var lease = runtime.Borrow(entity);
         lease.GetBehavior<IComponentValue>().Should().NotBeNull();
@@ -263,7 +263,7 @@ public class BehaviorDegradationTests {
         IWeakCycleA original;
         using (var lease = runtime.Borrow(entity)) original = lease.GetBehavior<IWeakCycleA>();
         restoring = true;
-        Func<Task> repair = () => runtime.RepairAsync(world.GetEntityData(entity).Archetype, cancellation.Token).AsTask();
+        Func<Task> repair = () => runtime.RepairAsync(world.GetArchetype(entity), cancellation.Token).AsTask();
         await repair.Should().ThrowAsync<OperationCanceledException>();
         using (var lease = runtime.Borrow(entity)) {
             lease.GetBehavior<IWeakCycleA>().Should().BeSameAs(original);
@@ -280,7 +280,7 @@ public class BehaviorDegradationTests {
         var entity = world.Create(new ComponentA());
         var lease = runtime.Borrow(entity);
         Task pending;
-        try { pending = runtime.RepairAsync(world.GetEntityData(entity).Archetype).AsTask(); }
+        try { pending = runtime.RepairAsync(world.GetArchetype(entity)).AsTask(); }
         finally { lease.Dispose(); }
         Func<Task> repair = () => pending;
         await repair.Should().ThrowAsync<InvalidOperationException>().WithMessage("*active leases*");
@@ -302,7 +302,7 @@ public class BehaviorDegradationTests {
         using (var lease = runtime.Borrow(entity)) lease.GetBehaviorStatus<IComponentValue>().Should().Be(BehaviorAvailability.Unavailable);
         restore = true;
         trace.ThrowCleanup = true;
-        var report = await runtime.RepairAsync(world.GetEntityData(entity).Archetype);
+        var report = await runtime.RepairAsync(world.GetArchetype(entity));
         report.Committed.Should().BeTrue();
         report.ReplacedCount.Should().Be(1);
         report.CleanupErrors.Should().ContainSingle().Which.Message.Should().Be("cleanup failed");
@@ -323,7 +323,7 @@ public class BehaviorDegradationTests {
         };
         using var runtime = new BehaviorRuntime(world, descriptors: [descriptor], initialPoolSize: 0);
         var entity = world.Create();
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         runtime.Prepare(archetype, 1);
         IProtocolProbe original;
         using (var lease = runtime.Borrow(entity)) original = lease.GetBehavior<IProtocolProbe>();
@@ -388,7 +388,7 @@ public class BehaviorDegradationTests {
             var instance = (LifetimeAsyncBehavior)descriptor.Factory(b); instance.Trace = trace; return instance;
         } }], services: new GateProvider(new LifetimeGate()), initialPoolSize: 0);
         var entity = world.Create();
-        await runtime.PrepareAsync(world.GetEntityData(entity).Archetype, 1);
+        await runtime.PrepareAsync(world.GetArchetype(entity), 1);
         using var active = runtime.Borrow<ILifetimeAsync>(entity);
         runtime.TryBorrow<ILifetimeAsync>(entity, out var unavailable, out var reason).Should().BeFalse();
         unavailable.Dispose();

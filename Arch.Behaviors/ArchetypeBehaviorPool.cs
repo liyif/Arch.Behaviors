@@ -62,6 +62,11 @@ public sealed class ArchetypeBehaviorPool {
     public int AvailableCount => Buffer.Count;
     public BehaviorLease Rent() => Runtime.Rent(this);
 
+    internal void Return(BehaviorGraph graph) {
+        graph.EndLease();
+        Buffer.Enqueue(graph);
+    }
+
     public bool HasUniqueCandidate(int contractId) {
         return (uint)contractId < (uint)SparseUnique.Length && SparseUnique[contractId];
     }

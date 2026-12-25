@@ -16,9 +16,7 @@ public partial class BehaviorRuntime {
         throw new InvalidOperationException($"Cannot borrow '{typeof(TContract)}': {reason}.");
     }
     public bool TryBorrow<TContract>(Entity entity, out BehaviorLease lease, out BehaviorBorrowFailure reason) where TContract : IBehavior {
-        EnsureAvailable();
-        ValidateEntity(World, entity);
-        if (!TryBorrow<TContract>(World.GetEntityData(entity).Archetype, out lease, out reason)) return false;
+        if (!TryBorrow<TContract>(World.GetArchetype(entity), out lease, out reason)) return false;
         try { lease.MoveTo(entity); return true; }
         catch { lease.Dispose(); lease = default; throw; }
     }

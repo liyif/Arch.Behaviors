@@ -79,6 +79,16 @@ using var combat = new BehaviorRuntime<Combat>(world, options: new() {
 
 手动指定实现时可用 `new BehaviorRuntime(world, descriptors: [HitBehavior.Descriptor], resources: resources)`。旧版只传 `initialPoolSize` 或 `resources` 的调用改用 `options:`。可枚举的延迟序列可传给 `BehaviorOptions.Descriptors`。
 
+## 并行遍历
+
+```csharp
+runtime.ParallelForEach<IMovement>(m => m.Update(dt), maxDegreeOfParallelism: 4);
+```
+
+调用方负责确认回调、共享服务、资源和跨实体访问可以安全并行。每段 Chunk 独占一个 Graph，同一 scope 中的 Scoped 服务仍可被多个 Graph 共享。例如上面示例的 BattleLog 写入普通 List，需要同步或改为分批汇总才能用于并行遍历。
+
+调用线程负责借用、装配和归还，工作线程只在自己的区间内绑定和执行同步回调。默认并行度为处理器数。同步池可按需扩容，仅异步清理的池需要 PrepareAsync。可用 Graph 少于并行度时，已有实例分摊全部 Chunk。回调顺序不固定，禁止在回调中重入同一 Runtime、改变 World 结构或使用 async lambda。回调异常会在工作线程结束、Graph 归还后以 AggregateException 抛出，已完成的写入保留。
+
 ## 服务解析和释放
 
 `[FromService]` 在 Graph 装配时逐字段解析一次。池复用、切换实体和 Tick 都不重新注入。Singleton Runtime 不应依赖 Scoped 服务。字段由生成代码延迟解析，容器构建时看不到这条依赖。开启 `ValidateScopes` 时，根 provider 拒绝解析 Scoped 服务，必需字段的消费者会变为 Unavailable，独立行为仍然可用。可选字段按原有规则取默认值并记录诊断。

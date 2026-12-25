@@ -17,7 +17,7 @@ public class BehaviorResolutionRegressionTests {
             SecondAmbiguousBehavior.Descriptor
         ]);
         var entity = world.Create(new ComponentA { V = 1 });
-        var pool = runtime.GetPool(world.GetEntityData(entity).Archetype);
+        var pool = runtime.GetPool(world.GetArchetype(entity));
         using var lease = runtime.Borrow(entity);
         var contractId = BehaviorContract<IAmbiguousBehavior>.Id;
 
@@ -66,7 +66,7 @@ public class BehaviorResolutionRegressionTests {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
         var entity = world.Create(new ComponentA { V = 5 });
-        var pool = runtime.GetPool(world.GetEntityData(entity).Archetype);
+        var pool = runtime.GetPool(world.GetArchetype(entity));
         using var lease = runtime.Borrow(entity);
         var graph = lease.GetBehavior<IComponentValue>().Binding.Graph;
 
@@ -111,119 +111,50 @@ public class BehaviorLeaseLifetimeTests {
 }
 
 
-public class BehaviorBindingSafetyTests {
+public class BehaviorEntityBorrowTests {
     [Fact]
-    public void MoveTo_rejects_another_archetype_without_changing_the_current_binding() {
+    public void MoveTo_rebinds_the_same_behavior_across_chunks() {
         using var world = World.Create();
-        var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
-        var firstEntity = world.Create(new ComponentA { V = 11 });
-        var otherArchetype = world.Create(new ComponentA { V = 22 }, new ComponentB { V = 1 });
-        using var lease = runtime.Borrow(firstEntity);
-        Exception? error = null;
+        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
+        var first = world.Create(new ComponentA { V = 11 });
+        var archetype = world.GetArchetype(first);
+        while (archetype.ChunkCount == 1) world.Create(new ComponentA());
+        var last = world.Create(new ComponentA { V = 22 });
 
-        try {
-            lease.MoveTo(otherArchetype);
-        }
-        catch (Exception caught) {
-            error = caught;
-        }
-
-        error.Should().BeOfType<ArgumentException>();
-        lease.GetBehavior<IComponentValue>().V.Should().Be(11);
-        using var other = runtime.Borrow(otherArchetype);
-        other.GetBehavior<IComponentValue>().V.Should().Be(22);
+        using var lease = runtime.Borrow(first);
+        var value = lease.GetBehavior<IComponentValue>();
+        value.V.Should().Be(11);
+        lease.MoveTo(last);
+        value.V.Should().Be(22);
+        lease.MoveTo(first);
+        value.V.Should().Be(11);
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Borrow_and_MoveTo_reject_entities_from_another_world(bool moveExistingLease) {
+    public void Failed_component_binding_returns_the_borrowed_graph(bool typed) {
         using var world = World.Create();
-        using var otherWorld = World.Create();
-        var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
-        var ownEntity = world.Create(new ComponentA { V = 11 });
-        var foreignEntity = otherWorld.Create(new ComponentA { V = 22 });
-        using var lease = runtime.Borrow(ownEntity);
-        Exception? error = null;
+        var entity = world.Create(new ComponentA());
+        using var runtime = new BehaviorRuntime(world, descriptors: [RegistrationProbeBehavior.Descriptor with {
+            Type = typeof(FailingBinding),
+            Factory = binding => new FailingBinding(binding)
+        }]);
+        var pool = runtime.GetPool(world.GetArchetype(entity));
 
-        try {
-            if (moveExistingLease) {
-                lease.MoveTo(foreignEntity);
-            }
-            else {
-                using var unexpected = runtime.Borrow(foreignEntity);
-            }
-        }
-        catch (Exception caught) {
-            error = caught;
-        }
-
-        error.Should().BeOfType<ArgumentException>();
-        lease.GetBehavior<IComponentValue>().V.Should().Be(11);
-    }
-
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Borrow_and_MoveTo_reject_stale_entity_handles_after_id_reuse(bool moveExistingLease) {
-        using var world = World.Create();
-        var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
-        var ownEntity = world.Create(new ComponentA { V = 11 });
-        var staleEntity = world.Create(new ComponentA { V = 22 });
-        world.Destroy(staleEntity);
-        var replacement = world.Create(new ComponentA { V = 33 });
-        replacement.Id.Should().Be(staleEntity.Id);
-        world.IsAlive(staleEntity).Should().BeFalse();
-        using var lease = runtime.Borrow(ownEntity);
-        Exception? error = null;
-
-        try {
-            if (moveExistingLease) {
-                lease.MoveTo(staleEntity);
-            }
-            else {
-                using var unexpected = runtime.Borrow(staleEntity);
-            }
-        }
-        catch (Exception caught) {
-            error = caught;
-        }
-
-        error.Should().BeOfType<ArgumentException>();
-        lease.GetBehavior<IComponentValue>().V.Should().Be(11);
-        using var replacementLease = runtime.Borrow(replacement);
-        replacementLease.GetBehavior<IComponentValue>().V.Should().Be(33);
-    }
-
-
-    [Fact]
-    public void Failed_Borrow_returns_its_graph_when_a_callback_changes_the_entity_archetype() {
-        using var world = World.Create();
-        var firstEntity = world.Create(new ComponentA { V = 11 });
-        var sentinel = world.Create(new ComponentA { V = 99 });
-        var runtime = new BehaviorRuntime(world,
-            descriptors: [ComponentValueBehavior.Descriptor],
-            initialPoolSize: 0);
-        var exhaustions = 0;
-        runtime.PoolExhausted += _ => {
-            if (++exhaustions == 1) world.Add(firstEntity, new ComponentB { V = 1 });
+        Action borrow = () => {
+            using var lease = typed ? runtime.Borrow<IRegistrationProbe>(entity) : runtime.Borrow(entity);
         };
-        Exception? error = null;
 
-        try {
-            using var unexpected = runtime.Borrow(firstEntity);
-        }
-        catch (Exception caught) {
-            error = caught;
-        }
-
-        error.Should().BeOfType<ArgumentException>();
-        using var active = runtime.Borrow(sentinel);
-        active.GetBehavior<IComponentValue>().V.Should().Be(99);
-        exhaustions.Should().Be(1, "the rejected borrow must return its graph to the original pool");
+        borrow.Should().Throw<InvalidOperationException>().WithMessage("Binding failed");
+        runtime.ActiveLeaseCount.Should().Be(0);
+        pool.AvailableCount.Should().Be(1);
     }
 
+    private sealed class FailingBinding(BehaviorBindingContext binding) : BehaviorBase(binding), IRegistrationProbe {
+        protected override void BindComponents(ref Chunk chunk) => throw new InvalidOperationException("Binding failed");
+        protected override void ConnectBehaviors(BehaviorGraph behaviorGraph) { }
+    }
 }
 
 [CollectionDefinition(nameof(BehaviorCatalogMutationCollection), DisableParallelization = true)]

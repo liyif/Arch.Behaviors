@@ -21,7 +21,7 @@ public class StrictResourceTests {
         if (nullValue) resources[typeof(ResourceToken)] = null!;
         using var runtime = new BehaviorRuntime(world, resources: resources, descriptors: [descriptor with { Factory = b => { calls++; return descriptor.Factory(b); } }]);
         var e = world.Create();
-        var archetype = world.GetEntityData(e).Archetype;
+        var archetype = world.GetArchetype(e);
         runtime.Explain(archetype).CanInstantiate.Should().BeTrue(); // pure behavior plan
         var report = runtime.Prepare(archetype, 0);
         report.HasObservations.Should().BeFalse();

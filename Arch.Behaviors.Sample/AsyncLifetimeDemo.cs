@@ -14,7 +14,7 @@ internal static class AsyncLifetimeDemo {
             unavailable.Dispose();
             SampleOutput.Verify(!borrowed && reason == BehaviorBorrowFailure.AsyncPreparationRequired,
                 "An async-only plan asks for explicit async preparation before constructing objects");
-            var prepared = await runtime.PrepareAsync(world.GetEntityData(actor).Archetype, 1);
+            var prepared = await runtime.PrepareAsync(world.GetArchetype(actor), 1);
             prepared.RequireReady<IAsset>().ThrowIfIncomplete();
             UsePrepared(runtime, actor);
             SampleOutput.Verify(cleanup.Completed == 0, "Returning a lease does not dispose the pooled asset behavior");

@@ -21,7 +21,7 @@ internal static class DegradationDemo {
             StrictEffectDispatcherBehavior.Descriptor
         ], services: scope.ServiceProvider, initialPoolSize: 1);
         var actor = world.Create(new MovementState());
-        var archetype = world.GetEntityData(actor).Archetype;
+        var archetype = world.GetArchetype(actor);
         var preflight = runtime.Prepare(archetype, 0);
         SampleOutput.Verify(backendAttempts == 0 && !preflight.HasObservations,
             "Prepare(0) does not call the provider or pretend to validate actual service readiness");

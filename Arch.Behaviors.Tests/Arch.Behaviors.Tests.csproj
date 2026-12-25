@@ -21,6 +21,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="Arch" Version="[$(TestArchVersion)]" Condition="'$(TestArchVersion)' != ''" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9"/>
         <ProjectReference Include="..\Arch.Behaviors\Arch.Behaviors.csproj"/>
         <ProjectReference Include="../Arch.Behaviors.Tests.TemplateLibrary/Arch.Behaviors.Tests.TemplateLibrary.csproj" />

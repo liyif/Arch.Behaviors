@@ -305,12 +305,9 @@ public sealed class BehaviorGraph {
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void MoveTo(Entity entity) {
-        BehaviorRuntime.ValidateEntity(Binding.World, entity);
-        var data = Binding.World.GetEntityData(entity);
-        if (!ReferenceEquals(data.Archetype, Pool.Archetype))
-            throw new ArgumentException("Entity does not belong to this lease's archetype. Borrow a new lease for the entity.", nameof(entity));
-        BindChunk(data.Slot.ChunkIndex);
-        MoveToIndex(data.Slot.Index);
+        var slot = Binding.World.GetEntityData(entity).Slot;
+        BindChunk(slot.ChunkIndex);
+        MoveToIndex(slot.Index);
     }
 }
 

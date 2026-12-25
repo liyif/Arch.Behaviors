@@ -10,7 +10,6 @@ public partial class BehaviorRuntime {
     /// <summary>Replaces degraded idle graphs only when readiness improves without losing capabilities or optional fields.</summary>
     public async ValueTask<BehaviorRepairReport> RepairAsync(Archetype archetype, CancellationToken cancellationToken = default) {
         EnsureAvailable();
-        ValidateArchetype(archetype);
         cancellationToken.ThrowIfCancellationRequested();
         if (ActiveLeaseCount != 0) throw new InvalidOperationException("Return all active leases before repairing this runtime.");
         // Prepare(0) creates metadata/pool only; maintenance never implicitly prewarms.

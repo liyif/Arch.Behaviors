@@ -62,7 +62,7 @@ public class BehaviorCollectionTests {
         using var world = World.Create();
         using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
         var entity = world.Create(new ComponentA { V = 7 });
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         var lease = runtime.Borrow(archetype);
         var behavior = lease.GetBehavior<IComponentValue>();
         behavior.Binding.IsBound.Should().BeFalse();

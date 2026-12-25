@@ -91,6 +91,17 @@ var before = GC.GetAllocatedBytesForCurrentThread();
 for (var i = 0; i < 100000; i++) { using var lease = runtime.Borrow<IReading>(entity); _ = lease.GetBehavior<IReading>().Value; }
 var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 Check(allocated == 0, "Warm borrow allocations");
+using (var lease = runtime.Borrow(entity)) {
+    lease.MoveTo(entity);
+    Check(lease.GetBehavior<IReading>().Value == 17, "Entity binding");
+}
+for (int i = 1; i < 8193; i++) BaseTemplate.Spawn(world);
+int visited = 0;
+var traversal = runtime.ParallelForEach<IReading>(reading => {
+    Check(reading.Value == 17, "Parallel binding");
+    Interlocked.Increment(ref visited);
+}, maxDegreeOfParallelism: 2);
+Check(visited == 8193 && traversal.ProcessedEntityCount == visited && runtime.ActiveLeaseCount == 0, "Parallel traversal");
 runtime.Dispose();
 Check(!scoped.Disposed, "Runtime disposed caller scope");
 scope.Dispose();
@@ -189,7 +200,12 @@ public sealed partial class Reader : BehaviorBase, IReader {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New or empty output directory; an existing package cache is rejected")
+    parser.add_argument("--arch-version", action="append", default=[],
+                        help="Also run the packed runtime against this exact Arch version (repeatable)")
     arguments = parser.parse_args()
+    for version in arguments.arch_version:
+        if len(version.split(".")) != 3 or not all(part.isdecimal() for part in version.split(".")):
+            parser.error("--arch-version expects a stable version such as 3.2.0")
     output = (arguments.output or Path(tempfile.mkdtemp(prefix="arch-behaviors-package-verification-"))).resolve()
     output.mkdir(parents=True, exist_ok=True)
     if any(output.iterdir()):
@@ -233,9 +249,13 @@ def main():
     </packageSources></configuration>''')
     cache = output / "packages"
     results = []
-    for kind in ["runtime-package", "standalone-generator", "standard-di"]:
+    cases = [("runtime-package", None), ("standalone-generator", None), ("standard-di", None)]
+    cases.extend(("runtime-package", version) for version in arguments.arch_version)
+    for kind, arch_version in cases:
         for framework in ["net8.0", "net10.0"]:
             case = output / kind / framework
+            if arch_version:
+                case = case / arch_version
             template = case / "TemplateLibrary"
             consumer = case / "Consumer"
             template.mkdir(parents=True, exist_ok=True)
@@ -245,6 +265,8 @@ def main():
             else:
                 runtime_project = escape(str(snapshot / "Arch.Behaviors/Arch.Behaviors.csproj"))
                 references = f'<PackageReference Include="Arch.Behaviors.SourceGenerators" Version="{VERSION}" /><ProjectReference Include="{runtime_project}" />'
+            if arch_version:
+                references += f'<PackageReference Include="Arch" Version="[{arch_version}]" />'
             properties = f'<TargetFramework>{framework}</TargetFramework><LangVersion>latest</LangVersion><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>'
             (template / "TemplateLibrary.csproj").write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>{properties}</PropertyGroup><ItemGroup>{references}</ItemGroup></Project>')
             template_source = TEMPLATE
@@ -268,8 +290,12 @@ public sealed partial class Extra : BehaviorBase, IExtra;
                 print(log.read_text(), file=sys.stderr)
                 raise
             result = json.loads(next(line for line in reversed(log.read_text().splitlines()) if line.startswith('{"status"')))
-            results.append(dict(kind=kind, framework=framework, **result))
-            print(kind, framework, result, flush=True)
+            assets = json.loads((consumer / "obj/project.assets.json").read_text())
+            resolved = next(key.split("/")[1] for key in assets["libraries"] if key.startswith("Arch/"))
+            if arch_version:
+                assert resolved == arch_version
+            results.append(dict(kind=kind, framework=framework, arch=resolved, **result))
+            print(kind, framework, "Arch", resolved, result, flush=True)
     for layout in layouts:
         name = layout["package"].lower()
         cached = cache / name / VERSION / f"{name}.{VERSION}.nupkg"

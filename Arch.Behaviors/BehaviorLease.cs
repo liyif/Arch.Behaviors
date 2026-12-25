@@ -25,8 +25,7 @@ public ref struct BehaviorLease : IDisposable {
     public void Dispose() {
         var graph = Graph;
         if (graph is null) return;
-        graph.EndLease();
-        Pool.Buffer.Enqueue(graph);
+        Pool.Return(graph);
         Graph = null!;
     }
 

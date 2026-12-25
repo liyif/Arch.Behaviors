@@ -79,11 +79,10 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
 
     internal BehaviorResolutionPlan GetResolutionPlan(Archetype archetype) {
         EnsureAvailable();
-        ValidateArchetype(archetype);
         return GetResolutionPlanCore(archetype);
     }
 
-    // For public entrypoints after validation, or archetypes obtained from this World's snapshot.
+    // Traversals check runtime availability once before walking the snapshot.
     private BehaviorResolutionPlan GetResolutionPlanCore(Archetype archetype) {
         if (_plans.TryGetValue(archetype, out var existing)) return existing;
         var signature = archetype.Signature.Components;
@@ -95,22 +94,12 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
         return plan;
     }
 
-    private void ValidateArchetype(Archetype archetype) {
-        if (archetype is null) throw new ArgumentNullException(nameof(archetype));
-        var signature = archetype.Signature;
-        if (World.TryGetArchetype(in signature, out var current) && ReferenceEquals(current, archetype)) return;
-        throw new ArgumentException("Archetype does not belong to this runtime's world.", nameof(archetype));
-    }
-
     public BehaviorLease Borrow(Archetype archetype) {
         return GetPool(archetype).Rent();
     }
 
     public BehaviorLease Borrow(Entity entity) {
-        EnsureAvailable();
-        ValidateEntity(World, entity);
-        var data = World.GetEntityData(entity);
-        var lease = Borrow(data.Archetype);
+        var lease = Borrow(World.GetArchetype(entity));
         try {
             return lease.MoveTo(entity);
         }
@@ -118,13 +107,6 @@ public partial class BehaviorRuntime : IDisposable, IAsyncDisposable {
             lease.Dispose();
             throw;
         }
-    }
-
-    internal static void ValidateEntity(World world, Entity entity) {
-        if (entity.WorldId != world.Id)
-            throw new ArgumentException("Entity belongs to a different world.", nameof(entity));
-        if (!world.IsAlive(entity))
-            throw new ArgumentException("Entity is no longer alive in this world.", nameof(entity));
     }
 
     public BehaviorIterationReport ForEach<TContract>(Action<TContract> action) where TContract : IBehavior {

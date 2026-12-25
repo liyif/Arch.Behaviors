@@ -22,8 +22,10 @@ jobs:
           dotnet run --project Arch.Behaviors.Sample -c Release --no-build
       - name: Verify damage simulation against the reference implementation
         run: dotnet run --project benchmarks/Arch.Behaviors.DamageBenchmarks -c Release -- --verify
+      - name: Test the same runtime assembly with Arch 3.2
+        run: dotnet test Arch.Behaviors.Tests -c Release -p:TestArchVersion=3.2.0
       - name: Pack and run isolated consumers
-        run: python3 scripts/verify-packages.py --output "$RUNNER_TEMP/verified"
+        run: python3 scripts/verify-packages.py --arch-version 3.2.0 --output "$RUNNER_TEMP/verified"
       - name: Save verified packages and report
         uses: actions/upload-artifact@v4
         with:

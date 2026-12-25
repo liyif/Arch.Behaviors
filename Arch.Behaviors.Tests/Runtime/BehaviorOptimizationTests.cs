@@ -38,51 +38,17 @@ public class BehaviorOptimizationTests {
     }
 
     [Fact]
-    public void Same_signature_in_another_world_is_rejected_by_every_archetype_entrypoint() {
+    public void Recreated_archetype_after_world_clear_uses_a_new_pool() {
         using var world = World.Create();
-        using var other = World.Create();
-        var own = world.Create(new ComponentA());
-        var foreign = other.Create(new ComponentA());
-        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 0);
-        runtime.Explain(world.GetArchetype(own));
-        AssertRejected(runtime, other.GetArchetype(foreign));
-    }
+        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
+        var original = world.Create(new ComponentA());
+        var pool = runtime.GetPool(world.GetArchetype(original));
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Cached_archetype_and_pool_are_rejected_after_world_clear(bool recreateSignature) {
-        using var world = World.Create();
-        var entity = world.Create(new ComponentA());
-        var old = world.GetArchetype(entity);
-        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
-        var pool = runtime.GetPool(old);
         world.Clear();
-        if (recreateSignature) {
-            var replacement = world.Create(new ComponentA { V = 7 });
-            world.GetArchetype(replacement).Should().NotBeSameAs(old);
-            using var valid = runtime.Borrow<IComponentValue>(replacement);
-            valid.GetBehavior<IComponentValue>().V.Should().Be(7);
-        }
-        AssertRejected(runtime, old);
-        Action rent = () => { using var lease = pool.Rent(); };
-        rent.Should().Throw<ArgumentException>();
-        runtime.ActiveLeaseCount.Should().Be(0);
-    }
-
-    [Fact]
-    public void Empty_archetype_removed_by_trim_is_rejected_even_with_a_cached_pool() {
-        using var world = World.Create();
-        var entity = world.Create(new ComponentA());
-        var old = world.GetArchetype(entity);
-        using var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor], initialPoolSize: 1);
-        var pool = runtime.GetPool(old);
-        world.Destroy(entity);
-        world.TrimExcess();
-        world.Archetypes.AsSpan().ToArray().Should().NotContain(x => ReferenceEquals(x, old));
-        AssertRejected(runtime, old);
-        Action rent = () => { using var lease = pool.Rent(); };
-        rent.Should().Throw<ArgumentException>();
+        var replacement = world.Create(new ComponentA { V = 7 });
+        runtime.GetPool(world.GetArchetype(replacement)).Should().NotBeSameAs(pool);
+        using var lease = runtime.Borrow<IComponentValue>(replacement);
+        lease.GetBehavior<IComponentValue>().V.Should().Be(7);
     }
 
     [Fact]
@@ -182,20 +148,6 @@ public class BehaviorOptimizationTests {
         first.SkippedArchetypes.Should().ContainSingle().Which.Should().BeSameAs(skip);
         Action mutate = () => ((IList<BehaviorIterationSkip>)first.SkippedArchetypes).Clear();
         mutate.Should().Throw<NotSupportedException>();
-    }
-
-    private static void AssertRejected(BehaviorRuntime runtime, Archetype archetype) {
-        Action[] operations = [
-            () => runtime.Explain(archetype),
-            () => runtime.GetPool(archetype),
-            () => runtime.Prepare(archetype, 0),
-            () => runtime.PrepareAsync(archetype, 0).GetAwaiter().GetResult(),
-            () => runtime.RepairAsync(archetype).GetAwaiter().GetResult(),
-            () => { using var lease = runtime.Borrow(archetype); },
-            () => { using var lease = runtime.Borrow<IComponentValue>(archetype); },
-            () => { runtime.TryBorrow<IComponentValue>(archetype, out var lease, out _); lease.Dispose(); }
-        ];
-        foreach (var operation in operations) operation.Should().Throw<ArgumentException>();
     }
 }
 

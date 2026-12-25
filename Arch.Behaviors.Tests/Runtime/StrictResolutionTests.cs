@@ -36,7 +36,7 @@ public class StrictResolutionTests {
             RequiredComponents = [RegisteredType.FromComponent<ComponentA>(), RegisteredType.FromComponent<ComponentB>()] };
         var e = world.Create(new ComponentA(), new ComponentB(), new ComponentC());
         var runtime = new BehaviorRuntime(world, descriptors: [a,b], initialPoolSize: 0);
-        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        var report = runtime.Explain(world.GetArchetype(e));
         report.Contracts.Single(x => x.ContractType == typeof(ITestBehaviorC)).Status.Should().Be(BehaviorResolutionStatus.Ambiguous);
         report.CanInstantiate.Should().BeTrue();
         using var lease = runtime.Borrow(e);
@@ -52,13 +52,13 @@ public class StrictResolutionTests {
         var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor,
             SecondAmbiguousBehavior.Descriptor, optional ? StrictOptionalBehavior.Descriptor : StrictOneBehavior.Descriptor], services: provider);
         var e = world.Create(new ComponentA());
-        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        var report = runtime.Explain(world.GetArchetype(e));
         report.CanInstantiate.Should().BeTrue();
         var problem = report.Problems.Should().ContainSingle().Which;
         problem.ContractType.Should().Be(typeof(IAmbiguousBehavior));
         problem.FieldName.Should().Be("_dependency");
         problem.Candidates.Should().HaveCount(2);
-        runtime.Prepare(world.GetEntityData(e).Archetype, 1);
+        runtime.Prepare(world.GetArchetype(e), 1);
         using var lease = runtime.Borrow(e);
         lease.GetBehaviorStatus<IStrictConsumer>().Should().Be(optional ? BehaviorAvailability.Ready : BehaviorAvailability.Unavailable);
         if (optional) lease.Report.Issues.Should().Contain(x => x.Kind == BehaviorIssueKind.OptionalDependency && x.FieldName == "_dependency");
@@ -123,7 +123,7 @@ public class StrictResolutionTests {
         BehaviorDescriptor[] descriptors = [a, b, StrictCycleXBehavior.Descriptor, StrictCycleYBehavior.Descriptor];
         var runtime = new BehaviorRuntime(world, descriptors: reverse ? descriptors.Reverse().ToArray() : descriptors);
         var e = world.Create();
-        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        var report = runtime.Explain(world.GetArchetype(e));
         report.Implementations.Should().OnlyContain(i => i.IsApplicable);
         report.Problems.Should().HaveCount(2);
         report.CanInstantiate.Should().BeTrue();
@@ -164,7 +164,7 @@ public class StrictResolutionTests {
             foreach (var second in Enumerable.Range(0, 3).Where(i => i != first)) {
                 var third = 3 - first - second;
                 using var runtime = new BehaviorRuntime(world, descriptors: [descriptors[first], descriptors[second], descriptors[third]]);
-                var report = runtime.Explain(world.GetEntityData(e).Archetype);
+                var report = runtime.Explain(world.GetArchetype(e));
                 report.Implementations.Should().OnlyContain(x => !x.IsApplicable);
                 report.Implementations.Single(x => x.ImplementationType == typeof(StrictCycleCBehavior)).Exclusions
                     .Should().Contain(x => x.RegisteredProviders.Contains(typeof(StrictCycleABehavior)));
@@ -178,7 +178,7 @@ public class StrictResolutionTests {
         using var world = World.Create();
         using var runtime = new BehaviorRuntime(world, descriptors: [FirstAmbiguousBehavior.Descriptor, SecondAmbiguousBehavior.Descriptor, StrictManyBehavior.Descriptor]);
         var e = world.Create(new ComponentA());
-        runtime.Explain(world.GetEntityData(e).Archetype).CanInstantiate.Should().BeTrue();
+        runtime.Explain(world.GetArchetype(e)).CanInstantiate.Should().BeTrue();
         using var lease = runtime.Borrow(e);
         lease.GetBehavior<IStrictMany>().Count.Should().Be(2);
     }

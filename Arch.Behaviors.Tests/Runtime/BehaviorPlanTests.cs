@@ -21,7 +21,7 @@ public class BehaviorPlanTests {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [ServiceConsumerBehavior.Descriptor], services: provider, initialPoolSize: 1);
         var entity = world.Create(new ServiceComponent { Value = 11 });
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         var poolEvents = 0;
         runtime.PoolExhausted += _ => poolEvents++;
 
@@ -44,7 +44,7 @@ public class BehaviorPlanTests {
             CascadeDependentBehavior.Descriptor, CascadeProviderBehavior.Descriptor
         ]);
         var entity = world.Create(new ComponentA());
-        var report = runtime.Explain(world.GetEntityData(entity).Archetype);
+        var report = runtime.Explain(world.GetArchetype(entity));
         var dependent = report.Implementations.Single(x => x.ImplementationType == typeof(CascadeDependentBehavior));
         var provider = report.Implementations.Single(x => x.ImplementationType == typeof(CascadeProviderBehavior));
 
@@ -65,7 +65,7 @@ public class BehaviorPlanTests {
             ServiceConsumerBehavior.Descriptor, ResourceInjectedBehavior.Descriptor
         ]);
         var entity = world.Create(new ServiceComponent());
-        var report = runtime.Explain(world.GetEntityData(entity).Archetype);
+        var report = runtime.Explain(world.GetArchetype(entity));
         var service = report.Implementations.Single(x => x.ImplementationType == typeof(ServiceConsumerBehavior));
         var resource = report.Implementations.Single(x => x.ImplementationType == typeof(ResourceInjectedBehavior));
 
@@ -84,7 +84,7 @@ public class BehaviorPlanTests {
             FirstAmbiguousBehavior.Descriptor, SecondAmbiguousBehavior.Descriptor
         ], initialPoolSize: 1);
         var entity = world.Create(new ComponentA());
-        var archetype = world.GetEntityData(entity).Archetype;
+        var archetype = world.GetArchetype(entity);
         var events = 0;
         runtime.ResolutionAmbiguity += (_, _, _) => events++;
 
@@ -109,7 +109,7 @@ public class BehaviorPlanTests {
             LowPriorityBehavior.Descriptor, HighPriorityBehavior.Descriptor
         ]);
         var entity = world.Create(new ComponentA());
-        var report = runtime.Explain(world.GetEntityData(entity).Archetype);
+        var report = runtime.Explain(world.GetArchetype(entity));
         var contract = report.Contracts.Single(x => x.ContractType == typeof(IPrioritizedBehavior));
 
         contract.Status.Should().Be(BehaviorResolutionStatus.Unique);
@@ -122,7 +122,7 @@ public class BehaviorPlanTests {
     public void Explain_returns_read_only_collections() {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
-        var report = runtime.Explain(world.GetEntityData(world.Create(new ComponentA())).Archetype);
+        var report = runtime.Explain(world.GetArchetype(world.Create(new ComponentA())));
 
         Action clearImplementations = () => ((IList<BehaviorImplementationReport>)report.Implementations).Clear();
         Action clearComponents = () => ((IList<Type>)report.Components).Clear();
@@ -134,22 +134,10 @@ public class BehaviorPlanTests {
     }
 
     [Fact]
-    public void Explain_rejects_an_archetype_from_another_world() {
-        using var world = World.Create();
-        using var otherWorld = World.Create();
-        var runtime = new BehaviorRuntime(world, descriptors: [ComponentValueBehavior.Descriptor]);
-        var foreign = otherWorld.GetEntityData(otherWorld.Create(new ComponentA())).Archetype;
-
-        Action explain = () => runtime.Explain(foreign);
-
-        explain.Should().Throw<ArgumentException>().WithMessage("*world*");
-    }
-
-    [Fact]
     public void Explain_identifies_component_exclusions() {
         using var world = World.Create();
         var runtime = new BehaviorRuntime(world, descriptors: [PlainBehavior.Descriptor]);
-        var report = runtime.Explain(world.GetEntityData(world.Create(new ExcludedComponent())).Archetype);
+        var report = runtime.Explain(world.GetArchetype(world.Create(new ExcludedComponent())));
 
         report.Implementations[0].IsApplicable.Should().BeFalse();
         report.Implementations[0].Exclusions.Should().ContainSingle().Which.Reason

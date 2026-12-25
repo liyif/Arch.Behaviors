@@ -18,7 +18,7 @@ internal static class ServiceInjectionDemo {
             resources: new Dictionary<Type, object> { [typeof(VisitOptions)] = new VisitOptions("actor") })) {
             var first = world.Create(new VisitTarget { Id = 1 });
             var second = world.Create(new VisitTarget { Id = 2 });
-            var archetype = world.GetEntityData(first).Archetype;
+            var archetype = world.GetArchetype(first);
             var plan = runtime.Explain(archetype);
             SampleOutput.Verify(creations == 0 && plan.Implementations.Single().Dependencies.Count == 4,
                 "Explain reads inherited field metadata without constructing services");

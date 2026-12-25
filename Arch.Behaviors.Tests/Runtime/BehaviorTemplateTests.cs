@@ -25,7 +25,7 @@ public class BehaviorTemplateTests {
         b.ServiceNumbers.Should().Equal(1, 2, 3);
         provider.Calls.Should().Be(3);
         lease.GetBehavior<IExternalTemplateRoot>().Should().BeSameAs(b);
-        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        var report = runtime.Explain(world.GetArchetype(e));
         report.Implementations.Single().Priority.Should().Be(9);
         report.Implementations.Single().Dependencies.Where(x => x.FieldName == "_service").Should().HaveCount(3);
         report.Contracts.Should().Contain(x => x.ContractType.Name == "IHiddenTemplateContract");
@@ -57,7 +57,7 @@ public class BehaviorTemplateTests {
         b.Values.Should().Equal(1, 2, 3); // same field name in three classes, exactly one resolution each
         b.Parent.Should().BeSameAs(lease.GetBehavior<IStrictCycleA>());
         provider.Calls.Should().Be(3);
-        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        var report = runtime.Explain(world.GetArchetype(e));
         var implementation = report.Implementations.Single(x => x.ImplementationType == typeof(ConcreteTemplateBehavior));
         implementation.RequiredComponents.Should().BeEquivalentTo([typeof(ComponentA), typeof(ComponentB), typeof(ComponentC)]);
         implementation.Priority.Should().Be(8); // nearest explicit priority
@@ -75,10 +75,10 @@ public class BehaviorTemplateTests {
         using var world = World.Create();
         using var runtime = new BehaviorRuntime(world, descriptors: [ConcreteTemplateBehavior.Descriptor]);
         var e = world.Create(new ComponentA(), new ComponentB()); // ComponentC is required at root
-        var report = runtime.Explain(world.GetEntityData(e).Archetype);
+        var report = runtime.Explain(world.GetArchetype(e));
         report.Implementations.Single().IsApplicable.Should().BeFalse();
         report.Implementations.Single().Exclusions.Should().Contain(x => x.DependencyType == typeof(ComponentC));
-        runtime.Prepare(world.GetEntityData(e).Archetype, 1); // no surviving required service or resource fields
+        runtime.Prepare(world.GetArchetype(e), 1); // no surviving required service or resource fields
     }
 
     [Fact]
