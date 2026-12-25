@@ -52,7 +52,7 @@ internal static class BehaviorDiagnostics {
 
     public static readonly DiagnosticDescriptor UnsupportedDeclaration = new(
         "ARCHBEHAVIOR010", "Unsupported behavior declaration",
-        "Behavior '{0}' must be top-level and non-generic", Category, DiagnosticSeverity.Error, true);
+        "Behavior '{0}' must be a top-level partial class or mutable struct. Only concrete behaviors with bound type parameters can be generic.", Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor ExternalBehaviorDependency = new(
         "ARCHBEHAVIOR011", "External dependency cannot be a behavior",
@@ -80,6 +80,16 @@ internal static class BehaviorDiagnostics {
         "Template '{0}' cannot register a behavior group. Apply [BehaviorGroup<T>] to its concrete implementations.",
         Category, DiagnosticSeverity.Error, true);
 
+    public static readonly DiagnosticDescriptor UnsupportedParameter = new(
+        "ARCHBEHAVIOR017", "Unsupported behavior type parameter",
+        "'{0}' must bind a single closed business interface through a single-value [FromBehavior] field",
+        Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor DisposableStruct = new(
+        "ARCHBEHAVIOR018", "Behavior values cannot own resources",
+        "Behavior struct '{0}' cannot implement IDisposable or IAsyncDisposable",
+        Category, DiagnosticSeverity.Error, true);
+
     public static DiagnosticDescriptor ById(string id) => id switch {
         "ARCHBEHAVIOR001" => NotPartial,
         "ARCHBEHAVIOR002" => NotBehaviorBase,
@@ -97,6 +107,8 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR014" => InvalidTemplateBase,
         "ARCHBEHAVIOR015" => InvalidRequireAll,
         "ARCHBEHAVIOR016" => GroupOnTemplate,
+        "ARCHBEHAVIOR017" => UnsupportedParameter,
+        "ARCHBEHAVIOR018" => DisposableStruct,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
     };
 }

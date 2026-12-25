@@ -1,6 +1,6 @@
 # 行为解析、局部失败与显式恢复
 
-每个 Runtime 独立管理自己的目录快照、计划和池。注册方式和服务作用域见[分组与 DI](di-groups.zh-CN.md)。
+本文的 One 和 Optional 表格以普通接口字段为例。泛型字段的类型约束与缺失值规则见[struct Behavior 与泛型依赖特化](generic-behaviors.zh-CN.md)。每个 Runtime 独立管理自己的目录快照、计划和池。注册方式和服务作用域见[分组与 DI](di-groups.zh-CN.md)。
 
 ## 1. 装配与失败隔离
 
@@ -10,8 +10,8 @@
 |---|---|
 | 装配范围 | archetype 全量适用实现；不引入 Root、Request、根闭包和按根划分的池 |
 | 单值解析 | 在纯计划中选定；本次装配失败后不重新选举、不自动回退 |
-| 强依赖 | One；显式 RequireAll 的 Many |
-| 弱依赖 | Optional；默认 Many；可空 Service/Resource |
+| 强依赖 | One、显式 RequireAll 的 Many、闭合为不可空值的泛型 Optional |
+| 弱依赖 | 可表示缺失的 Optional、默认 Many、可空 Service/Resource |
 | Graph 发布 | 所有发布对象的强依赖均存在，所有 Behavior 字段均完成最终赋值 |
 | 失败隔离 | 实现故障产生不可用节点；只淘汰其强依赖消费者 |
 | 池内一致性 | 同一计划、不同 Graph 可以有不同健康集合；报告和借用逻辑必须承认这一点 |
@@ -23,7 +23,7 @@
 
 ## 2. 领域含义和基本不变量
 
-Behavior 是有身份、有实现继承、有协作引用的对象；它通过 Binding 访问当前 ECS 位置。Contract 是 IBehavior 派生的业务接口，可以由多个实现提供。抽象 Behavior 模板承载共享状态、组件约束和注入字段，具体 sealed 类型提供可注册实现。
+Behavior 通过 Binding 访问当前 ECS 位置。class 支持模板继承，struct 允许按值复制。Contract 是 IBehavior 派生的业务接口，可以由多个实现提供。抽象 Behavior 模板承载共享状态、组件约束和注入字段，具体 sealed 类型提供可注册实现。
 
 对象协作允许循环引用。构造函数不能读取未完成的 Behavior 引用，不能读取尚未绑定的实体或组件；循环通过“先创建，后连接”解决。Behavior 对象池复用不等于实体对象生命周期：普通实例字段跨实体租借保留，实体状态应存放在组件中。
 
@@ -80,7 +80,7 @@ One 歧义把消费者标为静态阻塞。Optional 歧义将该字段计划为 
 
 - One 唯一绑定产生一条边。
 - RequireAll Many 对列表中的每个提供者产生一条边。
-- Optional 和普通 Many 不产生强边。
+- 能存储 null 的 Optional 和普通 Many 不产生强边。仅有接口约束的泛型 Optional 闭合为 struct 时产生强边。
 
 One 歧义、必需资源缺失等形成初始不可用种子 F_static。即使提供者因这些种子不可用，也不重新执行单值选择。候选身份和不可用原因都保留，供诊断使用。
 
@@ -134,7 +134,7 @@ U 只增不减，最多新增 |V| 个节点，因此一定终止。它是包含 
 | 1. Construct | 按冻结顺序创建静态可用实现，验证类型、Binding、实例所有权；收集种子后传播 | 工厂/构造函数 |
 | 2. ResolveExternal | 对仍可用的已创建对象解析 Service、赋 Resource；收集种子后传播 | IServiceProvider |
 | 3. Stabilize | 得到最终 Ready；逆创建顺序清理已拥有但不可用对象 | Dispose/DisposeAsync |
-| 4. Connect | 创建健康集合缓存，赋 One/Optional/Many，执行生成的模板链 | 仅生成的直接字段赋值 |
+| 4. Connect | 创建健康集合缓存，先连引用和集合，再按依赖顺序复制已连接的值 | 仅生成的直接字段赋值 |
 | 5. Publish | 冻结健康状态与报告，将 Graph 加入可借用池 | 发布后通知观察者 |
 | 6. Bind/Use | Lease 绑定组件位置，执行业务方法 | 业务代码 |
 

@@ -29,6 +29,10 @@ public sealed class BehaviorBindingContext {
         EntityIndex = 0;
     }
 
+    /// <summary>Generated open descriptor factory. Valid only during construction.</summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public IBehaviorInstance CreateSpecialized() => Graph.CreateSpecialized();
+
     public T? GetService<T>(Type? declaringType = null, string? fieldName = null) =>
         ResolveExternal<T>(DependencySource.Service, true, declaringType, fieldName);
 

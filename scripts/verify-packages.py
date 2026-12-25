@@ -67,7 +67,10 @@ var scoped = scope.ServiceProvider.GetRequiredService<ScopeProbe>();
 using var runtime = new BehaviorRuntime(world, initialPoolSize: 0, services: scope.ServiceProvider,
     resources: new Dictionary<Type, object> { [typeof(Options)] = new Options() },
     descriptors: [ReadingBehavior.Descriptor, BaseTemplate.HiddenDescriptor, HealthyEffect.Descriptor, RecoverableEffect.Descriptor, CollectorBehavior.Descriptor]);
-Check(ReadingBehavior.Descriptor.SchemaVersion == 5 && BaseTemplate.Template.SchemaVersion == 2, "schema");
+using (var values = new BehaviorRuntime(world, descriptors: [Leaf.Descriptor, Root.Descriptor]))
+using (var lease = values.Borrow<IRoot>(entity))
+    Check(lease.GetBehavior<IRoot>() is Root<Leaf> { Value: 42 }, "Embedded struct");
+Check(ReadingBehavior.Descriptor.SchemaVersion == 6 && BaseTemplate.Template.SchemaVersion == 2, "schema");
 runtime.Explain(archetype);
 Check(backendAttempts == 0, "Explain invoked provider");
 runtime.Prepare(archetype, 1);
@@ -116,6 +119,15 @@ asyncRuntime.DisposeAsync().GetAwaiter().GetResult();
 Check(AsyncAsset.Cleaned == 1, "Async cleanup count");
 Console.WriteLine(JsonSerializer.Serialize(new { status = "passed", allocated, backendAttempts, scopeDisposed = scoped.Disposed, asyncCleaned = AsyncAsset.Cleaned }));
 static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
+public interface ILeaf : IBehavior { int Value { get; } }
+[Behavior(AutoRegister = false)]
+public partial struct Leaf : ILeaf { public int Value => 42; }
+public interface IRoot : IBehavior { int Value { get; } }
+[Behavior(AutoRegister = false)]
+public partial struct Root<T> : IRoot where T : struct, ILeaf {
+    [FromBehavior] private T _leaf;
+    public int Value => _leaf.Value;
+}
 public interface IReading : IBehavior { int Value { get; } }
 [Behavior(AutoRegister = false)]
 public sealed partial class ReadingBehavior : BaseTemplate, IReading { public int Value => Read(); }

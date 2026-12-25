@@ -17,13 +17,16 @@ public sealed record BehaviorDependency {
 
     /// <summary>
     /// Whether this dependency requires exactly one implementation, tolerates its absence, or accepts
-    /// a collection. One and RequireAll Many form strong dependencies; Optional and ordinary Many
-    /// tolerate unavailable providers.
+    /// a collection. One, RequireAll Many and specialized optional fields without nullable
+    /// storage form strong dependencies.
     /// </summary>
     public required DependencyCardinality Cardinality;
 
     /// <summary>For Many only: all structurally eligible providers must be healthy.</summary>
     public bool RequireAll;
+
+    /// <summary>Zero-based generic parameter bound by this field, or -1 for an interface field.</summary>
+    public int ParameterIndex = -1;
 
     /// <summary>
     /// The behavior interface being depended upon. Its <see cref="RegisteredType.Id"/> is looked up against the

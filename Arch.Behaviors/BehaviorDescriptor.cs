@@ -15,7 +15,7 @@ namespace Arch.Behaviors;
 /// </para>
 /// </summary>
 public sealed record BehaviorDescriptor {
-    public const int CurrentSchemaVersion = 5;
+    public const int CurrentSchemaVersion = 6;
 
     /// <summary>Generated metadata schema. Zero denotes a legacy descriptor that must be rebuilt.</summary>
     public int SchemaVersion;
@@ -57,7 +57,7 @@ public sealed record BehaviorDescriptor {
     /// the graph can later be rebound to different entities.
     /// </para>
     /// </summary>
-    public required Func<BehaviorBindingContext, BehaviorBase> Factory;
+    public required Func<BehaviorBindingContext, IBehaviorInstance> Factory;
 
     /// <summary>
     /// The behavior interfaces this implementation provides.
@@ -102,8 +102,7 @@ public sealed record BehaviorDescriptor {
     public required IReadOnlyList<RegisteredType> ExcludedComponents;
 
     /// <summary>
-    /// The concrete CLR type of this implementation. Used for identity, diagnostics, and reflection;
-    /// it is not part of the resolution algorithm itself.
+    /// The concrete CLR type or open generic implementation definition.
     /// </summary>
     public required Type Type;
 }

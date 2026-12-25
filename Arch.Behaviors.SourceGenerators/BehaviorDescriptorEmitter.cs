@@ -17,9 +17,7 @@ internal static class BehaviorDescriptorEmitter {
         var pad3 = new string(' ', (indent + 3) * 4);
 
         // The impl's own fully-qualified name, used for Type and Factory.
-        var implementationTypeName = model.Namespace.Length == 0
-            ? $"global::{model.ClassName}"
-            : $"global::{model.Namespace}.{model.ClassName}";
+        var implementationTypeName = model.Definition;
 
         if (model.IsTemplate) {
             sb.Append(pad).Append("public static ").Append(model.BaseTemplateType is null ? "" : "new ")
@@ -32,8 +30,9 @@ internal static class BehaviorDescriptorEmitter {
             if (model.BaseTemplateType is not null)
                 sb.Append("global::Arch.Behaviors.BehaviorTemplateDescriptor.Apply(").Append(model.BaseTemplateType).Append(".Template, ");
             sb.Append("new ").Append(GeneratedTypeNames.BehaviorDescriptor).AppendLine(" {");
-            sb.Append(pad1).AppendLine("SchemaVersion = 5,");
-            sb.Append(pad1).Append("Factory = ctx => new ").Append(implementationTypeName).AppendLine("(ctx),");
+            sb.Append(pad1).AppendLine("SchemaVersion = 6,");
+            if (model.IsGeneric) sb.Append(pad1).AppendLine("Factory = static ctx => ctx.CreateSpecialized(),");
+            else sb.Append(pad1).Append("Factory = ctx => new ").Append(implementationTypeName).AppendLine("(ctx),");
         }
         sb.Append(pad1).Append("Type = typeof(").Append(implementationTypeName).AppendLine("),");
 
@@ -56,12 +55,13 @@ internal static class BehaviorDescriptorEmitter {
                 var dep = model.BehaviorInjections[i];
                 var trailing = i == model.BehaviorInjections.Count - 1 ? "" : ",";
                 sb.Append(pad2).Append("new ").Append(GeneratedTypeNames.BehaviorDependency).AppendLine(" {");
-                sb.Append(pad3).Append("FieldName = nameof(").Append(dep.FieldName).AppendLine("),");
+                sb.Append(pad3).Append("FieldName = \"").Append(dep.FieldName.Substring(1)).AppendLine("\",");
                 sb.Append(pad3).Append("DeclaringType = typeof(").Append(implementationTypeName).AppendLine("),");
                 sb.Append(pad3).Append("InterfaceType = ").Append(GeneratedTypeNames.RegisteredType)
                     .Append(".FromContract<").Append(dep.ContractTypeName).AppendLine(">(),");
                 sb.Append(pad3).Append("Cardinality = ").Append(GeneratedTypeNames.DependencyCardinality).Append('.')
                     .Append(CardinalityName(dep.Cardinality)).AppendLine(",");
+                if (dep.ParameterIndex >= 0) sb.Append(pad3).Append("ParameterIndex = ").Append(dep.ParameterIndex).AppendLine(",");
                 sb.Append(pad3).Append("RequireAll = ").Append(dep.RequireAll ? "true" : "false").AppendLine();
                 sb.Append(pad2).Append('}').AppendLine(trailing);
             }
@@ -85,7 +85,7 @@ internal static class BehaviorDescriptorEmitter {
                 var comp = model.ComponentBindings[i];
                 var trailing = i == model.ComponentBindings.Count - 1 ? "" : ",";
                 sb.Append(pad2).Append("new ").Append(GeneratedTypeNames.ComponentDependency).AppendLine(" {");
-                sb.Append(pad3).Append("FieldName = nameof(").Append(comp.FieldName).AppendLine("),");
+                sb.Append(pad3).Append("FieldName = \"").Append(comp.FieldName.Substring(1)).AppendLine("\",");
                 sb.Append(pad3).Append("DeclaringType = typeof(").Append(implementationTypeName).AppendLine("),");
                 sb.Append(pad3).Append("ComponentType = ").Append(GeneratedTypeNames.RegisteredType)
                     .Append(".FromComponent<").Append(comp.ComponentTypeName).AppendLine(">()");
@@ -132,7 +132,7 @@ internal static class BehaviorDescriptorEmitter {
     private static void AppendExternal(StringBuilder sb, ExternalInjectionFieldModel field, string source,
         string owner, string pad, string fieldPad) {
         sb.Append(pad).Append("new ").Append(GeneratedTypeNames.ExternalDependency).AppendLine(" {");
-        sb.Append(fieldPad).Append("FieldName = nameof(").Append(field.FieldName).AppendLine("),");
+        sb.Append(fieldPad).Append("FieldName = \"").Append(field.FieldName.Substring(1)).AppendLine("\",");
         sb.Append(fieldPad).Append("DeclaringType = typeof(").Append(owner).AppendLine("),");
         sb.Append(fieldPad).Append("DependencyType = typeof(").Append(field.TypeName).AppendLine("),");
         sb.Append(fieldPad).Append("Source = ").Append(GeneratedTypeNames.DependencySource).Append('.').Append(source).AppendLine(",");

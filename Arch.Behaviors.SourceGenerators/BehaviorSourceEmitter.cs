@@ -28,10 +28,18 @@ internal static class BehaviorSourceEmitter {
         var classPad = new string(' ', classIndent * 4);
         var memberPad = new string(' ', memberIndent * 4);
 
-        // Partial declarations may omit the access modifier and base list; only 'partial class' + name
-        // are required, and they merge with the author's declaration.
+        // The generated Binding and user fields live in separate partial declarations.
+        // These managed values are never marshalled or stored as raw ECS columns.
+        if (model.IsStruct)
+            sb.Append(classPad).AppendLine("[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Auto)]");
         if (model.IsTemplate) AppendTemplateMetadata(sb, model, classPad);
-        sb.Append(classPad).Append("partial class ").Append(model.ClassName).AppendLine(" {");
+        sb.Append(classPad).Append(model.IsStruct ? "partial struct " : "partial class ")
+            .Append(model.ClassName).Append(model.TypeArguments);
+        if (model.IsStruct) sb.Append(" : global::Arch.Behaviors.IBehaviorInstance");
+        if (model.IsGeneric) sb.Append(model.IsStruct ? ", " : " : ").Append("global::Arch.Behaviors.IBehaviorValueConsumer");
+        sb.AppendLine(" {");
+        if (model.IsStruct)
+            sb.Append(memberPad).Append("public ").Append(GeneratedTypeNames.BehaviorBindingContext).AppendLine(" Binding { get; }");
 
         // ctor: forwards the BehaviorBindingContext to BehaviorBase. Accessibility mirrors the class so it is at least
         // as accessible as any external caller would need; the Factory calls it from within the class
@@ -39,7 +47,8 @@ internal static class BehaviorSourceEmitter {
         sb.AppendLine("#pragma warning disable CS8618");
 
         sb.Append(memberPad).Append(model.IsTemplate ? "protected" : model.Accessibility).Append(' ').Append(model.ClassName)
-            .Append('(').Append(GeneratedTypeNames.BehaviorBindingContext).AppendLine(" ctx) : base(ctx) { }");
+            .Append('(').Append(GeneratedTypeNames.BehaviorBindingContext).AppendLine(model.IsStruct
+                ? " ctx) { Binding = ctx; }" : " ctx) : base(ctx) { }");
 
         sb.AppendLine("#pragma warning restore CS8618");
         sb.AppendLine();
@@ -50,6 +59,15 @@ internal static class BehaviorSourceEmitter {
         DependencyInjectionEmitter.Append(sb, model, memberIndent);
         sb.AppendLine();
 
+        if (model.IsGeneric) {
+            sb.Append(memberPad).AppendLine("[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]");
+            sb.Append(memberPad).Append("public static global::Arch.Behaviors.IBehaviorInstance __CreateBehavior(")
+                .Append(GeneratedTypeNames.BehaviorBindingContext).Append(" ctx) => new ")
+                .Append(model.QualifiedName).Append(model.TypeArguments).AppendLine("(ctx);");
+            sb.Append(classPad).AppendLine("}");
+            // Module initializers cannot be declared on generic types.
+            sb.Append(classPad).Append(model.Accessibility).Append(" static class ").Append(model.ClassName).AppendLine(" {");
+        }
         BehaviorDescriptorEmitter.Append(sb, model, memberIndent);
         sb.AppendLine();
 

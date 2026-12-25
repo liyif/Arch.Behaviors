@@ -12,7 +12,7 @@ public sealed class BehaviorGenerator : IIncrementalGenerator {
     public void Initialize(IncrementalGeneratorInitializationContext context) {
         var extractions = context.SyntaxProvider.ForAttributeWithMetadataName(
             "Arch.Behaviors.Attributes.BehaviorAttribute",
-            predicate: static (node, _) => node is ClassDeclarationSyntax,
+            predicate: static (node, _) => node is TypeDeclarationSyntax,
             transform: static (ctx, ct) => BehaviorModelExtractor.Extract(ctx, ct));
 
         context.RegisterSourceOutput(extractions, static (spc, extraction) => {

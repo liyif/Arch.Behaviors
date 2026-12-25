@@ -39,9 +39,14 @@ public class DamageBenchmarks {
     }
 
     [GlobalSetup(Target = nameof(Behaviors))]
-    public void SetupBehaviors() {
+    public void SetupBehaviors() => Setup(Composition.Classes);
+    [GlobalSetup(Target = nameof(Boxed))] public void SetupBoxed() => Setup(Composition.Boxed);
+    [GlobalSetup(Target = nameof(Embedded))] public void SetupEmbedded() => Setup(Composition.Embedded);
+    [GlobalSetup(Target = nameof(Values))] public void SetupValues() => Setup(Composition.Values);
+
+    private void Setup(Composition composition) {
         _scene = new Scene(Case);
-        _behaviors = new BehaviorPass(_scene.World);
+        _behaviors = new BehaviorPass(_scene.World, composition: composition);
         Prepare(_behaviors.Run, _behaviors);
     }
 
@@ -60,6 +65,10 @@ public class DamageBenchmarks {
     [Benchmark] public void ArchSystems() => _systems.Run();
     [Benchmark(Baseline = true)] public void ArchSpecialized() => _specialized.Run();
     [Benchmark] public void Behaviors() => _behaviors!.Run();
+
+    [Benchmark] public void Boxed() => _behaviors!.Run();
+    [Benchmark] public void Embedded() => _behaviors!.Run();
+    [Benchmark] public void Values() => _behaviors!.Run();
 
     [GlobalCleanup]
     public void Cleanup() {

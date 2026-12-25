@@ -10,28 +10,31 @@ namespace Arch.Behaviors;
 public sealed class BehaviorGraph {
     private bool _canQuery, _destroyed, _resolvingExternal;
     private int _constructingIndex = -1;
-    private readonly BehaviorBase?[] _slots;
+    private readonly IBehaviorInstance?[] _slots;
     private readonly bool[] _unavailable;
     private readonly List<int> _createdOrder = new();
     private readonly List<BehaviorAssemblyIssue> _issues = new();
     private readonly HashSet<BehaviorExternalField> _resolvedOptional = new();
-    private BehaviorBase[] _behaviors = Array.Empty<BehaviorBase>();
-    private IReadOnlyList<BehaviorBase> _view = Array.Empty<BehaviorBase>();
+    private IBehaviorInstance[] _behaviors = Array.Empty<IBehaviorInstance>();
+    private IReadOnlyList<IBehaviorInstance> _view = Array.Empty<IBehaviorInstance>();
     private BehaviorAssemblyReport _report = null!;
     private readonly Dictionary<int, object> _typedCollections = new();
     private readonly Dictionary<int, IReadOnlyList<IBehavior>> _collections = new();
 
+    internal IBehaviorInstance CreateSpecialized() =>
+        Pool.SurvivingDescriptors[_constructingIndex].ClosedFactory!(Binding);
+
     internal Type? ConstructingImplementation => _constructingIndex < 0 ? null : Pool.SurvivingDescriptors[_constructingIndex].Type;
     public ArchetypeBehaviorPool Pool { get; }
     public BehaviorBindingContext Binding { get; }
-    public IReadOnlyList<BehaviorBase> Behaviors { get { EnsureQueryable(); return _view; } }
+    public IReadOnlyList<IBehavior> Behaviors { get { EnsureQueryable(); return _view; } }
     public BehaviorAssemblyReport Report { get { EnsureQueryable(); return _report; } }
     internal bool RequiresAsyncCleanup => _slots.Any(x => x is IAsyncDisposable && x is not IDisposable);
 
     private BehaviorGraph(ArchetypeBehaviorPool pool) {
         Pool = pool;
         Binding = new BehaviorBindingContext(this);
-        _slots = new BehaviorBase?[pool.SurvivingDescriptors.Length];
+        _slots = new IBehaviorInstance?[pool.SurvivingDescriptors.Length];
         _unavailable = (bool[])pool.Plan.StaticUnavailable.Clone();
         _issues.AddRange(pool.Report.StaticIssues);
     }
@@ -176,6 +179,8 @@ public sealed class BehaviorGraph {
         BuildCollections();
         _canQuery = true; // Only generated direct assignments are permitted in this phase.
         foreach (var behavior in _behaviors) behavior.ConnectBehaviors(this);
+        foreach (var index in Pool.Plan.ValueConnectionOrder)
+            if (_slots[index] is { } consumer) ((IBehaviorValueConsumer)consumer).ConnectValues(this);
         _report = new BehaviorAssemblyReport(Pool.Report, _behaviors.Select(x => x.GetType()), _issues,
             _resolvedOptional.Where(x => !IsUnavailable(x.ImplementationType)));
         _issues.Clear();
@@ -211,7 +216,7 @@ public sealed class BehaviorGraph {
     }
     private void Clear() {
         _collections.Clear(); _typedCollections.Clear();
-        _behaviors = Array.Empty<BehaviorBase>(); _view = Array.Empty<BehaviorBase>();
+        _behaviors = Array.Empty<IBehaviorInstance>(); _view = Array.Empty<IBehaviorInstance>();
         _issues.Clear(); _resolvedOptional.Clear();
     }
     internal List<Exception> Destroy() {

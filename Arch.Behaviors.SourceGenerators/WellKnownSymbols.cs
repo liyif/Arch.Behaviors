@@ -6,6 +6,7 @@ namespace Arch.Behaviors.SourceGenerators;
 /// <summary>Symbols the extractor needs, resolved once per compilation.</summary>
 internal sealed class WellKnownSymbols {
     public required INamedTypeSymbol? IBehavior;
+    public required INamedTypeSymbol? IBehaviorInstance;
     public required INamedTypeSymbol? BehaviorBase;
     public required INamedTypeSymbol? ComponentRefT;
     public required INamedTypeSymbol? BehaviorAttribute;
@@ -24,6 +25,7 @@ internal sealed class WellKnownSymbols {
     public required INamedTypeSymbol? IReadOnlyListT;
 
     public static WellKnownSymbols From(Compilation c) => new() {
+        IBehaviorInstance = c.GetTypeByMetadataName("Arch.Behaviors.IBehaviorInstance"),
         IBehavior = c.GetTypeByMetadataName("Arch.Behaviors.IBehavior"),
         BehaviorBase = c.GetTypeByMetadataName("Arch.Behaviors.BehaviorBase"),
         ComponentRefT = c.GetTypeByMetadataName("Arch.Behaviors.ComponentRef`1"),

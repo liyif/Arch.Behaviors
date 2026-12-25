@@ -6,13 +6,16 @@ namespace Arch.Behaviors;
 
 public enum BehaviorAvailability { Missing, Ambiguous, Unavailable, Ready }
 public enum BehaviorHealth { Complete, Degraded }
-public enum BehaviorIssueKind { AmbiguousDependency, MissingResource, Construction, ExternalDependency, StrongDependency, OptionalDependency, ManyDependency, Cleanup }
+public enum BehaviorIssueKind { AmbiguousDependency, MissingResource, Construction, ExternalDependency, StrongDependency, OptionalDependency, ManyDependency, Cleanup, GenericClosure }
 
 /// <summary>One failure or field degradation. Provider links form a bounded diagnostic graph.</summary>
 public sealed record BehaviorAssemblyIssue(
     Type ImplementationType, BehaviorIssueKind Kind, string Phase,
     Type? DeclaringType = null, string? FieldName = null, Type? DependencyType = null,
-    Type? ProviderType = null, Exception? Error = null, bool Retryable = false);
+    Type? ProviderType = null, Exception? Error = null, bool Retryable = false) {
+    public string? TypeParameter { get; init; }
+    public string? ClosureFailure { get; init; }
+}
 
 public sealed record BehaviorStrongDependency(Type ConsumerType, Type ProviderType, Type DeclaringType, string FieldName);
 public sealed record BehaviorExternalField(Type ImplementationType, Type DeclaringType, string FieldName);

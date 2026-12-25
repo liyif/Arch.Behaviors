@@ -18,15 +18,25 @@ internal sealed class BehaviorConfiguration {
                 throw Invalid(descriptor.Type, "duplicate concrete implementation");
             if (descriptor.SchemaVersion != BehaviorDescriptor.CurrentSchemaVersion)
                 throw Invalid(descriptor.Type, $"metadata schema {descriptor.SchemaVersion} does not match {BehaviorDescriptor.CurrentSchemaVersion}; rebuild with the matching source generator");
-            if (descriptor.Type.IsAbstract || descriptor.Type.ContainsGenericParameters || !typeof(BehaviorBase).IsAssignableFrom(descriptor.Type))
-                throw Invalid(descriptor.Type, "implementation must be a concrete BehaviorBase type");
+            var type = descriptor.Type;
+            if (type.IsAbstract || (type.IsGenericType && !type.IsGenericTypeDefinition) ||
+                !(type.IsValueType ? typeof(IBehaviorInstance) : typeof(BehaviorBase)).IsAssignableFrom(type))
+                throw Invalid(type, "expected a concrete BehaviorBase class or generated behavior struct, registered by definition");
+            if (type.IsValueType && (typeof(IDisposable).IsAssignableFrom(type) || typeof(IAsyncDisposable).IsAssignableFrom(type)))
+                throw Invalid(type, "behavior values cannot own resources");
+            var parameters = type.GetGenericArguments();
+            foreach (var parameter in parameters) {
+                var fields = descriptor.BehaviorDependencies.Where(d => d.ParameterIndex == parameter.GenericParameterPosition);
+                if (!fields.Any() || fields.Any(d => !parameter.GetGenericParameterConstraints().Contains(d.InterfaceType.Type)))
+                    throw Invalid(type, $"missing or incompatible binding for '{parameter.Name}'");
+            }
             if (descriptor.Contracts.Count == 0)
                 throw Invalid(descriptor.Type, "at least one business contract is required");
             foreach (var member in descriptor.ComponentDependencies.Select(x => (x.DeclaringType, x.FieldName))
                          .Concat(descriptor.BehaviorDependencies.Select(x => (x.DeclaringType, x.FieldName)))
                          .Concat(descriptor.ExternalDependencies.Select(x => (x.DeclaringType, x.FieldName))))
-                if (string.IsNullOrWhiteSpace(member.FieldName) || !member.DeclaringType.IsClass ||
-                    !member.DeclaringType.IsAssignableFrom(descriptor.Type))
+                if (string.IsNullOrWhiteSpace(member.FieldName) || (member.DeclaringType != type &&
+                    (!member.DeclaringType.IsClass || !member.DeclaringType.IsAssignableFrom(type))))
                     throw Invalid(descriptor.Type, "invalid dependency field identity");
             foreach (var contract in descriptor.Contracts) {
                 ValidateContract(contract, descriptor.Type, contractIds);
@@ -34,6 +44,9 @@ internal sealed class BehaviorConfiguration {
                     throw Invalid(descriptor.Type, $"does not implement contract '{contract.Type}'");
             }
             foreach (var dependency in descriptor.BehaviorDependencies) {
+                if (dependency.ParameterIndex < -1 || dependency.ParameterIndex >= parameters.Length ||
+                    (dependency.ParameterIndex >= 0 && dependency.Cardinality == DependencyCardinality.Many))
+                    throw Invalid(type, "invalid generic dependency");
                 ValidateContract(dependency.InterfaceType, descriptor.Type, contractIds);
                 if (!Enum.IsDefined(typeof(DependencyCardinality), dependency.Cardinality))
                     throw Invalid(descriptor.Type, "invalid dependency cardinality");
@@ -109,7 +122,7 @@ internal sealed class BehaviorConfiguration {
         if (!BehaviorCatalog.MatchesCollectionFactory(value.Id, value.CollectionFactory)) throw Invalid(implementation, "canonical contract collection factory is required; use RegisteredType.FromContract<T>()");
         if (!BehaviorCatalog.MatchesContractIdentity(value.Type, value.Id))
             throw Invalid(implementation, $"contract '{value.Type}' does not match its registered id {value.Id}");
-        if (!value.Type.IsInterface || value.Type == typeof(IBehavior) || !typeof(IBehavior).IsAssignableFrom(value.Type))
+        if (!value.Type.IsInterface || value.Type == typeof(IBehavior) || value.Type == typeof(IBehaviorInstance) || !typeof(IBehavior).IsAssignableFrom(value.Type))
             throw Invalid(implementation, $"'{value.Type}' is not a business contract");
     }
 

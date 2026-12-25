@@ -14,7 +14,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(IntermediateOutputPath)Specialized.g.cs" />
+    <Compile Include="$(IntermediateOutputPath)Roots.g.cs" />
   </ItemGroup>
+  <Target Name="GenerateRootControls" BeforeTargets="CoreCompile"
+          Inputs="generate-roots.py;DamageBehaviors.cs" Outputs="$(IntermediateOutputPath)Roots.g.cs">
+    <Exec Command="python3 generate-roots.py &quot;$(IntermediateOutputPath)Roots.g.cs&quot;" />
+  </Target>
   <Target Name="GenerateSpecializedQueries" BeforeTargets="CoreCompile"
           Inputs="generate-specialized.py" Outputs="$(IntermediateOutputPath)Specialized.g.cs">
     <Exec Command="python3 generate-specialized.py &quot;$(IntermediateOutputPath)Specialized.g.cs&quot;" />

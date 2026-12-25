@@ -20,7 +20,7 @@ internal static class BehaviorModelExtractor {
         var declLocation = SourceLocationModel.From(type.Locations.FirstOrDefault() ?? Location.None);
 
         // --- class-level validity ---
-        var isPartial = ctx.TargetNode is ClassDeclarationSyntax cds &&
+        var isPartial = ctx.TargetNode is TypeDeclarationSyntax cds &&
                         cds.Modifiers.Any(m => m.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.PartialKeyword));
         if (!isPartial)
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.NotPartial.Id, declLocation, type.Name));
@@ -28,25 +28,32 @@ internal static class BehaviorModelExtractor {
         if (type.IsStatic || (!type.IsAbstract && !type.IsSealed))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.AbstractOrStatic.Id, declLocation, type.Name));
 
-        if (!DerivesFrom(type, known.BehaviorBase))
+        var isStruct = type.TypeKind == TypeKind.Struct;
+        if (isStruct && type.AllInterfaces.Any(i => i.ToDisplayString() is "System.IDisposable" or "System.IAsyncDisposable"))
+            diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.DisposableStruct.Id, declLocation, type.Name));
+        if (!isStruct && !DerivesFrom(type, known.BehaviorBase))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.NotBehaviorBase.Id, declLocation, type.Name));
 
-        if (type.ContainingType is not null || type.IsGenericType)
+        if (type.ContainingType is not null || type.IsRecord || type.IsReadOnly || type.IsRefLikeType ||
+            (isStruct && type.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "System.Runtime.InteropServices.StructLayoutAttribute")) ||
+            (type.IsGenericType && type.IsAbstract))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.UnsupportedDeclaration.Id, declLocation, type.Name));
         if (type.InstanceConstructors.Any(ctor => !ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
             ctor.Parameters[0].RefKind == RefKind.None && ctor.Parameters[0].Type.ToDisplayString() == "Arch.Behaviors.BehaviorBindingContext"))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.ReservedConstructor.Id, declLocation, type.Name));
 
+        foreach (var contract in type.AllInterfaces.Where(i => ImplementsIBehavior(i, known.IBehavior) && ContainsParameter(i)))
+            diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.UnsupportedParameter.Id, declLocation, contract.Name));
+
         // Include parents of declared contracts, excluding the common marker itself.
         var contracts = type.Interfaces
             .SelectMany(contract => contract.AllInterfaces.Concat(new[] { contract }))
-            .Where(contract => !SymbolEqualityComparer.Default.Equals(contract, known.IBehavior)
-                && ImplementsIBehavior(contract, known.IBehavior))
+            .Where(contract => IsBusinessInterface(contract, known))
             .Select(i => i.ToDisplayString(FullyQualified))
             .Distinct()
             .ToImmutableArray();
 
-        if (!type.IsAbstract && !type.AllInterfaces.Any(i => !SymbolEqualityComparer.Default.Equals(i, known.IBehavior) && ImplementsIBehavior(i, known.IBehavior)))
+        if (!type.IsAbstract && !type.AllInterfaces.Any(i => IsBusinessInterface(i, known)))
             diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.NoBehaviorContract.Id, declLocation, type.Name));
 
         // --- fields: [FromComponent] and [FromBehavior] ---
@@ -67,7 +74,26 @@ internal static class BehaviorModelExtractor {
                 diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.MultipleInjectionSources.Id, fieldLocation, field.Name));
             if (field.IsStatic || field.IsReadOnly || field.IsConst)
                 diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InvalidInjectionField.Id, fieldLocation, field.Name));
-            if (HasAttribute(field, known.FromComponentAttribute)) {
+            if (ContainsParameter(field.Type)) {
+                var nullableValue = field.Type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
+                var element = nullableValue ? ((INamedTypeSymbol)field.Type).TypeArguments[0] : field.Type;
+                if (!HasAttribute(field, known.FromBehaviorAttribute) || element is not ITypeParameterSymbol parameter ||
+                    parameter.ConstraintTypes.Length != 1 || !IsBusinessInterface(parameter.ConstraintTypes[0], known) ||
+                    ContainsParameter(parameter.ConstraintTypes[0]) || parameter.HasUnmanagedTypeConstraint ||
+                    (parameter.HasConstructorConstraint && !parameter.HasValueTypeConstraint) || parameter.HasNotNullConstraint) {
+                    diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.UnsupportedParameter.Id, fieldLocation, field.Name));
+                    continue;
+                }
+                var optional = nullableValue || field.NullableAnnotation == NullableAnnotation.Annotated;
+                var attribute = field.GetAttributes().First(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, known.FromBehaviorAttribute));
+                if (attribute.NamedArguments.Any(a => a.Key == "RequireAll" && a.Value.Value is true))
+                    diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.InvalidRequireAll.Id, fieldLocation, field.Name));
+                behaviorInjections.Add(new BehaviorInjectionFieldModel("@" + field.Name,
+                    parameter.ConstraintTypes[0].ToDisplayString(FullyQualified),
+                    optional ? DependencyCardinalityModel.Optional : DependencyCardinalityModel.One,
+                    false, false, parameter.Ordinal, nullableValue));
+            }
+            else if (HasAttribute(field, known.FromComponentAttribute)) {
                 var loc = SourceLocationModel.From(field.Locations.FirstOrDefault() ?? Location.None);
                 if (TryGetRefElement(field.Type, known.ComponentRefT, out var componentTypeName))
                     components.Add(new ComponentFieldModel("@" + field.Name, componentTypeName));
@@ -98,6 +124,10 @@ internal static class BehaviorModelExtractor {
             }
         }
 
+        foreach (var parameter in type.TypeParameters)
+            if (diagnostics.Count == 0 && !behaviorInjections.Any(x => x.ParameterIndex == parameter.Ordinal))
+                diagnostics.Add(new DiagnosticModel(BehaviorDiagnostics.UnsupportedDeclaration.Id, declLocation, type.Name));
+
         // --- [RequiresComponent] / [ExcludesComponent]: components only ---
         var require = CollectConditionComponents(
             type, known.RequiresComponentAttribute, known, declLocation, diagnostics);
@@ -106,7 +136,7 @@ internal static class BehaviorModelExtractor {
 
         var inheritedRequired = ImmutableArray.CreateBuilder<string>();
         var inheritedExcluded = ImmutableArray.CreateBuilder<string>();
-        var inheritedPriority = ReadTemplateBases(type, known, declLocation, diagnostics, inheritedRequired, inheritedExcluded);
+        var inheritedPriority = isStruct ? null : ReadTemplateBases(type, known, declLocation, diagnostics, inheritedRequired, inheritedExcluded);
         var effectiveRequired = require.Concat(components.Select(x => x.ComponentTypeName)).Concat(inheritedRequired).Distinct().ToArray();
         var effectiveExcluded = except.Concat(inheritedExcluded).Distinct().ToArray();
         if (effectiveRequired.Intersect(effectiveExcluded).Any())
@@ -138,6 +168,8 @@ internal static class BehaviorModelExtractor {
 
         var model = new BehaviorDeclarationModel {
             Groups = groups,
+            IsStruct = isStruct,
+            Parameters = type.TypeParameters.Select(p => "@" + p.Name).ToEquatableArray(),
             Namespace = ns,
             ClassName = "@" + type.Name,
             Accessibility = AccessibilityKeyword(type.DeclaredAccessibility),
@@ -152,7 +184,7 @@ internal static class BehaviorModelExtractor {
             Priority = priority ?? 0,
             HasPriority = ReadPriority(type, known.BehaviorPriorityAttribute).HasValue,
             IsTemplate = type.IsAbstract,
-            BaseTemplateType = SymbolEqualityComparer.Default.Equals(type.BaseType, known.BehaviorBase)
+            BaseTemplateType = isStruct || SymbolEqualityComparer.Default.Equals(type.BaseType, known.BehaviorBase)
                 ? null : type.BaseType?.ToDisplayString(FullyQualified),
             AutoRegister = !type.GetAttributes().Any(attribute =>
                 SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, known.BehaviorAttribute)
@@ -252,6 +284,14 @@ internal static class BehaviorModelExtractor {
 
     // --- type-shape helpers (all run against symbols, results discarded after extraction) ---
 
+    private static bool ContainsParameter(ITypeSymbol type) => type switch {
+        ITypeParameterSymbol => true,
+        IArrayTypeSymbol array => ContainsParameter(array.ElementType),
+        INamedTypeSymbol named => named.TypeArguments.Any(ContainsParameter) ||
+            (named.ContainingType is not null && ContainsParameter(named.ContainingType)),
+        _ => false
+    };
+
     private static bool DerivesFrom(INamedTypeSymbol type, INamedTypeSymbol? baseType) {
         if (baseType is null) return false;
         for (var t = type.BaseType; t is not null; t = t.BaseType)
@@ -337,6 +377,7 @@ internal static class BehaviorModelExtractor {
 
     private static bool IsBusinessInterface(ITypeSymbol type, WellKnownSymbols known) =>
         type.TypeKind == TypeKind.Interface && !SymbolEqualityComparer.Default.Equals(type, known.IBehavior)
+        && !SymbolEqualityComparer.Default.Equals(type, known.IBehaviorInstance)
         && ImplementsIBehavior(type, known.IBehavior);
 
     private static string AccessibilityKeyword(Accessibility a) => a switch {

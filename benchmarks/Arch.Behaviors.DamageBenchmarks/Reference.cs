@@ -101,8 +101,11 @@ internal static class Verification {
         }
         using (var scene = new Scene(spec)) Check(scene, new SystemsPass(scene.World).Run);
         using (var scene = new Scene(spec)) Check(scene, new SpecializedPass(scene.World, scene.Masks).Run);
-        using (var scene = new Scene(spec))
-        using (var pass = new BehaviorPass(scene.World)) Check(scene, pass.Run, pass);
+        foreach (var composition in Enum.GetValues<Composition>()) {
+            using var scene = new Scene(spec);
+            using var pass = new BehaviorPass(scene.World, composition: composition);
+            Check(scene, pass.Run, pass);
+        }
         using (var scene = new Scene(spec))
         using (var pass = new BehaviorPass(scene.World, poolSize: 1)) Check(scene, pass.Run, pass);
         Console.WriteLine("OK");

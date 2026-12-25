@@ -12,7 +12,27 @@ dotnet run -c Release --project "$project" -- --startup --filter '*'
 DAMAGE_MATRIX=1 dotnet run -c Release --project "$project" -- --filter '*Mixed-4096-128x1*'
 ```
 
-The default steady run covers 3 layouts × 4 implementations. Each operation processes a whole frame. Use `DAMAGE_MATRIX=1` with `--filter '*'` for all 13 steady scenarios. The startup suite measures fresh World creation through disposal, including the first hit per target. Both use a four-second prewarm before BenchmarkDotNet calibration. Run the verifier separately to include all 256 capability masks. No benchmarks are included in the product packages.
+The default steady run covers 3 layouts × 7 implementations. `Behaviors` uses classes. `Boxed` keeps the class root and uses struct providers via interfaces. `Embedded` specializes the class root over the calculator and optional shield. `Values` also makes the root a struct. Many still uses interface arrays in all four variants.
+
+Use `--specialization --filter '*'` for uncached plan compilation, the first traversal of fresh prepared graphs and repeated chunk binding including borrow/return. Each case uses a pre-existing World with 4096 targets across 1, 32 or 128 archetypes. This suite excludes process startup and warms the JIT before measurement.
+
+Each steady-state operation processes a whole frame. Use `DAMAGE_MATRIX=1` with `--filter '*'` for all 13 steady scenarios. The startup suite measures fresh World creation through disposal, including the first hit per target. Both use a four-second prewarm before BenchmarkDotNet calibration. Run the verifier separately to include all 256 capability masks. No benchmarks are included in the product packages.
+
+### Dispatch and JIT controls
+
+`--dispatch` holds the Mixed workload at 4,096 entities, 32 archetypes and eight graphs per pool. `Frame` times settlement. `Bind` only borrows, binds every chunk and returns the graph. Both verify against the oracle before measurement. See the [control matrix and Tier1 evidence](../docs/damage-benchmark.zh-CN.md#控制变量与-jit-汇编).
+
+```sh
+cd benchmarks/Arch.Behaviors.DamageBenchmarks
+dotnet build -c Release
+dotnet run -c Release --no-build -- --dispatch --filter '*Frame*'
+dotnet run -c Release --no-build -- --dispatch --filter '*Bind*' --launchCount 1 --warmupCount 3 --iterationCount 7 --iterationTime 120
+out=$(mktemp -d)
+python3 capture-jit.py "$out/pgo"
+python3 capture-jit.py "$out/off" --envVars DOTNET_TieredPGO:0
+```
+
+Use a new destination per capture. The .NET 10 script runs the Release DLL, matches each BenchmarkDotNet launch to its own optimized code and saves `launches.csv`, the log and per-launch assembly. Use `--filter '*Frame*Mode*Hybrid*'` for a narrower capture, or `--summarize` to re-read an existing log and combined dump. The parser expects the English BDN 0.15.8 log and microsecond-scale frame results. It excludes Tier0 and OSR versions. The recorded Linux runs used `taskset -c 6` before each command.
 
 ## Runtime microbenchmarks and profiling
 
@@ -57,7 +77,7 @@ The candidate deliberately pays a larger first-call allocation and retains a reu
 python3 scripts/verify-packages.py
 ```
 
-This packs both packages, checks their analyzer/lib layouts and SHA-256 hashes, and uses a fresh NuGet cache with the candidate feed and the normal package cache as a dependency source. It executes net8/net10 consumers of (1) the runtime package's bundled analyzer and (2) the standalone analyzer package with a fresh runtime ProjectReference. A real independent template assembly contains private component/contract fields. Checks include schema 5/2, scoped-service ownership, frozen ambiguity, Many isolation, explicit repair, 100,000 zero-allocation warm borrows, and async-only Busy/cleanup. Logs and full consumer source remain in the reported temporary output directory. `UseAppHost=false` permits managed `dotnet` execution without an extra native host package.
+This packs both packages, checks their analyzer/lib layouts and SHA-256 hashes, and uses a fresh NuGet cache with the candidate feed and the normal package cache as a dependency source. It executes net8/net10 consumers of (1) the runtime package's bundled analyzer and (2) the standalone analyzer package with a fresh runtime ProjectReference. A real independent template assembly contains private component/contract fields. Checks include schema 6/2, embedded generic structs, scoped-service ownership, frozen ambiguity, Many isolation, explicit repair, 100,000 zero-allocation warm borrows, and async-only Busy/cleanup. Logs and full consumer source remain in the reported temporary output directory. `UseAppHost=false` permits managed `dotnet` execution without an extra native host package.
 
 The script requires all dependency packages already in the normal cache; it does not silently substitute a published Arch.Behaviors package. Missing dependencies fail restore. It only builds local artifacts and does not publish packages.
 

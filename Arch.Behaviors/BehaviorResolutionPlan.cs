@@ -7,7 +7,8 @@ namespace Arch.Behaviors;
 /// <summary>Execution tables remain private to runtime consumers; reports expose no executable metadata.</summary>
 internal sealed class BehaviorResolutionPlan {
     internal BehaviorResolutionPlan(FrozenBehaviorDescriptor[] survivors, int[] sparse, bool[] unique,
-        int[]?[] lists, BehaviorResolutionReport report) {
+        int[]?[] lists, BehaviorResolutionReport report, int[] valueConnectionOrder) {
+        ValueConnectionOrder = valueConnectionOrder;
         Survivors = survivors;
         Sparse = sparse;
         SparseUnique = unique;
@@ -23,6 +24,7 @@ internal sealed class BehaviorResolutionPlan {
         Propagate(StaticUnavailable);
     }
 
+    internal int[] ValueConnectionOrder { get; }
     internal IReadOnlyDictionary<Type, int> TypeIndices { get; }
     internal List<int>[] ReverseStrongEdges { get; }
     internal bool[] StaticUnavailable { get; }

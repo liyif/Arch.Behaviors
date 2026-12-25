@@ -47,7 +47,15 @@ internal static class BehaviorPlanCompiler {
             unique[entry.Key] = !hasTie;
         }
 
-        var implementationReports = descriptors.Select((descriptor, i) => new BehaviorImplementationReport(
+        var staticIssues = new List<BehaviorAssemblyIssue>();
+        IReadOnlyList<FrozenBehaviorDescriptor> planned = descriptors;
+        var valueOrder = Array.Empty<int>();
+        if (survivors.Any(d => d.Type.IsGenericTypeDefinition)) {
+            var specialization = new BehaviorSpecialization(survivors, sparse, unique, staticIssues);
+            valueOrder = specialization.ValueOrder.ToArray();
+            planned = descriptors.Select((d, i) => dropped[i] ? d : survivors[dense[i]]).ToArray();
+        }
+        var implementationReports = planned.Select((descriptor, i) => new BehaviorImplementationReport(
             descriptor, !dropped[i], Exclusions(descriptor, descriptors, present, providers, dropped),
             Dependencies(descriptor))).ToArray();
         var contracts = descriptors.SelectMany(x => x.Contracts.Concat(x.BehaviorDependencies.Select(d => d.InterfaceType)))
@@ -58,7 +66,7 @@ internal static class BehaviorPlanCompiler {
                     : unique[contract.Id] ? BehaviorResolutionStatus.Unique : BehaviorResolutionStatus.Ambiguous;
                 var selected = status == BehaviorResolutionStatus.Unique ? survivors[sparse[contract.Id]].Type : null;
                 return new BehaviorContractReport(contract.Type, status, selected,
-                    candidates.Select(i => implementationReports[i]), original.Select(i => descriptors[i].Type));
+                    candidates.Select(i => implementationReports[i]), original.Select(i => planned[i].Type));
             }).ToArray();
         var problems = survivors.SelectMany(descriptor => descriptor.BehaviorDependencies
             .Where(dependency => dependency.Cardinality != DependencyCardinality.Many &&
@@ -67,12 +75,11 @@ internal static class BehaviorPlanCompiler {
             .Select(dependency => new BehaviorResolutionProblem(descriptor.Type, dependency.DeclaringType,
                 dependency.FieldName, dependency.InterfaceType.Type,
                 contracts.First(x => x.ContractType == dependency.InterfaceType.Type).Candidates.Select(x => x.ImplementationType))));
-        var staticIssues = new List<BehaviorAssemblyIssue>();
         var strongEdges = new List<BehaviorStrongDependency>();
         foreach (var descriptor in survivors) {
             foreach (var dependency in descriptor.BehaviorDependencies) {
                 var id = dependency.InterfaceType.Id;
-                if (dependency.Cardinality == DependencyCardinality.One) {
+                if (dependency.Cardinality == DependencyCardinality.One || BehaviorSpecialization.RequiresValue(descriptor, dependency)) {
                     if (!unique[id]) staticIssues.Add(new BehaviorAssemblyIssue(descriptor.Type, BehaviorIssueKind.AmbiguousDependency,
                         "Plan", dependency.DeclaringType, dependency.FieldName, dependency.InterfaceType.Type));
                     else strongEdges.Add(new BehaviorStrongDependency(descriptor.Type, survivors[sparse[id]].Type, dependency.DeclaringType, dependency.FieldName));
@@ -91,7 +98,7 @@ internal static class BehaviorPlanCompiler {
                             new InvalidOperationException("Required resource is missing or null."))));
         }
         var report = new BehaviorResolutionReport(components.Select(x => x.Type), implementationReports, contracts, problems, staticIssues, strongEdges);
-        return new BehaviorResolutionPlan(survivors, sparse, unique, lists, report);
+        return new BehaviorResolutionPlan(survivors, sparse, unique, lists, report, valueOrder);
     }
 
     private static int SelectWinner(IReadOnlyList<FrozenBehaviorDescriptor> descriptors,

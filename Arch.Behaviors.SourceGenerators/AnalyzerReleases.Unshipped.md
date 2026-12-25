@@ -23,6 +23,9 @@ ARCHBEHAVIOR014 | Arch.Behaviors | Error | Base must be a compatible generated a
 ARCHBEHAVIOR015 | Arch.Behaviors | Error | RequireAll requires a behavior collection.
 ARCHBEHAVIOR016 | Arch.Behaviors | Error | Group membership requires a concrete behavior.
 
+ARCHBEHAVIOR017 | Arch.Behaviors | Error | Type parameters bind a single closed business interface.
+ARCHBEHAVIOR018 | Arch.Behaviors | Error | Behavior structs cannot own disposable resources.
+
 ### Removed Rules
 
 Rule ID | Category | Severity | Notes

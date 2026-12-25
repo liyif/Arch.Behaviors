@@ -9,6 +9,14 @@ internal enum DependencyCardinalityModel { One, Optional, Many }
 internal sealed record BehaviorDeclarationModel {
     public required string Namespace;              // "" for global namespace
     public required string ClassName;              // simple name
+    public required bool IsStruct;
+    public required EquatableArray<string> Parameters;
+    public bool IsGeneric => Parameters.Count != 0;
+    public string TypeArguments => IsGeneric ? "<" + string.Join(", ", Parameters) + ">" : "";
+    public string QualifiedName => "global::" + (Namespace.Length == 0 ? "" : Namespace + ".") + ClassName;
+    public string Definition => QualifiedName + (IsGeneric ? "<" + new string(',', Parameters.Count - 1) + ">" : "");
+    public string MethodPrefix => IsStruct ? "void global::Arch.Behaviors.IBehaviorInstance." :
+        (SameAssemblyAsBehaviorBase ? "protected internal override void " : "protected override void ");
     public required string Accessibility;          // e.g. "internal", "public"
     public required string HintName;               // dot-safe, collision-free file hint
 
@@ -52,7 +60,9 @@ internal readonly record struct BehaviorInjectionFieldModel(
     string ContractTypeName,
     DependencyCardinalityModel Cardinality,
     bool IsArray,
-    bool RequireAll);   // Many + array target → needs .ToArray() at the assignment site
+    bool RequireAll,
+    int ParameterIndex = -1,
+    bool NullableValue = false);
 
 /// <summary>A resource or service field assigned once during graph construction.</summary>
 internal readonly record struct ExternalInjectionFieldModel(

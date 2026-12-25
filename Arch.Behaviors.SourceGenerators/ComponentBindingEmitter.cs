@@ -20,8 +20,7 @@ internal static class ComponentBindingEmitter {
         var pad = new string(' ', indent * 4);
         var pad1 = new string(' ', (indent + 1) * 4);
 
-        var bindAccess = model.SameAssemblyAsBehaviorBase ? "protected internal override" : "protected override";
-        sb.Append(pad).Append(bindAccess).Append(" void BindComponents(ref ")
+        sb.Append(pad).Append(model.MethodPrefix).Append("BindComponents(ref ")
             .Append(GeneratedTypeNames.Chunk).AppendLine(" chunk) {");
 
         if (model.BaseTemplateType is not null) sb.Append(pad1).AppendLine("base.BindComponents(ref chunk);");
@@ -32,12 +31,18 @@ internal static class ComponentBindingEmitter {
         else {
             foreach (var comp in model.ComponentBindings) {
                 // _field = new ComponentRef<T>(chunk.GetArray<T>(), Binding);
-                sb.Append(pad1).Append(comp.FieldName).Append(" = new ").Append(GeneratedTypeNames.ComponentRef)
+                sb.Append(pad1).Append("this.").Append(comp.FieldName).Append(" = new ").Append(GeneratedTypeNames.ComponentRef)
                     .Append('<').Append(comp.ComponentTypeName).Append(">(chunk.GetArray<")
                     .Append(comp.ComponentTypeName).AppendLine(">(), Binding);");
             }
         }
 
+        foreach (var dep in model.BehaviorInjections) {
+            if (dep.ParameterIndex < 0) continue;
+            sb.Append(pad1).Append("global::Arch.Behaviors.BehaviorValue.")
+                .Append(dep.NullableValue ? "BindNullable" : "Bind")
+                .Append("(ref this.").Append(dep.FieldName).AppendLine(", ref chunk);");
+        }
         sb.Append(pad).AppendLine("}");
     }
 

@@ -114,7 +114,7 @@ public class BehaviorLifetimeTests {
         using var world = World.Create();
         var trace = new LifetimeTrace();
         var original = First(trace);
-        BehaviorBase? shared = null;
+        IBehaviorInstance? shared = null;
         var descriptor = original with { Factory = binding => shared ??= original.Factory(binding) };
         var runtime = new BehaviorRuntime(world, descriptors: [descriptor], initialPoolSize: 1);
         var e = world.Create();
@@ -135,7 +135,7 @@ public class BehaviorLifetimeTests {
         using var world = World.Create();
         var trace = new LifetimeTrace();
         var wrong = Second(trace);
-        BehaviorBase? rejected = null;
+        IBehaviorInstance? rejected = null;
         var descriptor = First(trace) with { Factory = binding => rejected = wrong.Factory(binding) };
         using var runtime = new BehaviorRuntime(world, descriptors: [descriptor], initialPoolSize: 1);
         var e = world.Create();

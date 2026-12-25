@@ -89,7 +89,7 @@ The calling thread borrows graphs, resolves dependencies and returns graphs afte
 
 | Attribute | Purpose |
 |---|---|
-| `[Behavior]` | Marks a sealed partial implementation or abstract partial template deriving BehaviorBase. Types are top-level and non-generic. |
+| `[Behavior]` | Marks a top-level sealed partial class deriving BehaviorBase, a mutable partial struct, or a non-generic abstract partial class template. |
 | `[FromComponent]` | Binds a `ComponentRef<TComponent>` field to the current chunk's component array. Missing components exclude the implementation. |
 | `[FromBehavior]` | Injects another behavior contract as one, optional or many dependencies. |
 | `[FromResource]` | Injects an externally supplied object by its exact registered type. |
@@ -107,6 +107,23 @@ The calling thread borrows graphs, resolves dependencies and returns graphs afte
 | `IReadOnlyList<TI>`, `IEnumerable<TI>`, `TI[]` | `Many` | Injects an empty collection. |
 
 A nullable collection declaration, such as `TI[]?`, still means `Many` and receives a non-null collection. Ordinary Many contains healthy providers only. Use `[FromBehavior(RequireAll = true)]` on a collection when every structurally eligible provider must succeed; an empty planned set is valid. One ambiguity blocks its consumer; Optional ambiguity injects null with diagnostics.
+
+## Struct implementations and generic dependencies
+
+A `[Behavior] partial struct` implements its business interface directly. The generator supplies `Binding` and automatic layout. Structs cannot implement `IDisposable` or `IAsyncDisposable`. Store persistent state in components or shared services.
+
+```csharp
+[Behavior]
+public sealed partial class DamageBehavior<TArmor> : BehaviorBase, IDamageable
+    where TArmor : IArmor {
+    [FromBehavior] private TArmor? _armor;
+    public float Mitigate(float hit) => _armor?.Mitigate(hit) ?? hit;
+}
+```
+
+Register `DamageBehavior.Descriptor` explicitly or use automatic registration. The generator reserves the matching non-generic name. Each type parameter must bind one closed business interface through a single-value field. The plan closes it over the selected implementation per archetype. Interface fields, collections and queries share one box per struct per graph. Generic value fields receive independent copies after reference injection. Changing chunks rebinds each copy in place.
+
+With only the interface constraint, an optional field falls back to the interface and null if selection is missing or ambiguous. A selected struct makes this field a strong dependency because its storage cannot represent null. An explicit `struct` or `class` constraint requires a unique matching type even for optional fields. With `where T : struct, IArmor`, `T?` has nullable storage and can stay empty if assembly fails. Inspect `Explain(archetype).StaticIssues` for closure failures. See [generic binding rules](docs/generic-behaviors.zh-CN.md) for details.
 
 ## Typed groups and Microsoft DI
 
@@ -172,7 +189,7 @@ Set `BehaviorOptions.Resources` to an `IReadOnlyDictionary<Type, object>`. When 
 
 Call runtime.Explain(archetype) to obtain a cached, immutable report of component conditions, excluded implementations, mandatory-dependency provider links, dependency field sources and contract states. Explain does not construct a graph, resolve services or raise pool events. The pool consumes this same plan.
 
-Generated metadata uses schema 5; cross-assembly templates use schema 2. Rebuild all behavior and template assemblies when upgrading from alpha4. Rebuild declarations with the matching generator when upgrading from 0.2.0; old schema descriptors are rejected explicitly. [Behavior(AutoRegister = false)] generates a complete Descriptor without automatic module registration, for explicit composition roots.
+Generated metadata uses schema 6 and cross-assembly templates use schema 2. Rebuild all behavior and template assemblies with the matching generator. [Behavior(AutoRegister = false)] generates a complete Descriptor without automatic module registration, for explicit composition roots.
 
 Descriptors allocates detached declaration copies; use Explain for repeated inspection. Explain includes static issues and strong provider edges. CanInstantiate is a compatibility property that is always true: a healthy subset, including an empty degraded graph, can be published. Inspect StaticIssues and actual assembly reports to validate capabilities.
 
@@ -187,7 +204,7 @@ On first access to an archetype, BehaviorRuntime compiles a reusable pure plan; 
 
 Single-value selection is frozen before factories run. A failed winner is not replaced by a healthy lower-priority candidate, and ambiguity does not disappear when only one candidate constructs successfully. `GetBehaviors<T>()` returns all healthy providers in frozen directory order, including healthy single-value losers. Explicit descriptor order is preserved; automatic catalog order is sorted by assembly/type identity.
 
-Each archetype has one plan and one pool. Each graph has an immutable healthy subset and `Report`; different graphs in the same pool can have different health. Construction failures and required external dependency failures propagate only along One and RequireAll edges. Optional and ordinary Many degrade. Only fully connected objects are published. Healthy providers remain queryable even when their consumers fail.
+Each archetype has one plan and one pool. Each graph has an immutable healthy subset and `Report`; different graphs in the same pool can have different health. Construction failures and required external dependency failures propagate along One, RequireAll and non-nullable specialized value edges. Nullable fields and ordinary Many degrade. Only fully connected objects are published. Healthy providers remain queryable even when their consumers fail.
 
 `TryGetBehavior<T>()` returns false/null for Missing, Ambiguous and Unavailable. `GetBehaviorStatus<T>()` distinguishes these from Ready. `GetBehavior<T>()` throws a contextual query error for every non-Ready state. Graph/Lease `HasUniqueBehavior` means Ready; pool `HasUniqueCandidate` describes the static plan only. Checked raw integer queries retain absent sentinel behavior for unknown/negative IDs.
 
@@ -210,7 +227,7 @@ All diagnostics have Error severity. The public IDs changed with the package ide
 | Current ID | Former ID | Trigger |
 |---|---|---|
 | ARCHBEHAVIOR001 | ARCHBEAN001 | Implementation is not partial. |
-| ARCHBEHAVIOR002 | ARCHBEAN002 | Implementation does not derive from BehaviorBase. |
+| ARCHBEHAVIOR002 | ARCHBEAN002 | Class does not derive from BehaviorBase. |
 | ARCHBEHAVIOR003 | ARCHBEAN003 | Concrete implementation is not sealed, or declaration is static. |
 | ARCHBEHAVIOR004 | ARCHBEAN004 | Implementation declares no IBehavior-derived contract. |
 | ARCHBEHAVIOR005 | ARCHBEAN005 | FromComponent field is not ComponentRef<T>. |
@@ -219,6 +236,8 @@ All diagnostics have Error severity. The public IDs changed with the package ide
 | ARCHBEHAVIOR008–014 | — | Invalid fields, sources, declarations, constructors, conditions or template protocol. |
 | ARCHBEHAVIOR015 | — | RequireAll is used on a non-collection Behavior field. |
 | ARCHBEHAVIOR016 | — | Group membership declared on an abstract template. |
+| ARCHBEHAVIOR017 | — | Unsupported generic dependency shape or contract constraint. |
+| ARCHBEHAVIOR018 | — | Struct implements a disposal interface. |
 
 Update diagnostic suppression/severity configuration to the new IDs. Historical release tracking is retained.
 

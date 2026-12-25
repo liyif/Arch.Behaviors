@@ -27,6 +27,66 @@
 
 新增一种独立监听器时，Behavior 需要实现监听接口并注册描述符，根流程不变。分支式要在主回调添加一次查找，多系统增加一条查询及其调用，特化式要扩展生成规则和掩码。当前生成器 64 行，生成 4,361 行 C#，新增一个独立二元维度会使可选组合从 256 增至 512。生成代码量与人工维护量应分开看。四组都需要同步更新测试数据和参考算法。
 
+## 泛型与 struct 对照
+
+在原有四种实现的基础上，[值类型对照组](../benchmarks/Arch.Behaviors.DamageBenchmarks/ValueDamageBehaviors.cs)保留相同组件、Many 顺序和护盾逻辑。`Boxed` 使用原 class 根行为，通过接口调用 struct 提供者。`Embedded` 将计算器和可选护盾按具体类型嵌入泛型 class。`Values` 进一步把根行为改成 struct。三组的修正器与监听器都通过接口数组调用，根行为仍由 `ForEach<IDamageable>` 访问。
+
+以下为 Mixed 场景的一次独立 ShortRun，使用 .NET 10.0.16、Ryzen 9 7900X、单进程、3 次预热和 3 次正式测量。只在本表内比较。原有完整实验见下文。
+
+| 实现 | 每帧均值 | 每帧分配 |
+|---|---:|---:|
+| ArchSpecialized | 11.03 μs | 0 B |
+| Behaviors | 42.26 μs | 32 B |
+| Boxed | 47.37 μs | 32 B |
+| Embedded | 44.60 μs | 32 B |
+| Values | 49.59 μs | 32 B |
+
+这轮短测中，特化单值依赖没有超过原 class 方案。Many 和根接口调用仍然存在，嵌入字段还会增加换块工作量。仅凭这些测量无法分离各项成本。用 `--specialization` 可单独测量计划编译、已预热 Graph 的首次遍历和含借还的换块成本。
+
+```sh
+cd benchmarks/Arch.Behaviors.DamageBenchmarks
+dotnet run -c Release -- --job short --filter '*ArchSpecialized*Mixed*' '*Behaviors(*Mixed*' '*Boxed*Mixed*' '*Embedded*Mixed*' '*Values*Mixed*'
+dotnet run -c Release -- --specialization --filter '*Archetypes*32*Mode*'
+```
+
+## 控制变量与 JIT 汇编
+
+**在这个场景里，优先让 Many 继续使用 class。** 泛型单值特化能消除接口调用，默认动态 PGO 已经优化了原 class 路径的一部分。Hybrid 在不同进程中的排名会变，不宜据此批量改写现有业务。
+
+[对照组](../benchmarks/Arch.Behaviors.DamageBenchmarks/BehaviorPass.cs)使用同一份 Mixed 数据，固定 4,096 个实体、32 个 Archetype，每池 8 个 Graph。每个根实现都通过 `ForEach<IDamageable>` 调用。单值指计算器和护盾，Many 指修正器和监听器。直接实现的[根方法由同一代码生成](../benchmarks/Arch.Behaviors.DamageBenchmarks/generate-roots.py)，四根组按 Boss 和 Shield 是否存在拆分成 9、7、7、9 个 Archetype，每个 Archetype 恰有一个适用根。每个测例先校验 8 帧，再预热 2 秒。
+
+.NET 10.0.16 x64，Ryzen 9 7900X，Linux 逻辑 CPU 6。两列均使用 BenchmarkDotNet 0.15.8，每组启动 2 个独立进程，每进程预热 3 轮、正式 7 轮，目标每轮 120 ms。计时子进程同步输出 JIT 汇编。单位为 μs/帧，越低越好。关闭 PGO 的列仅用于归因。
+
+| 组 | 相对哪一组改变了什么 | 默认 PGO | 关闭 PGO |
+|---|---|---:|---:|
+| Classes | 单个 class 根，全部依赖为 class | 43.73 | 62.57 |
+| ManyOnly | Classes 只把 Many 元素改成装箱 struct | 47.80 | 70.56 |
+| SinglesOnly | Classes 只把单值改成装箱 struct | 45.22 | 68.09 |
+| Boxed | SinglesOnly 再把 Many 改成装箱 struct | 48.46 | 75.11 |
+| RootOnly | Classes 只把根改成装箱 struct | 45.83 | 68.76 |
+| SplitRoots | Classes 拆成四个相同方法体的 class 根 | 45.32 | 61.11 |
+| SplitSingles | SplitRoots 只把单值改成装箱 struct | 46.87 | 65.31 |
+| Hybrid | SplitSingles 将单值内嵌到四种闭合 class 根，保留 class Many | 45.22 | 55.06 |
+| DirectEmbedded | Hybrid 只把 Many 改成装箱 struct | 46.94 | 59.27 |
+| DirectValues | DirectEmbedded 只把根改成 struct | 48.59 | 63.35 |
+| EarlyHealth | DirectEmbedded 提前取得 Health 的 ref | 48.19 | 59.94 |
+| Embedded | EarlyHealth 改用原有静态辅助方法 | 47.51 | 63.76 |
+| Values | Embedded 只把根改成 struct | 48.36 | 68.04 |
+
+### 汇编能验证什么
+
+- **Many**。每实体平均调用 3 次。三对仅替换 Many 的对照在默认 PGO 下分别增加 4.07、3.24 和 1.72 μs。首次启动的护甲快路径中，class 用 `add rdi, 16`，装箱值用两条 `add rdi, 8`，随后直接读组件并做减法。两者均有类型检查，未命中时走 `call [r11]IModifier:Modify`。关闭 PGO 后，Classes 和 ManyOnly 的根方法均为 253 字节，归一化地址后指令相同，差异仍存在。证据支持装箱提供者的调用路径有额外开销，未直接测得运行时 unboxing stub 的独立耗时。每帧只分配 32–33 B。
+- **单值特化**。从 SplitSingles 到 Hybrid，保持根数量、Many 和提供者实现不变。四份闭合方法中都没有 `ICalculator.Calculate` 接口调用。有盾的两份也没有 `IShield.Absorb` 调用。无盾版本用接口类型闭合，保留判空后的接口分支，实际字段为 null。默认 PGO 下收益 1.65 μs，关闭后为 10.25 μs。原 class 也能根据类型反馈内联部分业务。
+- **根多态**。Classes 的 `ForEach` 有直调 `DamageBehavior` 的快路径。Hybrid 第一次启动优先直调 Boss 加护盾，第二次优先直调普通计算器加护盾，其他类型走接口分派。SplitRoots 有相同的分派现象。拆成四根也会改变下游各调用点的类型分布和代码体积，不能从整帧差值直接求出根接口成本。两次 Hybrid 的四份根方法合计 1,929 和 1,905 字节，Classes 仅 589 和 583 字节。这是已编译的根方法体大小，不代表指令缓存损失。
+- **方法边界**。默认 PGO 下，Embedded、Values 两轮的最终 Tier1 根方法与 `ForEach` 均无到 `ValueDamage.Run` 的调用。关闭 PGO 后，每组四份根方法均保留 `call` 或 `tail.jmp`。原先怀疑的固定逐实体辅助调用成本在默认配置下没有得到支持。
+- **换块**。Hybrid 带盾版本的 `BindComponents` 确实多出两个缓存委托调用。独立 Bind 测试每次借还并绑定全部块，Classes 8.856、Boxed 8.970、Hybrid 8.981、DirectEmbedded 9.132、Values 9.294 μs，均为 0 B。该测试走公开 Borrow，不能直接从 ForEach 耗时里相减。换块差距不足以解释数微秒的整帧差距。
+
+### 复核与限制
+
+[汇编摘录](../benchmarks/results/dispatch-20261225/tier1.asm) · [逐进程 PGO](../benchmarks/results/dispatch-20261225/pgo.csv) · [逐进程关闭 PGO](../benchmarks/results/dispatch-20261225/no-pgo.csv) · [均值、误差和预实验](../benchmarks/results/dispatch-20261225/summary.csv) · [复现命令](../benchmarks/README.md#dispatch-and-jit-controls)
+
+表中误差与均值以 BDN 汇总为准。逐进程表的 MeanUs 使用该进程的 WorkloadResult，RootBytes 合计各闭合根方法的 Tier1 字节数，HelperCalls 仅统计根方法及 ForEach 中静态出现的调用点。未启用高优先级。两轮未采集汇编的预实验中，Classes 分别为 45.09 和 51.07 μs，ManyOnly 为 48.32 和 48.82 μs，单组排名发生反转。Hybrid 对 DirectEmbedded 的优势在两轮预实验中均出现。只做两次进程启动，无法推断跨机器或更深调用链的收益。
+
 ## 复现
 
 见[运行说明](../benchmarks/README.md)。稳态使用 [DamageBenchmarks](../benchmarks/Arch.Behaviors.DamageBenchmarks/DamageBenchmarks.cs)，每个测例仅构建自己所需的执行路径。[StartupBenchmarks](../benchmarks/Arch.Behaviors.DamageBenchmarks/StartupBenchmarks.cs) 每次操作创建新的 World，填充实体，构造查询或预填 Graph，执行第一帧，然后释放。包含公共建场成本，不含进程启动、构建和首次 JIT。报告的分配量是每次操作的托管分配总量，无法代表存活内存。

@@ -9,7 +9,7 @@ namespace Arch.Behaviors;
 public partial class BehaviorRuntime {
     private bool _operationInProgress;
     private bool _disposed;
-    private readonly HashSet<BehaviorBase> _ownedBehaviors = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<IBehaviorInstance> _ownedBehaviors = new(ReferenceEqualityComparer.Instance);
     public int ActiveLeaseCount { get; private set; }
     public bool IsDisposed => _disposed;
 
@@ -17,8 +17,8 @@ public partial class BehaviorRuntime {
         if (_disposed) throw new ObjectDisposedException(nameof(BehaviorRuntime));
         if (_operationInProgress) throw new InvalidOperationException("Cannot reenter or concurrently mutate this runtime during graph construction, preparation, parallel traversal or cleanup.");
     }
-    internal bool TakeOwnership(BehaviorBase behavior) => _ownedBehaviors.Add(behavior);
-    internal void ReleaseOwnership(BehaviorBase behavior) => _ownedBehaviors.Remove(behavior);
+    internal bool TakeOwnership(IBehaviorInstance behavior) => _ownedBehaviors.Add(behavior);
+    internal void ReleaseOwnership(IBehaviorInstance behavior) => _ownedBehaviors.Remove(behavior);
     internal void LeaseStarted() => ActiveLeaseCount++;
     internal void LeaseEnded() => ActiveLeaseCount--;
 
