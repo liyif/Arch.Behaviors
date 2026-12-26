@@ -18,7 +18,7 @@ The runtime makes that choice once per archetype. Within a chunk, moving the ent
 ## Install
 
 ```sh
-dotnet add package Arch.Behaviors --version 0.3.0
+dotnet add package Arch.Behaviors --version 0.4.0
 ```
 
 The package includes the source generator. Use a console project with nullable reference types enabled. The example works with the default language version for .NET 6, 8 and 10. For .NET 6, use SDK 6.0.428 or a newer SDK.

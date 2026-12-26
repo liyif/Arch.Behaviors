@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Added [generic behavior implementations](docs/reference.md#generic-implementations). Register a closed descriptor manually or use an empty non-generic subclass for automatic registration.
 - Supported inheritance through ordinary intermediate classes and unsealed concrete behaviors across assemblies. ARCHBEHAVIOR017 reports injection fields on unmarked base classes.
+
+### Upgrading from 0.3.0
+
+- Use 0.4.0 in both the behavior library and its consumers when sharing generic implementations across assemblies. The runtime package includes the generator.
+- Generic classes never auto-register. Apply `[BehaviorGroup<TGroup>]` to a non-generic proxy or register a closed descriptor with `BehaviorCatalog<TGroup>`.
+- Each non-generic concrete behavior registers independently by default. Use `[Behavior(AutoRegister = false)]` on a concrete base if only its subclasses should register.
 
 ## 0.3.0
 

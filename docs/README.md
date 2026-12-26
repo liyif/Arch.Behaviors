@@ -1,4 +1,4 @@
-# Arch.Behaviors 0.3.0 文档
+# Arch.Behaviors 0.4.0 文档
 
 | 目标 | 入口 |
 |---|---|
