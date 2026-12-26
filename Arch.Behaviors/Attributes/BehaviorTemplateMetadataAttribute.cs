@@ -1,6 +1,6 @@
 namespace Arch.Behaviors.Attributes;
 
-/// <summary>Generator interoperability contract. Authors should use Behavior on abstract partial templates.</summary>
+/// <summary>Generator interoperability contract. Authors should use Behavior on inheritable partial classes.</summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class BehaviorTemplateMetadataAttribute : Attribute {
     public BehaviorTemplateMetadataAttribute(int schemaVersion, Type[] requiredComponents, Type[] excludedComponents,

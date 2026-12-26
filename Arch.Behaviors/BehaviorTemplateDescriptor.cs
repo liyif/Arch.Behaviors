@@ -28,10 +28,10 @@ public sealed class BehaviorTemplateDescriptor {
     private BehaviorTemplateDescriptor(BehaviorTemplateDeclaration local, BehaviorTemplateDescriptor? parent) {
         if (local.SchemaVersion != CurrentSchemaVersion)
             throw new ArgumentException($"Template '{local.Type}' schema {local.SchemaVersion} does not match {CurrentSchemaVersion}; rebuild its assembly with the matching generator.");
-        if (!local.Type.IsAbstract || local.Type.ContainsGenericParameters || !typeof(BehaviorBase).IsAssignableFrom(local.Type))
-            throw new ArgumentException("Behavior templates must be abstract, non-generic BehaviorBase types.");
-        if (local.Type.BaseType != (parent?.TemplateType ?? typeof(BehaviorBase)))
-            throw new ArgumentException("Template metadata must include its immediate generated base template.");
+        if (local.Type.IsSealed || local.Type.ContainsGenericParameters || !typeof(BehaviorBase).IsAssignableFrom(local.Type))
+            throw new ArgumentException("Behavior templates must be closed, inheritable BehaviorBase types.");
+        if (parent is not null && !local.Type.IsSubclassOf(parent.TemplateType))
+            throw new ArgumentException("Template metadata must include its generated ancestor template.");
         TemplateType = local.Type;
         Priority = local.Priority;
         _contracts = (parent?._contracts ?? Array.Empty<FrozenRegisteredType>()).Concat(local.Contracts.Select(FrozenRegisteredType.From)).Distinct().ToArray();
@@ -67,8 +67,8 @@ public sealed class BehaviorTemplateDescriptor {
     public static BehaviorDescriptor Apply(BehaviorTemplateDescriptor parent, BehaviorDescriptor local) {
         if (parent is null) throw new ArgumentNullException(nameof(parent));
         if (local is null) throw new ArgumentNullException(nameof(local));
-        if (local.Type.BaseType != parent.TemplateType)
-            throw new ArgumentException("Concrete descriptor must compose its immediate generated base template.");
+        if (!local.Type.IsSubclassOf(parent.TemplateType))
+            throw new ArgumentException("Concrete descriptor must compose its generated ancestor template.");
         return local with {
             Contracts = parent._contracts.Select(x => x.Export()).Concat(local.Contracts).ToArray(),
             RequiredComponents = parent._required.Select(x => x.Export()).Concat(local.RequiredComponents).ToArray(),

@@ -15,7 +15,7 @@ internal static class BehaviorRegistrationEmitter {
         var pad1 = new string(' ', (indent + 1) * 4);
 
         sb.Append(pad).Append('[').Append(GeneratedTypeNames.ModuleInitializerAttribute).AppendLine("]");
-        sb.Append(pad).AppendLine("internal static void RegisterBehaviorDescriptor() {");
+        sb.Append(pad).Append("internal static void RegisterBehaviorDescriptor_").Append(model.ClassName.Substring(1)).AppendLine("() {");
         if (model.Groups.Count == 0)
             sb.Append(pad1).Append(GeneratedTypeNames.BehaviorCatalog).AppendLine(".Register(Descriptor);");
         foreach (var group in model.Groups)

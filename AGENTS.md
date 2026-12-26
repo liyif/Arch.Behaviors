@@ -17,12 +17,12 @@
 
 ## Generator protocol
 
-- Author top-level non-generic [Behavior] partial classes. Concrete implementations are sealed and have an IBehavior-derived contract. Abstract templates need no contract, registration or factory.
+- Author top-level [Behavior] partial classes. Non-sealed classes export Template. Concrete classes implement or inherit an IBehavior-derived contract and export Descriptor. Only non-generic concrete classes auto-register. Generic implementations use closed descriptors or non-generic proxies.
 - Sources remain FromComponent, FromBehavior, FromService and FromResource, with RequiresComponent/ExcludesComponent and BehaviorPriority.
 - FromBehavior: T is One, T? Optional, IReadOnlyList<T>/IEnumerable<T>/T[] Many. Nullable outer collections remain Many and non-null. RequireAll=true is allowed only on Many; empty planned Many satisfies it.
-- Generate binding constructor, BindComponents, ResolveExternalDependencies, ConnectBehaviors, Descriptor and optional module registration. External fields resolve before Behavior references connect. Methods call their immediate template base once per phase; private/hidden ancestor fields remain assigned by their own declaration layer.
+- Generate binding constructor, BindComponents, ResolveExternalDependencies, ConnectBehaviors, Descriptor and optional module registration. External fields resolve before Behavior references connect. Each phase inherits existing implementations when empty or calls its base once before local assignments. Plain intermediate classes forward the binding constructor. Compose metadata from the nearest generated ancestor.
 - Descriptor schema 5, template schema 2. Old/incomplete cross-assembly protocols fail explicitly. Keep hardcoded symbol metadata names and arities aligned with runtime; models remain value-equatable.
-- ARCHBEHAVIOR001–016 validate declarations, sources, field mutability, component conditions, reserved binding constructor, template protocol, RequireAll shape and concrete group membership. Parent contracts are transitive and diamond-deduplicated; IBehavior is only a marker.
+- ARCHBEHAVIOR001–017 validate declarations, sources, field mutability, component conditions, reserved binding constructor, template protocol, RequireAll shape and concrete group membership. Parent contracts are transitive and diamond-deduplicated; IBehavior is only a marker.
 - AutoRegister=false preserves complete metadata without module initializer. Catalog is process-global, mutable and not concurrency-safe; Runtime captures and deep-freezes it. Explicit descriptor order is preserved; automatic order sorts assembly/type identities. Public Descriptors allocates detached declaration copies.
 
 ## Behavior groups and Microsoft DI

@@ -20,11 +20,12 @@ public sealed partial class HitBehavior : BehaviorBase, IHit {
 
 | 声明或配置 | 结果 |
 |---|---|
-| 普通 `[Behavior]` | 进入默认 `BehaviorCatalog` |
+| 非泛型具体类上的 `[Behavior]` | 进入默认 `BehaviorCatalog` |
 | `[Behavior, BehaviorGroup<Combat>]` | 只进入 `BehaviorCatalog<Combat>` |
 | 多个不同的 `BehaviorGroup<T>` | 分别进入各组。同一具体类型在不同 Graph 中拥有不同实例 |
 | `[Behavior(AutoRegister = false)]` | 保留生成的 Descriptor，关闭所有自动注册 |
-| 抽象模板上的分组 | ARCHBEHAVIOR016。由具体行为声明组 |
+| 泛型具体类 | 只生成绑定和元数据。可手动调用 `BehaviorCatalog<Combat>.Register(ValueBehavior<Health>.Descriptor)` |
+| 抽象类或泛型类上的分组 | ARCHBEHAVIOR016。由非泛型具体子类声明组 |
 | 显式描述符列表 | 替换自动目录，空列表有效，按传入顺序装配 |
 
 泛型特性语法需要 C# 11 或更高版本。加载包含行为的程序集时，生成的模块初始化器注册描述符。只引用尚未加载的插件程序集不会触发注册。启动阶段完成加载和注册，随后再创建 Runtime。自动目录按程序集与类型身份稳定排序。已有 Runtime 不受后续注册影响。

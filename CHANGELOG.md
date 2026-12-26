@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added [generic behavior implementations](docs/reference.md#generic-implementations). Register a closed descriptor manually or use an empty non-generic subclass for automatic registration.
+- Supported inheritance through ordinary intermediate classes and unsealed concrete behaviors across assemblies. ARCHBEHAVIOR017 reports injection fields on unmarked base classes.
+
 ## 0.3.0
 
 - Generated bindings now compile with the default C# 10 settings of .NET 6 projects. The optional generic group attribute requires C# 11.

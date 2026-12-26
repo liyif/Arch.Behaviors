@@ -79,7 +79,7 @@ The calling thread borrows graphs, resolves dependencies and returns graphs afte
 
 | Attribute | Purpose |
 |---|---|
-| `[Behavior]` | Marks a sealed partial implementation or abstract partial template deriving BehaviorBase. Types are top-level and non-generic. |
+| `[Behavior]` | Marks a top-level partial class derived from `BehaviorBase`. See [implementation templates](#implementation-templates) for inheritance and generics. |
 | `[FromComponent]` | Binds a `ComponentRef<TComponent>` field to the current chunk's component array. Missing components exclude the implementation. |
 | `[FromBehavior]` | Injects another behavior contract as one, optional or many dependencies. |
 | `[FromResource]` | Injects an externally supplied object by its exact registered type. |
@@ -211,14 +211,15 @@ All diagnostics have Error severity. The public IDs changed with the package ide
 |---|---|---|
 | ARCHBEHAVIOR001 | ARCHBEAN001 | Implementation is not partial. |
 | ARCHBEHAVIOR002 | ARCHBEAN002 | Implementation does not derive from BehaviorBase. |
-| ARCHBEHAVIOR003 | ARCHBEAN003 | Concrete implementation is not sealed, or declaration is static. |
+| ARCHBEHAVIOR003 | ARCHBEAN003 | Declaration is static. |
 | ARCHBEHAVIOR004 | ARCHBEAN004 | Implementation declares no IBehavior-derived contract. |
 | ARCHBEHAVIOR005 | ARCHBEAN005 | FromComponent field is not ComponentRef<T>. |
 | ARCHBEHAVIOR006 | ARCHBEAN006 | FromBehavior field does not target a supported behavior contract shape. |
 | ARCHBEHAVIOR007 | ARCHBEAN007 | A component condition references a behavior type. |
 | ARCHBEHAVIOR008–014 | — | Invalid fields, sources, declarations, constructors, conditions or template protocol. |
 | ARCHBEHAVIOR015 | — | RequireAll is used on a non-collection Behavior field. |
-| ARCHBEHAVIOR016 | — | Group membership declared on an abstract template. |
+| ARCHBEHAVIOR016 | — | Group membership declared on an abstract or generic class. |
+| ARCHBEHAVIOR017 | — | An ordinary base class declares an injection field without `[Behavior]`. |
 
 Update diagnostic suppression/severity configuration to the new IDs. Historical release tracking is retained.
 
@@ -248,7 +249,7 @@ The last command packs the runtime and standalone generator, verifies their cont
 
 ## Implementation templates
 
-A top-level, non-generic `[Behavior] abstract partial class` is a reusable template. It has no factory or module registration and need not declare a business contract. Concrete `[Behavior] sealed partial` implementations compose their immediate template metadata; each generated constructor, component binder, external resolver and Behavior connector calls its base once. Private and same-named fields in different layers retain separate declaration identities.
+An abstract `[Behavior]` class exports a `Template` and needs no business contract. A concrete class exports a `Descriptor` with its own factory and must implement or inherit a business contract. An unsealed concrete class exports both. Each non-generic concrete class registers independently by default. Use `[Behavior(AutoRegister = false)]` on a base implementation if only its descendants should register.
 
 ```csharp
 [Behavior]
@@ -265,9 +266,38 @@ public sealed partial class ReadablePositionBehavior : PositionedBehavior, IRead
 }
 ```
 
-Required/excluded conditions compose as sets. Priority comes from the nearest explicit declaration. Inherited conditions that conflict are diagnosed. Cross-assembly templates export immutable schema-2 Template metadata and a generated interoperability attribute; incompatible or incomplete bases produce ARCHBEHAVIOR014, requiring a rebuild with the matching generator. Private ancestor component types and contracts stay in the ancestor's metadata; downstream source need not name them. Deriving from a concrete behavior, generic templates and nested declarations is unsupported.
+Each generated layer binds its own fields. Layers without local work inherit the existing method. Private and same-named fields retain their declaring types. An ordinary intermediate class can add business logic or interfaces. Give it an accessible constructor that forwards `BehaviorBindingContext` to its base. Put injection fields, component conditions and priority on marked layers.
 
-Authoring errors ARCHBEHAVIOR008–015 cover unwritable fields, multiple injection sources, unsupported declarations, external behavior targets, reserved binding constructors, conflicting conditions incompatible template bases and RequireAll on non-collection fields. Nullable FromBehavior collection elements are invalid; nullable outer collections still mean Many.
+Required and excluded conditions compose as sets. The nearest explicit priority wins. Across assemblies, the generator reads schema-2 template metadata. Private component types and contracts stay in the declaring assembly. An incompatible base produces ARCHBEHAVIOR014.
+
+### Generic implementations
+
+The generator emits bindings and factories for generic implementations. You choose the type arguments. For example, with `Health` and `Mana` components, the following proxy registers `IValue<Health>` automatically.
+
+```csharp
+public interface IValue<T> : IBehavior { ref T Value { get; } }
+
+[Behavior]
+public partial class ValueBehavior<T> : BehaviorBase, IValue<T> where T : struct {
+    [FromComponent] private ComponentRef<T> _value;
+    public ref T Value => ref _value.Value;
+}
+
+[Behavior]
+public sealed partial class HealthBehavior : ValueBehavior<Health> { }
+```
+
+Register a second closed implementation at startup before creating the runtime.
+
+```csharp
+BehaviorCatalog.Register(ValueBehavior<Mana>.Descriptor);
+```
+
+For a group, put `[BehaviorGroup<Combat>]` on the proxy or call `BehaviorCatalog<Combat>.Register(ValueBehavior<Mana>.Descriptor)`. You can also supply closed descriptors directly to the runtime. Registering both a proxy and its base for the same contract can produce an ambiguous match.
+
+Generic classes never auto-register. A sealed generic implementation supports manual registration only. The runtime receives closed types and never infers type arguments from an archetype. Fields such as `[FromBehavior] IValue<T>?` and `[FromBehavior] IReadOnlyList<IValue<T>>` keep the usual Optional and Many rules. A bare type parameter is not a behavior interface.
+
+The generator diagnoses component conflicts it can see. Cross-assembly attributes cannot express `typeof(T)`, so the closed template carries those bindings and runtime configuration catches any remaining conflicts.
 
 ## Runtime performance
 

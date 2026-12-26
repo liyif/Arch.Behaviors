@@ -8,15 +8,18 @@ internal static class DependencyInjectionEmitter {
         var pad = new string(' ', indent * 4);
         var body = pad + "    ";
         var access = model.SameAssemblyAsBehaviorBase ? "protected internal override" : "protected override";
-        var owner = model.Namespace.Length == 0 ? $"global::{model.ClassName}" : $"global::{model.Namespace}.{model.ClassName}";
-        sb.Append(pad).Append(access).AppendLine(" void ResolveExternalDependencies() {");
-        if (model.BaseTemplateType is not null) sb.Append(body).AppendLine("base.ResolveExternalDependencies();");
-        foreach (var service in model.ServiceInjections) AppendExternal(sb, service, "Service", owner, body);
-        foreach (var resource in model.ResourceInjections) AppendExternal(sb, resource, "Resource", owner, body);
-        sb.Append(pad).AppendLine("}");
-        sb.AppendLine();
+        var owner = model.ImplementationType;
+        if (!model.HasBaseResolver || model.ServiceInjections.Count != 0 || model.ResourceInjections.Count != 0) {
+            sb.Append(pad).Append(access).AppendLine(" void ResolveExternalDependencies() {");
+            if (model.HasBaseResolver) sb.Append(body).AppendLine("base.ResolveExternalDependencies();");
+            foreach (var service in model.ServiceInjections) AppendExternal(sb, service, "Service", owner, body);
+            foreach (var resource in model.ResourceInjections) AppendExternal(sb, resource, "Resource", owner, body);
+            sb.Append(pad).AppendLine("}");
+            sb.AppendLine();
+        }
+        if (model.HasBaseConnector && model.BehaviorInjections.Count == 0) return;
         sb.Append(pad).Append(access).Append(" void ConnectBehaviors(").Append(GeneratedTypeNames.BehaviorGraph).AppendLine(" graph) {");
-        if (model.BaseTemplateType is not null) sb.Append(body).AppendLine("base.ConnectBehaviors(graph);");
+        if (model.HasBaseConnector) sb.Append(body).AppendLine("base.ConnectBehaviors(graph);");
         foreach (var dep in model.BehaviorInjections)
             sb.Append(body).Append(dep.FieldName).Append(" = ").Append(Accessor(dep)).AppendLine(";");
         sb.Append(pad).AppendLine("}");

@@ -35,8 +35,9 @@ public class BehaviorDiagnosticTests {
     }
 
     [Theory]
+    [InlineData("[Behavior] public sealed partial class Probe<T> : BehaviorBase, IProbe where T : IProbe { [FromBehavior] T x; }", "ARCHBEHAVIOR006")]
     [InlineData("[Behavior, BehaviorGroup<int>] public abstract partial class Probe : BehaviorBase {}", "ARCHBEHAVIOR016")]
-    [InlineData("[Behavior] public sealed partial class Probe<T> : BehaviorBase, IProbe {}", "ARCHBEHAVIOR010")]
+    [InlineData("[Behavior, BehaviorGroup<int>] public sealed partial class Probe<T> : BehaviorBase, IProbe {}", "ARCHBEHAVIOR016")]
     [InlineData("public class Outer { [Behavior] public sealed partial class Probe : BehaviorBase, IProbe {} }", "ARCHBEHAVIOR010")]
     [InlineData("[Behavior, RequiresComponent(typeof(int)), ExcludesComponent(typeof(int))] public sealed partial class Probe : BehaviorBase, IProbe {}", "ARCHBEHAVIOR013")]
     [InlineData("[Behavior, ExcludesComponent(typeof(int))] public sealed partial class Probe : BehaviorBase, IProbe { [FromComponent] ComponentRef<int> value; }", "ARCHBEHAVIOR013")]
@@ -49,9 +50,10 @@ public class BehaviorDiagnosticTests {
             .Should().NotContain(x => x.Id == "ARCHBEHAVIOR012");
 
     [Theory]
-    [InlineData("[Behavior] public partial class Probe : BehaviorBase, IProbe {}", "ARCHBEHAVIOR003")]
+    [InlineData("[Behavior] public static partial class Probe {}", "ARCHBEHAVIOR003")]
     [InlineData("public abstract class PlainBase : BehaviorBase {} [Behavior] public sealed partial class Probe : PlainBase, IProbe {}", "ARCHBEHAVIOR014")]
-    [InlineData("[Behavior] public partial class ConcreteBase : BehaviorBase, IProbe {} [Behavior] public sealed partial class Probe : ConcreteBase {}", "ARCHBEHAVIOR014")]
+    [InlineData("public abstract class PlainBase : BehaviorBase { protected PlainBase(BehaviorBindingContext ctx) : base(ctx) {} [FromService] private object service; }", "ARCHBEHAVIOR017")]
+    [InlineData("[Behavior] public abstract partial class Root<T> : BehaviorBase { [FromComponent] ComponentRef<T> value; } [Behavior, ExcludesComponent(typeof(int))] public sealed partial class Probe : Root<int>, IProbe {}", "ARCHBEHAVIOR013")]
     [InlineData("[Behavior, RequiresComponent(typeof(int))] public abstract partial class Root : BehaviorBase {} [Behavior, ExcludesComponent(typeof(int))] public sealed partial class Probe : Root, IProbe {}", "ARCHBEHAVIOR013")]
     [InlineData("[Behavior, ExcludesComponent(typeof(int))] public abstract partial class Root : BehaviorBase {} [Behavior] public sealed partial class Probe : Root, IProbe { [FromComponent] ComponentRef<int> value; }", "ARCHBEHAVIOR013")]
     public void Template_authoring_and_inherited_conflicts_are_diagnosed(string declaration, string id) =>

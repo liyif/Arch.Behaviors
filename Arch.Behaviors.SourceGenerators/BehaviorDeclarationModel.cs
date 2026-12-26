@@ -9,6 +9,8 @@ internal enum DependencyCardinalityModel { One, Optional, Many }
 internal sealed record BehaviorDeclarationModel {
     public required string Namespace;              // "" for global namespace
     public required string ClassName;              // simple name
+    public required string TypeParameters;
+    public required string ImplementationType;
     public required string Accessibility;          // e.g. "internal", "public"
     public required string HintName;               // dot-safe, collision-free file hint
 
@@ -30,7 +32,12 @@ internal sealed record BehaviorDeclarationModel {
     public required int Priority;
     public required bool AutoRegister;
     public required EquatableArray<string> Groups;
-    public required bool IsTemplate;
+    public required bool IsAbstract;
+    public required bool IsSealed;
+    public required bool InheritsDescriptor;
+    public required bool HasBaseBinder;
+    public required bool HasBaseConnector;
+    public required bool HasBaseResolver;
     public required string? BaseTemplateType;
     public required bool HasPriority;
 
@@ -44,7 +51,7 @@ internal sealed record BehaviorDeclarationModel {
 }
 
 /// <summary>A <c>[FromComponent] ComponentRef&lt;T&gt; _field</c> declaration.</summary>
-internal readonly record struct ComponentFieldModel(string FieldName, string ComponentTypeName);
+internal readonly record struct ComponentFieldModel(string FieldName, string ComponentTypeName, bool ContainsTypeParameters);
 
 /// <summary>An <c>[FromBehavior]</c> field depending on a behavior interface.</summary>
 internal readonly record struct BehaviorInjectionFieldModel(

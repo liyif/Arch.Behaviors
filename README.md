@@ -138,6 +138,7 @@ In this workload, resolving component combinations ahead of the loop saved time 
 | Inject a shield when available | `[FromBehavior] IShield?` |
 | Share game rules or resolve services | `[FromResource]` or `[FromService]` with an `IServiceProvider` |
 | Keep combat and display graphs separate in one world | `BehaviorRuntime<TGroup>` with explicit descriptors or `[BehaviorGroup<TGroup>]` (C# 11+) |
+| Reuse a [generic implementation](https://github.com/liyif/Arch.Behaviors/blob/main/docs/reference.md#generic-implementations) | Derive an empty non-generic `[Behavior]` class or register `ValueBehavior<Health>.Descriptor` explicitly |
 | Find out why a behavior is missing | `runtime.Explain(archetype)` |
 
 ## Lifetime and access rules

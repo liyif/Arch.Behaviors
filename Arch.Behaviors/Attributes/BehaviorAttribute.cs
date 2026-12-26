@@ -2,6 +2,6 @@ namespace Arch.Behaviors.Attributes;
 
 [AttributeUsage(AttributeTargets.Class)]
 public class BehaviorAttribute : Attribute {
-    /// <summary>Disables automatic registration; all other generated members remain available.</summary>
+    /// <summary>Enables automatic registration for non-generic concrete classes. Generic implementations always require a closed descriptor or proxy.</summary>
     public bool AutoRegister { get; set; } = true;
 }

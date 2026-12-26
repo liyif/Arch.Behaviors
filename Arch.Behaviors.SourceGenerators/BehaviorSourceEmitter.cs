@@ -28,32 +28,29 @@ internal static class BehaviorSourceEmitter {
         var classPad = new string(' ', classIndent * 4);
         var memberPad = new string(' ', memberIndent * 4);
 
-        // Partial declarations may omit the access modifier and base list; only 'partial class' + name
-        // are required, and they merge with the author's declaration.
-        if (model.IsTemplate) AppendTemplateMetadata(sb, model, classPad);
-        sb.Append(classPad).Append("partial class ").Append(model.ClassName).AppendLine(" {");
+        // Repeat type parameter names. Constraints come from the author's partial declaration.
+        if (!model.IsSealed) AppendTemplateMetadata(sb, model, classPad);
+        sb.Append(classPad).Append("partial class ").Append(model.ClassName).Append(model.TypeParameters).AppendLine(" {");
 
         // ctor: forwards the BehaviorBindingContext to BehaviorBase. Accessibility mirrors the class so it is at least
         // as accessible as any external caller would need; the Factory calls it from within the class
         // regardless.
         sb.AppendLine("#pragma warning disable CS8618");
 
-        sb.Append(memberPad).Append(model.IsTemplate ? "protected" : model.Accessibility).Append(' ').Append(model.ClassName)
+        sb.Append(memberPad).Append(model.IsAbstract ? "protected" : model.Accessibility).Append(' ').Append(model.ClassName)
             .Append('(').Append(GeneratedTypeNames.BehaviorBindingContext).AppendLine(" ctx) : base(ctx) { }");
 
         sb.AppendLine("#pragma warning restore CS8618");
         sb.AppendLine();
 
         ComponentBindingEmitter.Append(sb, model, memberIndent);
-        sb.AppendLine();
 
         DependencyInjectionEmitter.Append(sb, model, memberIndent);
-        sb.AppendLine();
 
         BehaviorDescriptorEmitter.Append(sb, model, memberIndent);
         sb.AppendLine();
 
-        if (!model.IsTemplate && model.AutoRegister) BehaviorRegistrationEmitter.Append(sb, model, memberIndent);
+        if (model.AutoRegister) BehaviorRegistrationEmitter.Append(sb, model, memberIndent);
 
         sb.Append(classPad).AppendLine("}");
 
@@ -64,8 +61,8 @@ internal static class BehaviorSourceEmitter {
         return sb.ToString();
     }
     private static void AppendTemplateMetadata(StringBuilder sb, BehaviorDeclarationModel model, string pad) {
-        // Local conditions only: downstream assemblies never need to name a private ancestor component.
-        var required = model.RequiredComponents.Concat(model.ComponentBindings.Select(c => c.ComponentTypeName)).Distinct();
+        // Attributes cannot reference type parameters. The closed Template still contains every binding.
+        var required = model.RequiredComponents.Concat(model.ComponentBindings.Where(c => !c.ContainsTypeParameters).Select(c => c.ComponentTypeName)).Distinct();
         sb.Append(pad).Append("[global::Arch.Behaviors.Attributes.BehaviorTemplateMetadata(2, new global::System.Type[] { ")
             .Append(string.Join(", ", required.Select(t => $"typeof({t})")))
             .Append(" }, new global::System.Type[] { ")

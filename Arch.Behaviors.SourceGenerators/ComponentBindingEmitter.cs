@@ -13,10 +13,7 @@ internal static class ComponentBindingEmitter {
 
     /// <summary>Appends the binding override, indented by <paramref name="indent"/> (in units of 4 spaces).</summary>
     public static void Append(StringBuilder sb, BehaviorDeclarationModel model, int indent) {
-        AppendBind(sb, model, indent);
-    }
-
-    private static void AppendBind(StringBuilder sb, BehaviorDeclarationModel model, int indent) {
+        if (model.HasBaseBinder && model.ComponentBindings.Count == 0) return;
         var pad = new string(' ', indent * 4);
         var pad1 = new string(' ', (indent + 1) * 4);
 
@@ -24,7 +21,7 @@ internal static class ComponentBindingEmitter {
         sb.Append(pad).Append(bindAccess).Append(" void BindComponents(ref ")
             .Append(GeneratedTypeNames.Chunk).AppendLine(" chunk) {");
 
-        if (model.BaseTemplateType is not null) sb.Append(pad1).AppendLine("base.BindComponents(ref chunk);");
+        if (model.HasBaseBinder) sb.Append(pad1).AppendLine("base.BindComponents(ref chunk);");
 
         if (model.ComponentBindings.Count == 0) {
             sb.Append(pad1).AppendLine("// No [FromComponent] fields on this impl.");

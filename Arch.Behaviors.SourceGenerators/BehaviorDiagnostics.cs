@@ -17,9 +17,9 @@ internal static class BehaviorDiagnostics {
         "[Behavior] class '{0}' must derive from BehaviorBase",
         Category, DiagnosticSeverity.Error, true);
 
-    public static readonly DiagnosticDescriptor AbstractOrStatic = new(
-        "ARCHBEHAVIOR003", "Behavior must be sealed or an abstract template",
-        "[Behavior] class '{0}' must be sealed or an abstract template, and must not be static",
+    public static readonly DiagnosticDescriptor StaticBehavior = new(
+        "ARCHBEHAVIOR003", "Behavior cannot be static",
+        "[Behavior] class '{0}' cannot be static",
         Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor NoBehaviorContract = new(
@@ -52,7 +52,7 @@ internal static class BehaviorDiagnostics {
 
     public static readonly DiagnosticDescriptor UnsupportedDeclaration = new(
         "ARCHBEHAVIOR010", "Unsupported behavior declaration",
-        "Behavior '{0}' must be top-level and non-generic", Category, DiagnosticSeverity.Error, true);
+        "Behavior '{0}' must be top-level", Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor ExternalBehaviorDependency = new(
         "ARCHBEHAVIOR011", "External dependency cannot be a behavior",
@@ -67,8 +67,8 @@ internal static class BehaviorDiagnostics {
         "Behavior '{0}' both requires and excludes the same component", Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor InvalidTemplateBase = new(
-        "ARCHBEHAVIOR014", "Behavior base must be a compatible generated template",
-        "Behavior '{0}' has a base that is not an abstract [Behavior] template with compatible generated metadata/methods (schema 2); rebuild its assembly with the matching generator",
+        "ARCHBEHAVIOR014", "Incompatible behavior base",
+        "Behavior '{0}' requires a base with an accessible BehaviorBindingContext constructor and compatible generated templates (schema 2)",
         Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor InvalidRequireAll = new(
@@ -76,14 +76,18 @@ internal static class BehaviorDiagnostics {
         "[FromBehavior(RequireAll = true)] field '{0}' must be a behavior collection", Category, DiagnosticSeverity.Error, true);
 
     public static readonly DiagnosticDescriptor GroupOnTemplate = new(
-        "ARCHBEHAVIOR016", "Groups require a concrete behavior",
-        "Template '{0}' cannot register a behavior group. Apply [BehaviorGroup<T>] to its concrete implementations.",
+        "ARCHBEHAVIOR016", "Groups require a non-generic concrete behavior",
+        "Apply [BehaviorGroup<T>] to a non-generic concrete implementation of '{0}' instead",
         Category, DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor UngeneratedInjection = new(
+        "ARCHBEHAVIOR017", "Injection requires a generated declaration",
+        "Injected field '{0}' must be declared in a [Behavior] partial class", Category, DiagnosticSeverity.Error, true);
 
     public static DiagnosticDescriptor ById(string id) => id switch {
         "ARCHBEHAVIOR001" => NotPartial,
         "ARCHBEHAVIOR002" => NotBehaviorBase,
-        "ARCHBEHAVIOR003" => AbstractOrStatic,
+        "ARCHBEHAVIOR003" => StaticBehavior,
         "ARCHBEHAVIOR004" => NoBehaviorContract,
         "ARCHBEHAVIOR005" => ComponentFieldNotComponentRef,
         "ARCHBEHAVIOR006" => InjectionTargetNotBehavior,
@@ -97,6 +101,7 @@ internal static class BehaviorDiagnostics {
         "ARCHBEHAVIOR014" => InvalidTemplateBase,
         "ARCHBEHAVIOR015" => InvalidRequireAll,
         "ARCHBEHAVIOR016" => GroupOnTemplate,
+        "ARCHBEHAVIOR017" => UngeneratedInjection,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
     };
 }

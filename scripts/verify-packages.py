@@ -23,6 +23,15 @@ using Arch.Behaviors.Attributes;
 using Arch.Core;
 namespace ConsumerTemplates;
 internal struct Position { public int X; }
+public interface IValue<T> : IBehavior { ref T Value { get; } }
+[Behavior]
+public partial class ValueBehavior<T> : BehaviorBase, IValue<T> where T : struct {
+    [FromComponent] private ComponentRef<T> _value;
+    public ref T Value => ref _value.Value;
+}
+public abstract class ValueBase<T> : ValueBehavior<T> where T : struct {
+    protected ValueBase(BehaviorBindingContext ctx) : base(ctx) { }
+}
 internal interface IHidden : IBehavior { int Number { get; } }
 [Behavior(AutoRegister = false)]
 internal sealed partial class HiddenBehavior : BehaviorBase, IHidden { public int Number => 3; }
@@ -60,6 +69,14 @@ using var provider = new ServiceCollection().AddScoped<ScopeProbe>().AddScoped<B
 }).BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 using var scope = provider.CreateScope();
 using var world = World.Create();
+Check(BehaviorCatalog.Descriptors.Single().Type == typeof(HealthBehavior), "Only the closed proxy auto-registers");
+BehaviorCatalog.Register(ValueBehavior<Mana>.Descriptor);
+using (var values = new BehaviorRuntime(world)) {
+    var target = world.Create(new Health(12), new Mana(8));
+    using var lease = values.Borrow(target);
+    Check(lease.GetBehavior<IValue<Health>>() is HealthBehavior && lease.GetBehavior<IValue<Health>>().Value.Amount == 12, "Proxy binding");
+    Check(lease.GetBehavior<IValue<Mana>>() is ValueBehavior<Mana> && lease.GetBehavior<IValue<Mana>>().Value.Amount == 8, "Manual binding");
+}
 var entity = BaseTemplate.Spawn(world);
 var archetype = world.GetArchetype(entity);
 var scoped = scope.ServiceProvider.GetRequiredService<ScopeProbe>();
@@ -115,6 +132,10 @@ asyncRuntime.DisposeAsync().GetAwaiter().GetResult();
 Check(AsyncAsset.Cleaned == 1, "Async cleanup count");
 Console.WriteLine(JsonSerializer.Serialize(new { status = "passed", allocated, backendAttempts, scopeDisposed = scoped.Disposed, asyncCleaned = AsyncAsset.Cleaned }));
 static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
+public readonly record struct Health(int Amount);
+public readonly record struct Mana(int Amount);
+[Behavior]
+public sealed partial class HealthBehavior : ValueBase<Health> { }
 public interface IReading : IBehavior { int Value { get; } }
 [Behavior(AutoRegister = false)]
 public sealed partial class ReadingBehavior : BaseTemplate, IReading { public int Value => Read(); }

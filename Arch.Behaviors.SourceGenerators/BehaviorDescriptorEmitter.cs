@@ -11,24 +11,27 @@ internal static class BehaviorDescriptorEmitter {
 
     /// <summary>Appends the Descriptor property, indented by <paramref name="indent"/> (in units of 4 spaces).</summary>
     public static void Append(StringBuilder sb, BehaviorDeclarationModel model, int indent) {
+        if (!model.IsSealed) AppendDeclaration(sb, model, indent, template: true);
+        if (!model.IsAbstract) AppendDeclaration(sb, model, indent, template: false);
+    }
+
+    private static void AppendDeclaration(StringBuilder sb, BehaviorDeclarationModel model, int indent, bool template) {
         var pad = new string(' ', indent * 4);
         var pad1 = new string(' ', (indent + 1) * 4);
         var pad2 = new string(' ', (indent + 2) * 4);
         var pad3 = new string(' ', (indent + 3) * 4);
 
-        // The impl's own fully-qualified name, used for Type and Factory.
-        var implementationTypeName = model.Namespace.Length == 0
-            ? $"global::{model.ClassName}"
-            : $"global::{model.Namespace}.{model.ClassName}";
+        var implementationTypeName = model.ImplementationType;
 
-        if (model.IsTemplate) {
+        if (template) {
             sb.Append(pad).Append("public static ").Append(model.BaseTemplateType is null ? "" : "new ")
                 .Append("global::Arch.Behaviors.BehaviorTemplateDescriptor Template { get; } = global::Arch.Behaviors.BehaviorTemplateDescriptor.Create(new global::Arch.Behaviors.BehaviorTemplateDeclaration {")
                 .AppendLine();
             sb.Append(pad1).AppendLine("SchemaVersion = 2,");
         }
         else {
-            sb.Append(pad).Append("public static ").Append(GeneratedTypeNames.BehaviorDescriptor).Append(" Descriptor => ");
+            sb.Append(pad).Append(model.InheritsDescriptor ? "public static new " : "public static ")
+                .Append(GeneratedTypeNames.BehaviorDescriptor).Append(" Descriptor => ");
             if (model.BaseTemplateType is not null)
                 sb.Append("global::Arch.Behaviors.BehaviorTemplateDescriptor.Apply(").Append(model.BaseTemplateType).Append(".Template, ");
             sb.Append("new ").Append(GeneratedTypeNames.BehaviorDescriptor).AppendLine(" {");
@@ -97,7 +100,7 @@ internal static class BehaviorDescriptorEmitter {
         }
 
         sb.Append(pad).Append('}');
-        if (model.IsTemplate) {
+        if (template) {
             if (model.BaseTemplateType is not null) sb.Append(", ").Append(model.BaseTemplateType).Append(".Template");
             sb.Append(')');
         }
